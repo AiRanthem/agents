@@ -28,16 +28,16 @@ design:
   review:
     status: pass
     version: 6
+    reviewer: Qoder（2026-11-30 本会话独立主审）
+    reviewed_at: '2026-11-30'
+    input_commit: 51e8b1d055377c9c0bfaf709b12c3b5498eca234
+    spec_sha256: 3882845057f90022b362457e467413930cfe2e1898f25893d6281456fa2ac822
+    report: records/design-review.md
+  previous_review:
+    status: pass
+    version: 6
     reviewer: Codex /root/v6review
     reviewed_at: '2026-11-30'
     input_commit: 13f2a4df979a5e42eda2ecebbb11fada20dd48f3
     spec_sha256: 3882845057f90022b362457e467413930cfe2e1898f25893d6281456fa2ac822
-    report: records/design-review.md
-  previous_review:
-    status: changes-required
-    version: 5
-    reviewer: Codex（v5 独立评审会话主审）
-    reviewed_at: '2026-11-30'
-    input_commit: ed260cb053d263a845ff423e7570aa19a939b47f
-    spec_sha256: 19950f4dd57976ba94479ecc729d55c9a56794ee3830790e2532983d80f291d9
     report: records/design-review.md

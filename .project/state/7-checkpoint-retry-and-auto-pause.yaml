@@ -6,10 +6,14 @@ design:
   independent_review:
     status: pass
     version: 6
+    reviewer: Qoder（2026-11-30 本会话独立主审）
+    input_commit: 51e8b1d055377c9c0bfaf709b12c3b5498eca234
     report: workitems/7-checkpoint-retry-and-auto-pause/records/design-review.md
   previous_independent_review:
-    status: changes-required
-    version: 5
+    status: pass
+    version: 6
+    reviewer: Codex /root/v6review
+    input_commit: 13f2a4df979a5e42eda2ecebbb11fada20dd48f3
     report: workitems/7-checkpoint-retry-and-auto-pause/records/design-review.md
 development:
   status: not-started
