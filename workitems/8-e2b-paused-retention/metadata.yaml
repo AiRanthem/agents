@@ -16,8 +16,8 @@ documents:
   decision: decision.md
 design:
   file: spec.md
-  version: 3
+  version: 4
   state: draft
   authors: [Codex]
-  user_approval: {status: pending, version: 3}
-  review: {status: not-performed, version: 3}
+  user_approval: {status: pending, version: 4}
+  review: {status: not-performed, version: 4}
