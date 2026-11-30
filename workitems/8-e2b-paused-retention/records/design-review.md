@@ -1,0 +1,19 @@
+# 工作项 8 设计 v4 独立评审
+
+**结论为需要修改。** 评审对象是项目提交 `9cf39630e3745a28e34862874c62caaaa0489e55` 的[需求](../requirement.md)、[设计 v4](../spec.md)和[用户决定](../decision.md)。设计文件的 Git blob 为 `274b96382c0ad241a1190f09d87661631dfe9084`。本次 Codex 主审及协助源码取证的评审会话均未参与设计编写。用户已确认流量唤醒的运行时长，完整 v4 的批准仍待确认。
+
+## 高优先级 · 探针暂停会改变网关用来识别运行模式的字段
+
+v4 约定，原本运行 30 分钟后删除的沙箱，流量唤醒后仍运行 30 分钟。但表中用暂停对象是否存在 `PauseTime` 区分运行模式。如果沙箱同时启用空闲探针和流量唤醒，空闲探针触发暂停时，会把 `PauseTime` 和 `ShutdownTime` 都写成暂停回收时间。此时按 v4 的表会进入“运行到期暂停”分支，清掉 `PauseTime` 并设置 100 年的 `ShutdownTime`，跳过已保存的 30 分钟。旧对象在同样条件下也会跳过已约定的 300 秒回退。[设计中的分支表](../spec.md#流量唤醒后的运行期限) · [创建时的运行模式](https://github.com/openkruise/agents/blob/02fe6e264c941e9138a74d1262dc7c3d1398cfb1/pkg/servers/e2b/create.go#L417-L456) · [探针暂停写入](https://github.com/openkruise/agents/blob/02fe6e264c941e9138a74d1262dc7c3d1398cfb1/pkg/controller/sandbox/auto_pause.go#L637-L655) · [网关分支](https://github.com/openkruise/agents/blob/02fe6e264c941e9138a74d1262dc7c3d1398cfb1/pkg/sandbox-gateway/wake/wake.go#L154-L192)
+
+修订应明确网关如何识别暂停前的运行到期动作，并说明已暂停且缺少新字段的存量对象如何处理。验收应从“运行到期删除”的沙箱出发，经过空闲探针暂停，再经流量唤醒，检查恢复后的实际删除时间。此次运行了基线单测 `TestPauseSandbox/retention_annotation_-_expired_shutdown_time_extended`，用例通过，确认探针路径会持久化原来不存在的 `PauseTime`。[测试输入和断言](https://github.com/openkruise/agents/blob/02fe6e264c941e9138a74d1262dc7c3d1398cfb1/pkg/controller/sandbox/auto_pause_test.go#L1771-L1836)
+
+## 高优先级 · 标准 PUT 写入的暂停期限会延续到探针恢复后的运行期
+
+考虑运行到期删除、启用定时恢复探针的沙箱。沙箱手动暂停，`PauseTime` 为空，保留期默认为 `forever`。12:00 对已暂停的沙箱 PUT 一小时，按 v4 必须将 `ShutdownTime` 改为 13:00。探针于 12:59 按计划恢复，控制器只写 `spec.paused=false`。13:00 即使沙箱已经运行，控制器也会按这个暂停期限删除它。两次写入顺序执行即可出现问题，乐观锁无法消除该结果。新增 PUT 使原本按默认 100 年保留的存量沙箱也能进入这条路径。[手动暂停保留运行模式](https://github.com/openkruise/agents/blob/02fe6e264c941e9138a74d1262dc7c3d1398cfb1/pkg/servers/e2b/pause_resume.go#L145-L155) · [定时恢复](https://github.com/openkruise/agents/blob/02fe6e264c941e9138a74d1262dc7c3d1398cfb1/pkg/controller/sandbox/auto_pause.go#L599-L626) · [截止后删除](https://github.com/openkruise/agents/blob/02fe6e264c941e9138a74d1262dc7c3d1398cfb1/pkg/controller/sandbox/sandbox_controller.go#L1254-L1274)
+
+修订应约定定时恢复成功时如何结束本轮暂停保留计时，以及随后使用哪条运行期限。探针配置记录任务时间和提前量；用户对 `shutdownTimeout` 和 300 秒的决定针对流量唤醒。验收应覆盖仅启用定时恢复、在暂停截止前成功恢复的沙箱，并检查它越过原暂停截止时间时的状态。[探针配置](https://github.com/openkruise/agents/blob/02fe6e264c941e9138a74d1262dc7c3d1398cfb1/api/v1alpha1/sandbox_types.go#L382-L410) · [已有用户决定](../decision.md)
+
+## 评审范围
+
+2026-11-30 核对了 OpenKruise Agents 源码基线 `02fe6e264c941e9138a74d1262dc7c3d1398cfb1`、issue #1299，以及 E2B `4811446c551f7d6f860043a3a079d70adb5a0301` 的协议与 Python、JS SDK。创建与 PUT 的整数范围、PUT 显式传 `null`、详情和列表始终返回两个可空字段、默认保留与显式 100 年的区分均可落实。详情需要提供 `lifecycle` 才能让两种 SDK 公开有限保留时长。列表的公开对象可读暂停到期时间。并发方面，v4 已要求以最新对象版本仲裁更新、唤醒和删除。此次验证包括源码、协议映射和上述基线单测，未执行新功能的 SDK 或集群端到端测试。[需求来源](https://github.com/openkruise/agents/issues/1299) · [E2B 更新契约](https://github.com/e2b-dev/E2B/blob/4811446c551f7d6f860043a3a079d70adb5a0301/spec/openapi.yml#L6060-L6102) · [Python 详情映射](https://github.com/e2b-dev/E2B/blob/4811446c551f7d6f860043a3a079d70adb5a0301/packages/python-sdk/e2b/sandbox/sandbox_api.py#L1359-L1370) · [JS 详情映射](https://github.com/e2b-dev/E2B/blob/4811446c551f7d6f860043a3a079d70adb5a0301/packages/js-sdk/src/sandbox/sandboxApi.ts#L1723-L1737)

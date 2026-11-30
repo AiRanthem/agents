@@ -14,10 +14,18 @@ documents:
   context: context.md
   spec: spec.md
   decision: decision.md
+  design_review: records/design-review.md
 design:
   file: spec.md
   version: 4
-  state: draft
+  state: changes-required
   authors: [Codex]
   user_approval: {status: pending, version: 4}
-  review: {status: not-performed, version: 4}
+  review:
+    status: changes-required
+    version: 4
+    reviewer: Codex（独立于设计作者的 v4 评审会话主审）
+    reviewed_at: '2026-11-30'
+    input_commit: 9cf39630e3745a28e34862874c62caaaa0489e55
+    spec_sha256: ff07f9c02ea6112e9107d07e5fcccaeebe140a4936743b469512b4ebf1ab7610
+    report: records/design-review.md

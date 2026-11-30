@@ -1,9 +1,12 @@
 id: 8-e2b-paused-retention
 status: designing
 design:
-  state: draft
+  state: changes-required
   version: 4
-  independent_review: {status: not-performed, version: 4}
+  independent_review:
+    status: changes-required
+    version: 4
+    report: workitems/8-e2b-paused-retention/records/design-review.md
 development:
   status: not-started
   repository: agents
