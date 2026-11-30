@@ -21,3 +21,8 @@
 2026-11-30，用户同意“允许内部部分从最新 origin/develop 单独建工作树”。这项基线例外仅适用于工作项 7 的内部组件实现。社区部分继续从最新 `upstream/master` 建立独立工作树。
 
 同日，用户在了解单副本 informer 的更新时差和发送前直读 API Server 的请求量后，决定“就用 informer 吧”。ACS 创建请求发送前，通过缓存核对原 Pod 的 UID、实例 ID 和删除状态。用户接受缓存尚未观察到删除或替换时，控制器仍可能在剩余预算内向原实例发出请求。
+
+用户按 Checkpoint 的创建方说明了这一选择的理由：
+
+1. 用户自行创建的 Checkpoint 由用户维护。如果多出一个快照，也由用户负责清理。自动休眠可以按时推进。
+2. 休眠流程自己创建的 Checkpoint 应当在删除源 Pod 前成功完成，以便后续恢复。控制器创建 Checkpoint 时将 Sandbox 设为其 owner；删除 Sandbox 时，Kubernetes 可以级联回收该 Checkpoint 对象。远端快照仍按[既定清理规则](spec.md#acs-拒绝创建时如何重试)处理。
