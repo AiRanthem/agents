@@ -41,6 +41,6 @@
 
 在内部工作树运行 `go test -race -timeout=120s ./pkg/controller/checkpoint/... ./pkg/utils/provider -count=1` 通过。测试使用本地 HTTP 服务及模拟的 Kubernetes API，覆盖 429、HTML 504、截止时间、跨命名空间共享限流、状态写入超时、控制器重启、同名 Pod 替换及删除时接续可信 ID。两棵源码树的内容指纹见[开发状态](../../.project/state/7-checkpoint-retry-and-auto-pause.yaml)。指纹按 Git 报告的变更和未跟踪路径排序，逐文件计算 SHA-256，已删除的文件记为 `deleted <路径>`，最后计算整份清单的 SHA-256。
 
-**待确认的读取方式。** 当前实现在发出 HTTP 请求前通过 informer 复核原 Pod。单副本也可能在 API Server 已接受删除而 informer 尚未收到事件时对原实例发出创建。请求绑定原 Pod UID 和实例 ID，不会改用同名新 Pod 的实例。按源码仓库的读取约定，采用 APIReader 在发送前直读原 Pod 需用户明确同意。直读也不能原子地协调 Kubernetes 与 ACS。
+**发送前的 Pod 检查。** 已按[用户决定](decision.md)核对内部发送入口 `checkCreateSend`。它通过控制器的 informer 缓存校验原 Pod，发送前额外直读 API Server 的次数为 0。缓存尚未收到删除或替换事件时，请求仍绑定已记录的原实例 ID；一旦观察到变化，就停止创建。
 
 以上为本地源码改动，尚未提交。组件镜像发布、线上 ACS 实际去重、集群升级与存量对象的真实唤醒结果尚未验证。人工验收待用户确认。

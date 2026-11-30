@@ -16,7 +16,7 @@ design:
     input_commit: 13f2a4df979a5e42eda2ecebbb11fada20dd48f3
     report: workitems/7-checkpoint-retry-and-auto-pause/records/design-review.md
 development:
-  status: in-progress
+  status: implemented
   repository: agents
   branch: fix/checkpoint-retry-and-auto-pause-261130
   worktree: worktrees/7-checkpoint-retry-and-auto-pause
@@ -28,7 +28,7 @@ development:
     base_ref: origin/develop
     baseline_commit: 79f47a66adec3dbed856063f69c885281fba46e8
     worktree_content_sha256: 3602252a41381ee696ceeb373550c57ec3062f7bf3afd6e5a2c8f62999b5ce7d
-    pending_decision: source-pod-read-before-create
+    source_pod_read_before_create: informer
   independent_review: not-performed
   evidence: workitems/7-checkpoint-retry-and-auto-pause/context.md
 acceptance: {status: not-performed}
