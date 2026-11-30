@@ -17,11 +17,14 @@ documents:
   design_review: records/design-review.md
 design:
   file: spec.md
-  version: 4
-  state: changes-required
-  authors: [Codex]
-  user_approval: {status: pending, version: 4}
-  review:
+  version: 5
+  state: draft
+  authors:
+  - Codex（v1 至 v4 设计会话）
+  - Codex（v4 独立评审主审，随后编写 v5）
+  user_approval: {status: pending, version: 5, source: decision.md}
+  review: {status: not-performed, version: 5}
+  previous_review:
     status: changes-required
     version: 4
     reviewer: Codex（独立于设计作者的 v4 评审会话主审）
