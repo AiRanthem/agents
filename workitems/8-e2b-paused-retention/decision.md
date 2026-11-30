@@ -9,3 +9,4 @@
 - 同日，用户在讨论提前量和暂停保留期后答复「就这样」，确认把提前唤醒占用的时间补在自动休眠前，让定时任务从开始时刻起获得配置的运行时长。任务在 13:00、配置运行 30 分钟且沙箱已提前恢复时，运行期限为 13:30。若到期动作是暂停，暂停完成后按配置的保留期计时。
 - 同日，用户确认「接受，保留 never-timeout 的文档语意，即任何超时功能都不生效」。该模式下运行和暂停保留均无生命周期期限。详情及列表返回 `pausedRetentionSeconds: null` 和 `expiresAt: null`，旧接口可以继续保存有限时长配置。`autoPausePolicy` 继续按探针和流量规则驱动状态切换。[Kruise 自动休眠与唤醒文档](https://openkruise.io/zh/kruiseagents/user-manuals/auto-pause-resume#autopausepolicypausetime-和-e2b-timeout-的关系)
 - 同日，用户明确「记住不要耦合 E2B 逻辑和 sandbox controller 逻辑」。E2B 的协议、校验和兼容行为由 API 层负责。控制器依据通用 Sandbox 生命周期数据调谐，原生 Sandbox 可以独立使用同样的行为。
+- 同日，用户明确「sandbox-manager 的任何设计不考虑手动修改 Sandbox 等底层配置」。受支持的入口在单次交付中保持定时唤醒规则稳定。工作项用已保存的 `NextResumeTime` 加本次交付的有效 `leadTime` 还原旧计划的任务时刻，沿用已确认的运行期限公式。
