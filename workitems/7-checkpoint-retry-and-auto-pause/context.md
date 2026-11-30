@@ -30,3 +30,17 @@
 ## 后续取证
 
 优先核对受影响组件与候选组件所用镜像、终态对象的控制模式和内容类型，再按[验收场景](requirement.md)评估升级与竞态处理。若需解释精确等待时间，应对齐该对象的重试次数和入队、出队时间，并结合当时的队列深度、队列等待时长及 worker 使用情况。
+
+## 2026-11-30 · 设计 v6 实现
+
+已核验并刷新 OpenKruise Agents 的 `upstream/master`。社区源码工作树 `worktrees/7-checkpoint-retry-and-auto-pause`，分支 `fix/checkpoint-retry-and-auto-pause-261130`，基线和 HEAD 均为 `02fe6e264c941e9138a74d1262dc7c3d1398cfb1`。本地改动让休眠 condition 和 Warning Event 标明休眠所需的快照名称并保留完整失败原因。社区 manager 和 E2B API 已透传所观察到的 Checkpoint 失败原因。
+
+源码核查发现，Sandbox 控制器的字段索引会将以 `spec.podName` 指定源的用户快照纳入暂停前等待。两条开发线均已修正这一入口。定时或空闲探针触发暂停时，在同一次带版本校验的更新中标记来源；有此标记的暂停直接进入自己的钩子及快照流程。唤醒后清除标记。手动暂停和升级前缺少来源证据的在途暂停保留既有等待行为。两棵树均通过 `go test -timeout=120s ./pkg/controller/sandbox/core ./pkg/controller/sandbox -count=1`。恢复原等待判断后，定时和空闲探针回归用例均因用户快照阻塞而失败。
+
+按本项[内部基线决定](decision.md)，另从刷新后的内部 `origin/develop` 创建 `worktrees/7-internal-checkpoint-retry`，分支 `fix/inner_checkpoint_retry_261130`，基线和 HEAD 均为 `79f47a66adec3dbed856063f69c885281fba46e8`。该树含社区端休眠修正和内部控制器、provider 的实现，可作为完整组件进行本地验证。旧对象落入 common control 时保留终态和恢复数据；ACS 按原完成时间处理 TTL。内部控制器用 Checkpoint UID 重试原请求，并在创建前记录源身份及发送进度。重启接续同一预算，HTTP 发送入口检查重试时限及跨对象的额度。同步创建结果不明时保留诊断和清理 finalizer，取得可核实 ID 后按 ID 清理。
+
+在内部工作树运行 `go test -race -timeout=120s ./pkg/controller/checkpoint/... ./pkg/utils/provider -count=1` 通过。测试使用本地 HTTP 服务及模拟的 Kubernetes API，覆盖 429、HTML 504、截止时间、跨命名空间共享限流、状态写入超时、控制器重启、同名 Pod 替换及删除时接续可信 ID。两棵源码树的内容指纹见[开发状态](../../.project/state/7-checkpoint-retry-and-auto-pause.yaml)。指纹按 Git 报告的变更和未跟踪路径排序，逐文件计算 SHA-256，已删除的文件记为 `deleted <路径>`，最后计算整份清单的 SHA-256。
+
+**待确认的读取方式。** 当前实现在发出 HTTP 请求前通过 informer 复核原 Pod。单副本也可能在 API Server 已接受删除而 informer 尚未收到事件时对原实例发出创建。请求绑定原 Pod UID 和实例 ID，不会改用同名新 Pod 的实例。按源码仓库的读取约定，采用 APIReader 在发送前直读原 Pod 需用户明确同意。直读也不能原子地协调 Kubernetes 与 ACS。
+
+以上为本地源码改动，尚未提交。组件镜像发布、线上 ACS 实际去重、集群升级与存量对象的真实唤醒结果尚未验证。人工验收待用户确认。
