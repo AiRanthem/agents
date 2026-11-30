@@ -17,14 +17,14 @@ documents:
   design_review: records/design-review.md
 design:
   file: spec.md
-  version: 4
+  version: 5
   state: awaiting-review
   authors:
   - Codex（v1 至 v3 设计会话）
-  - Codex（v3 独立评审会话，随后编写 v4）
-  user_approval: {status: approved, version: 4, source: decision.md, candidate_commit: d5eaa85}
-  previous_user_approval: {status: approved, version: 3, source: decision.md}
-  review: {status: not-performed, version: 4}
+  - Codex（v3 独立评审会话，随后编写 v4、v5）
+  user_approval: {status: approved, version: 5, scope: discussed-retry-policy, source: decision.md}
+  previous_user_approval: {status: approved, version: 4, source: decision.md, candidate_commit: d5eaa85}
+  review: {status: not-performed, version: 5}
   previous_review:
     status: changes-required
     version: 3
