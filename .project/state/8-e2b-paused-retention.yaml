@@ -1,0 +1,16 @@
+id: 8-e2b-paused-retention
+status: designing
+design:
+  state: draft
+  version: 1
+  independent_review: {status: not-performed, version: 1}
+development:
+  status: not-started
+  repository: agents
+  branch: feat/e2b-paused-retention-261130
+  worktree: worktrees/issue-1299-paused-retention
+  baseline_commit: 02fe6e264c941e9138a74d1262dc7c3d1398cfb1
+  independent_review: not-performed
+  evidence: workitems/8-e2b-paused-retention/context.md
+acceptance: {status: not-performed}
+delivery: {status: not-started}
