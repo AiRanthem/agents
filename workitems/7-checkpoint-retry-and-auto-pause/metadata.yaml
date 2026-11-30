@@ -17,26 +17,20 @@ documents:
   design_review: records/design-review.md
 design:
   file: spec.md
-  version: 5
-  state: changes-required
+  version: 6
+  state: awaiting-review
   authors:
   - Codex（v1 至 v3 设计会话）
   - Codex（v3 独立评审会话，随后编写 v4、v5）
-  user_approval: {status: approved, version: 5, scope: discussed-retry-policy, source: decision.md}
-  previous_user_approval: {status: approved, version: 4, source: decision.md, candidate_commit: d5eaa85}
-  review:
+  - Codex（v5 独立评审会话主审，随后编写 v6）
+  user_approval: {status: approved, version: 6, scope: restart-attempt-and-shared-rate-limit, source: decision.md}
+  previous_user_approval: {status: approved, version: 5, scope: discussed-retry-policy, source: decision.md, candidate_commit: ed260cb}
+  review: {status: not-performed, version: 6}
+  previous_review:
     status: changes-required
     version: 5
     reviewer: Codex（v5 独立评审会话主审）
     reviewed_at: '2026-11-30'
     input_commit: ed260cb053d263a845ff423e7570aa19a939b47f
     spec_sha256: 19950f4dd57976ba94479ecc729d55c9a56794ee3830790e2532983d80f291d9
-    report: records/design-review.md
-  previous_review:
-    status: changes-required
-    version: 3
-    reviewer: Codex（本次独立评审会话主审）
-    reviewed_at: '2026-11-30'
-    input_commit: 76162455e0a87381e277dd5303d62d0d67b0cdde
-    spec_sha256: 0d2eb57027875f29f2a455ddec5afe097efbcb398b07a92e6004912a77fcfe53
     report: records/design-review.md
