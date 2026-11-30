@@ -18,19 +18,20 @@ design:
 development:
   status: implemented
   repository: agents
-  branch: fix/checkpoint-retry-and-auto-pause-261130
-  worktree: worktrees/7-checkpoint-retry-and-auto-pause
-  baseline_commit: 02fe6e264c941e9138a74d1262dc7c3d1398cfb1
-  worktree_content_sha256: 60801f4bf005931fd115f54337e6910ff2654a528d037bd3bb493314ad5243ea
-  internal_component:
-    branch: fix/inner_checkpoint_retry_261130
-    worktree: worktrees/7-internal-checkpoint-retry
-    base_ref: origin/develop
-    baseline_commit: 79f47a66adec3dbed856063f69c885281fba46e8
-    worktree_content_sha256: 3602252a41381ee696ceeb373550c57ec3062f7bf3afd6e5a2c8f62999b5ce7d
-    source_pod_read_before_create: informer
+  branch: fix/inner_checkpoint_retry_261130
+  worktree: worktrees/7-internal-checkpoint-retry
+  base_ref: origin/develop
+  baseline_commit: 79f47a66adec3dbed856063f69c885281fba46e8
+  worktree_content_sha256: 3602252a41381ee696ceeb373550c57ec3062f7bf3afd6e5a2c8f62999b5ce7d
+  source_pod_read_before_create: informer
   independent_review: not-performed
   evidence: workitems/7-checkpoint-retry-and-auto-pause/context.md
 acceptance: {status: not-performed}
 delivery: {status: not-started}
-cleanup: {status: not-applicable}
+cleanup:
+  community_worktree:
+    status: removed
+    path: worktrees/7-checkpoint-retry-and-auto-pause
+    removed_branch: fix/checkpoint-retry-and-auto-pause-261130
+    baseline_commit: 02fe6e264c941e9138a74d1262dc7c3d1398cfb1
+    worktree_content_sha256: 60801f4bf005931fd115f54337e6910ff2654a528d037bd3bb493314ad5243ea

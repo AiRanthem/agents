@@ -44,3 +44,7 @@
 **发送前的 Pod 检查。** 已按[用户决定](decision.md)核对内部发送入口 `checkCreateSend`。它通过控制器的 informer 缓存校验原 Pod，发送前额外直读 API Server 的次数为 0。缓存尚未收到删除或替换事件时，请求仍绑定已记录的原实例 ID；一旦观察到变化，就停止创建。
 
 以上为本地源码改动，尚未提交。组件镜像发布、线上 ACS 实际去重、集群升级与存量对象的真实唤醒结果尚未验证。人工验收待用户确认。
+
+## 2026-11-30 · 清理社区工作树
+
+按用户要求移除社区工作树及其本地分支。删除前逐项核对了全部 5 个变更文件：4 个文件与内部树内容相同，`pkg/controller/sandbox/sandbox_controller.go` 的基线不同，本次增删内容相同。社区分支的 HEAD 与当时远端 `upstream/master` 的提交一致。后续开发从 `worktrees/7-internal-checkpoint-retry` 继续，完整实现保存在该工作树的未提交改动中。
