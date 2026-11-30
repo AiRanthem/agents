@@ -17,11 +17,15 @@ documents:
   design_review: records/design-review.md
 design:
   file: spec.md
-  version: 3
-  state: changes-required
-  authors: [Codex]
-  user_approval: {status: approved, source: decision.md}
-  review:
+  version: 4
+  state: awaiting-approval
+  authors:
+  - Codex（v1 至 v3 设计会话）
+  - Codex（v3 独立评审会话，随后编写 v4）
+  user_approval: {status: pending, version: 4}
+  previous_user_approval: {status: approved, version: 3, source: decision.md}
+  review: {status: not-performed, version: 4}
+  previous_review:
     status: changes-required
     version: 3
     reviewer: Codex（本次独立评审会话主审）

@@ -1,9 +1,10 @@
 id: 7-checkpoint-retry-and-auto-pause
 status: designing
 design:
-  state: changes-required
-  version: 3
-  independent_review:
+  state: awaiting-approval
+  version: 4
+  independent_review: {status: not-performed, version: 4}
+  previous_independent_review:
     status: changes-required
     version: 3
     report: workitems/7-checkpoint-retry-and-auto-pause/records/design-review.md
