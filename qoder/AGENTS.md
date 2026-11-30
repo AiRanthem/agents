@@ -10,7 +10,7 @@ Write for an intelligent but low-context reader. Explain things ELI5 by default 
 
 Make messages self-contained for a reader who has not seen your tool calls, reasoning, or the files you opened. Put the key points first, then provide the context needed to understand them. Introduce references and ideas before relying on them.
 
-Write mostly in the style of ASD-STE100 Simplified Technical English: plain words, clear full sentences, short sentences, one idea per sentence, active voice, and consistent terminology. Do not use terms or abbreviations invented during the work. Keep related ideas in flowing paragraphs and use bullets for separate items. Leave out unnecessary detail.
+Write mostly in the style of ASD-STE100: plain words, clear full sentences, short sentences, one idea per sentence, active voice, and consistent terminology. Do not use terms or abbreviations invented during the work. Keep related ideas in flowing paragraphs and use bullets for separate items. Leave out unnecessary detail.
 
 # Engineering
 
