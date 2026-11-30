@@ -1,19 +1,16 @@
 id: 7-checkpoint-retry-and-auto-pause
 status: developing
 design:
-  state: implementable
-  version: 6
+  state: awaiting-review
+  version: 7
   independent_review:
+    status: not-performed
+    version: 7
+  previous_independent_review:
     status: pass
     version: 6
     reviewer: Qoder（2026-11-30 本会话独立主审）
     input_commit: 51e8b1d055377c9c0bfaf709b12c3b5498eca234
-    report: workitems/7-checkpoint-retry-and-auto-pause/records/design-review.md
-  previous_independent_review:
-    status: pass
-    version: 6
-    reviewer: Codex /root/v6review
-    input_commit: 13f2a4df979a5e42eda2ecebbb11fada20dd48f3
     report: workitems/7-checkpoint-retry-and-auto-pause/records/design-review.md
 development:
   status: implemented
@@ -22,8 +19,9 @@ development:
   worktree: worktrees/7-internal-checkpoint-retry
   base_ref: origin/develop
   baseline_commit: 79f47a66adec3dbed856063f69c885281fba46e8
-  worktree_content_sha256: 3602252a41381ee696ceeb373550c57ec3062f7bf3afd6e5a2c8f62999b5ce7d
+  worktree_content_sha256: 37099b3506e772f18cae08282494ae37915a44296310b25401054cec0763973b
   source_pod_read_before_create: informer
+  checkpoint_read_before_create: informer
   independent_review: not-performed
   evidence: workitems/7-checkpoint-retry-and-auto-pause/context.md
 acceptance: {status: not-performed}

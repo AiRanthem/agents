@@ -48,3 +48,16 @@
 ## 2026-11-30 · 清理社区工作树
 
 按用户要求移除社区工作树及其本地分支。删除前逐项核对了全部 5 个变更文件：4 个文件与内部树内容相同，`pkg/controller/sandbox/sandbox_controller.go` 的基线不同，本次增删内容相同。社区分支的 HEAD 与当时远端 `upstream/master` 的提交一致。后续开发从 `worktrees/7-internal-checkpoint-retry` 继续，完整实现保存在该工作树的未提交改动中。
+
+## 2026-11-30 · 实现审查反馈与修正
+
+用户转交的单 agent 只读审查覆盖设计 v6、基线 `79f47a66a` 上的全部 23 个变更文件，结论为需要修改。审查和本轮修正属于两个不同的源码版本。
+
+- **删除与停机交错。** 可信 ID 的正常状态写入遇到版本冲突时，在原有 5 秒停机窗口内立即按原 UID 和服务端返回的尝试状态做条件写入。如果只变更了删除等元数据，控制器无需等待 informer 即可保全 ID。如果状态已更新，条件写入保留新状态。测试验证了进程重启后仍能按已写入的 ID 清理。
+- **发送前的删除观察。** 用户确认 Checkpoint 只用 informer。[设计 v7](spec.md#acs-拒绝创建时如何重试)和[决定记录](decision.md)明确了尝试写入后、informer 看到删除前可能发送一次的窗口。回归用例分别验证了已看到删除与缓存仍旧的结果。
+- **源 Pod 已结束。** 发送前观察到原 Pod 的 phase 为 Failed 或 Succeeded 时停止发送，失败消息保留最初的 ACS 错误和实际 Pod phase。
+- **同步休眠。** 已确定的 Checkpoint 失败通过 Sandbox 的 Paused condition 返回给正在等待的休眠调用。测试覆盖 Snapshot 路径仍在 Paused phase 和 CloudDisk 路径已进入 Failed phase。正在创建或等待快照以及暂时的 Kubernetes 读写错误沿用原等待逻辑。
+
+Checkpoint、Sandbox 和 ACS provider 的五个受影响包通过 `go test -race`。停机、删除、Pod 终态和旧 CRD 定向用例在竞态检测下重复 10 次通过。cache、Sandbox Infra 的同步休眠定向测试和 E2B 暂停入口测试通过。当前源码指纹见[开发状态](../../.project/state/7-checkpoint-retry-and-auto-pause.yaml)。
+
+本地核对旧控制器源码 `v0.6.0-release.1` 的 Checkpoint CRD 没有 `status.conditions`，当前 CRD 有该字段。实施顺序及目标集群核对要求见[设计](spec.md#已有快照的处理)。目标集群实际 CRD、组件与镜像映射、存量对象的唤醒效果、修正后源码的独立复审及人工验收仍待核对。

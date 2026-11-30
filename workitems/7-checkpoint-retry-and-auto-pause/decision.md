@@ -26,3 +26,5 @@
 
 1. 用户自行创建的 Checkpoint 由用户维护。如果多出一个快照，也由用户负责清理。自动休眠可以按时推进。
 2. 休眠流程自己创建的 Checkpoint 应当在删除源 Pod 前成功完成，以便后续恢复。控制器创建 Checkpoint 时将 Sandbox 设为其 owner；删除 Sandbox 时，Kubernetes 可以级联回收该 Checkpoint 对象。远端快照仍按[既定清理规则](spec.md#acs-拒绝创建时如何重试)处理。
+
+2026-11-30，设计 v6 的实现审查指出，尝试记录写入之后、HTTP 请求发出之前，如果 Checkpoint 删除已提交但 informer 尚未收到变化，本次请求仍可能发出。用户明确决定「只用informer，并且文档说明，避免后续误报」。设计 v7 记录这项决定。发送前继续对 Checkpoint 使用 informer，接受该缓存窗口。发送前的版本校验、观察到删除后的停止条件和可信 ID 清理规则继续生效。
