@@ -2,8 +2,8 @@ id: 8-e2b-paused-retention
 status: designing
 design:
   state: draft
-  version: 2
-  independent_review: {status: not-performed, version: 2}
+  version: 3
+  independent_review: {status: not-performed, version: 3}
 development:
   status: not-started
   repository: agents
