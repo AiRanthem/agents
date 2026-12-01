@@ -19,8 +19,8 @@ development:
   worktree: worktrees/7-internal-checkpoint-retry
   base_ref: origin/develop
   baseline_commit: 94394e289da103b61aeffcd3c947e412f1d2e572
-  worktree_content_sha256: 0069a3bdf12b81190a3c9791de299941c7548cb4bd3de6a1d87f0cfcb664fc0a
-  verification: not-reverified-current-snapshot
+  worktree_content_sha256: a24b583dda6ce51acd7c100bdbfd0552658d710aaf9b8a83d32e00dbccae5faf
+  verification: passed-current-snapshot
   previous_verification:
     baseline_commit: 79f47a66adec3dbed856063f69c885281fba46e8
     worktree_content_sha256: 37099b3506e772f18cae08282494ae37915a44296310b25401054cec0763973b

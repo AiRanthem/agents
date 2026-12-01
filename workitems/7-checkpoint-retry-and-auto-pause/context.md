@@ -1,10 +1,29 @@
 # Checkpoint 失败排查记录
 
-## 2026-12-01 当前实现状态
+## 2026-12-01 当前实现状态（设计 v8 简化）
 
-内部工作树 `worktrees/7-internal-checkpoint-retry` 的 reflog 显示分支 `fix/inner_checkpoint_retry_261130` 从原基线快进合并了 `origin/develop`。现场基线和 HEAD 为 `94394e289da103b61aeffcd3c947e412f1d2e572`，有 26 个变更路径，其中 1 个已暂存。按下文算法计算的工作树指纹为 `0069a3bdf12b81190a3c9791de299941c7548cb4bd3de6a1d87f0cfcb664fc0a`。
+内部工作树 `worktrees/7-internal-checkpoint-retry`，分支 `fix/inner_checkpoint_retry_261130`，基线和 HEAD 为 `94394e289da103b61aeffcd3c947e412f1d2e572`。按用户批准的 v8 简化重写创建重试后，共 26 个变更路径（tracked 18：17 改 1 删；untracked 8），工作树指纹为 `a24b583dda6ce51acd7c100bdbfd0552658d710aaf9b8a83d32e00dbccae5faf`。
 
-历史验证对应快进前的源码。当前快照待重新验证和独立实现复审，设计 v7 待独立设计审查。人工验收、源码交付、集群 CRD 与实际唤醒验证仍待完成。内部工作树及其未提交实现保留。
+指纹算法：`git status --porcelain --untracked-files=all` 取路径排序，逐文件 `shasum -a 256`（已删除文件记 `deleted <路径>`），整份清单再取 SHA-256。
+
+当前快照已通过定向验证（见下节）。独立实现复审与设计 v8 独立审查待进行。人工验收、源码交付、集群 CRD 与实际唤醒验证仍待完成。内部工作树及其未提交实现保留。
+
+## 2026-12-01 · 设计 v8 简化实现
+
+按[用户决定](decision.md)重写 ACS 创建重试：429/5xx/传输错误有限重试，其余 4xx 一次即 Failed；重试进度改存元数据注解 `agents.kruise.io/acs-create-retry`（发送后记账），移除 claim-then-send、in-flight 台账、跨进程恢复、内存响应缓冲、删除三态钩子、退避 predicate 与 provider 发送守卫。删除回到基线语义。保留 provider 单次发送/状态码截获/correlationId 日志、终态修复、自动休眠旁路与失败透传、共享发送限流。
+
+规模：core/inner_create.go 768→339 行，其测试 832→420 行，编排钩子 71→42 行，删除测试 218→105 行，provider 实现 181→156 行、测试 268→168 行；untracked 合计 2392→1409 行。
+
+验证（工作树根目录）：
+- `go build ./pkg/controller/... ./pkg/utils/provider/...` 通过。
+- `go vet ./pkg/controller/checkpoint/... ./pkg/utils/provider/...` 通过。
+- `go test -race -timeout=180s ./pkg/controller/checkpoint/... ./pkg/utils/provider -count=1` 全绿；随后 `-count=5` 复跑全绿；nil-Pod 守卫与格式修正后 `-count=3` 复跑全绿。
+- `go test -race -timeout=180s ./pkg/controller/sandbox/core ./pkg/controller/sandbox ./pkg/cache ./pkg/sandbox-manager/infra/sandboxcr -count=1` 全绿。
+- `gofmt -l` 无输出。
+
+新增覆盖：分类表（400/403/404/409/429/500/502/503/504/传输/本地拒绝/空 ID）、单一预算 6 次发送、窗口两种结束、Pod 五种失效、成功清注解、重启续预算、参数快照重放、未知事实保留、跨命名空间共享限流、损坏注解+Pod 缺失、删除不挂起。
+
+组件镜像发布、线上 ACS 实际去重、集群升级与存量对象真实唤醒仍未验证。人工验收待用户确认。
 
 ## 用户核验的现场时序
 
