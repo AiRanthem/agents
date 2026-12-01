@@ -1,12 +1,12 @@
 id: 8-e2b-paused-retention
 status: designing
 design:
-  state: changes-required
-  version: 10
-  independent_review: {status: changes-required, version: 10, report: workitems/8-e2b-paused-retention/records/design-review.md}
+  state: approved
+  version: 11
+  independent_review: {status: in-progress, version: 11}
   previous_independent_review:
     status: changes-required
-    version: 6
+    version: 10
     report: workitems/8-e2b-paused-retention/records/design-review.md
 development:
   status: not-started
