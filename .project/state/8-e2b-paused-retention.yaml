@@ -1,5 +1,5 @@
 id: 8-e2b-paused-retention
-status: ready_for_implementation
+status: developing
 design:
   state: implementable
   version: 11
@@ -9,11 +9,15 @@ design:
     version: 10
     report: workitems/8-e2b-paused-retention/records/design-review.md
 development:
-  status: not-started
+  status: implemented
   repository: agents
   branch: feat/e2b-paused-retention-261130
   worktree: worktrees/issue-1299-paused-retention
-  baseline_commit: 02fe6e264c941e9138a74d1262dc7c3d1398cfb1
+  base_ref: upstream/master
+  baseline_commit: f6bd5748ba47b5cad4d6a519e57bf1ceb88d3358
+  implementation_commit: null
+  worktree_content_sha256: 2ee7f766eb67dd032eaffe3f148f2ba325d4bac91a49de3aad82cb6cbba58683
+  verification: passed-affected-packages-race-and-local-sdk-http
   independent_review: not-performed
   evidence: workitems/8-e2b-paused-retention/context.md
 acceptance: {status: not-performed}

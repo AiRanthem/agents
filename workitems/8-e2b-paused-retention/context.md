@@ -1,5 +1,14 @@
 # 工作项上下文
 
+## 2026-12-01 本地实现与验证
+
+根据已批准并独立复审通过的 v11，Codex 在原源码工作树 `worktrees/issue-1299-paused-retention`、分支 `feat/e2b-paused-retention-261130` 完成实现。工作树原先干净，核验上游地址并重新获取 `upstream/master` 后，将源码快进至 `f6bd5748ba47b5cad4d6a519e57bf1ceb88d3358`。该提交是本次实现基线与 HEAD。39 个已修改或新增的源码和测试、提案文件均在此工作树。内容指纹为 `2ee7f766eb67dd032eaffe3f148f2ba325d4bac91a49de3aad82cb6cbba58683`，可在该树运行 `git ls-files -m -o --exclude-standard -z | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256` 复核。
+
+- 标准 v2 创建、保留期 PUT、详情和列表均支持新协议。v1 创建继续忽略这个新增字段，旧 metadata 与暂停请求头继续生效。新增的 Manager 开关 `--e2b-enable-paused-retention` 默认关闭，待同一批沙箱的 Manager、Controller 和 Gateway 全部升级后启用。关闭期间仍可查询，标准保留期写请求返回 503。
+- Controller 在公布暂停完成前保存本轮起算时刻和回收期限；版本条件保护回收、续期及恢复。新交付在流量或定时唤醒时切换到运行期限，旧交付沿用原唤醒行为。显式恢复的胜者在就绪后可以补足运行时间，后到者保留胜者写入的期限。PUT 的跨 Manager 缓存一致性边界见[用户决定](decision.md)。
+- 运行受影响包的 `go test -count=1`，覆盖 Manager 命令与业务层、Infra 与 Sandbox CR、E2B 及模型、Claim、Gateway 的 wake/filter、Controller 及 core、运行策略、暂停保留和期限工具，共 15 个包。Controller 暂停完成与过期回收、PUT 写入途中跨期与冲突重试、Gateway 唤醒、显式恢复的并发用例另以 `-race` 重复运行。改动文件通过 gofmt 及 `git diff --check`，Controller 的 Go 依赖闭包不含 Manager 或 API 层。
+- E2B `4811446c` 对应的 Python 和 JavaScript SDK 均为 2.66.0。两端实际调用本机 Go HTTP 服务，分别走原生和 `/kruise/api` 路由。验证了新旧沙箱详情和列表、运行中 PUT 保留当前运行期限、已暂停 PUT 重新起算、显式移除、显式 100 年、范围校验及旧 never-timeout。SDK 上游专项分别通过 55 和 37 项。本地服务走实际鉴权、Manager 和 Infra，使用 fake Kubernetes 客户端并预置暂停完成状态。Controller 单独运行调谐用例。集群 E2E、独立实现审查、人工验收和源码发布均待进行。
+
 2026-11-30 通过 GitHub 回读 [#1299](https://github.com/openkruise/agents/issues/1299)，issue 为 open，当前无评论。协议与 SDK 以 [E2B 4811446](https://github.com/e2b-dev/E2B/commit/4811446c551f7d6f860043a3a079d70adb5a0301) 为取证版本。
 
 源码核对基线为当时刷新并验证的 OpenKruise Agents `upstream/master` 提交 `02fe6e264c941e9138a74d1262dc7c3d1398cfb1`。用户要求先设计时，源码工作树 `worktrees/issue-1299-paused-retention` 已从该基线创建，分支为 `feat/e2b-paused-retention-261130`。回读确认工作树干净，源码未修改。实际开始开发前重新核验上游基线。

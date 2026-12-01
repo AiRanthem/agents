@@ -1,7 +1,7 @@
 id: 8-e2b-paused-retention
 title: 将暂停沙箱保留期迁移到 E2B 标准协议
 kind: enhancement
-status: ready_for_implementation
+status: developing
 repository: agents
 created_at: '2026-11-30'
 recorded_by: Codex
@@ -43,3 +43,9 @@ design:
     spec_sha256: ffbd8aadc7cce29c0193cde3370144ffaa32e973ab4e6c2e663b37941e41f905
     reviewed_at: '2026-12-01'
     report: records/design-review.md
+development:
+  status: implemented
+  author: Codex
+  implementation_commit: null
+  independent_review: not-performed
+  evidence: context.md
