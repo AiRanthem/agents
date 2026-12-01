@@ -1,10 +1,12 @@
 # 工作项上下文
 
-## 设计 v16 已批准
+## 设计 v16 已批准，独立评审要求修订
+
+2026-12-01，独立设计评审确认新版 E2B 运行截止的写入时机合理。待修订的是 Controller 自动暂停时如何从 CR 区分可撤销的运行截止和独立硬期限，以及无旧保留键的存量对象在自动暂停时如何处理已有删除时间。[v16 评审记录](records/design-review.md#工作项-8-设计-v16-独立评审)
 
 在旧源码 `02fe6e26` 上重跑 Controller 的四组现有用例，覆盖终态清理、删除期限、暂停期限和探针暂停，均通过（`go test -count=1 ./pkg/controller/sandbox -run '^(TestSandboxReconciler_CompletedSandboxShutdownTime|TestSandboxReconciler_HandleShutdownTimeout|TestSandboxReconciler_HandlePauseTimeout|TestPauseSandbox)$'`）。这些路径与 `f6bd5748` 的已提交源码一致。结果仅验证旧行为。
 
-本次核对 E2B 规范及提交 `f6bd5748` 的运行状态读取、超时与空闲暂停、旧定时唤醒和终态清理。运行中单改策略不会改变本轮的两个期限。只有实际发起暂停的写入可以撤销本轮运行截止，旧已暂停对象续期仍须替换旧回收时间。旧 Controller 积压期间 Manager 可能按原截止暂时报过期。基线终态清理依赖已保存的 shutdownTime，用户已确认沿用此规则并接受未设截止的终态对象可能长期保留。本次修改项目记录，源码工作树保留 v11 工作及 v12 提案。用户于 2026-12-01 批准完整 v16，待独立设计评审。
+设计阶段核对了 E2B 规范及提交 `f6bd5748` 的运行状态读取、超时与空闲暂停、旧定时唤醒和终态清理。运行中单改策略不会改变本轮的两个期限。只有实际发起暂停的写入可以撤销本轮运行截止，旧已暂停对象续期仍须替换旧回收时间。旧 Controller 积压期间 Manager 可能按原截止暂时报过期。基线终态清理依赖已保存的 shutdownTime，用户已确认沿用此规则并接受未设截止的终态对象可能长期保留。源码工作树保留 v11 工作及 v12 提案。用户于 2026-12-01 批准完整 v16。
 
 ## 设计 v15 候选
 
