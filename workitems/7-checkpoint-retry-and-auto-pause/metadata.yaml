@@ -1,7 +1,7 @@
 id: 7-checkpoint-retry-and-auto-pause
 title: 修复 ACS 快照创建拒绝和 Checkpoint 终态重复报错
 kind: bug
-status: developing
+status: awaiting_delivery
 repository: agents
 created_at: '2026-11-27'
 recorded_by: Codex

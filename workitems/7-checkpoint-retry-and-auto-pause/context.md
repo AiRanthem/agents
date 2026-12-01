@@ -2,18 +2,20 @@
 
 ## 当前实现 · 设计 v9
 
-内部工作树 `worktrees/7-internal-checkpoint-retry`，分支 `fix/inner_checkpoint_retry_261130`，基线和 HEAD 为 `94394e289da103b61aeffcd3c947e412f1d2e572`。源码未提交。本版只改 ACS 创建拒绝的识别与报告，以及 common control 处理终态的结果。修改共 5 个已跟踪文件，均位于 `pkg/controller/checkpoint/core` 和 `pkg/utils/provider`。内容指纹见[开发状态](../../.project/state/7-checkpoint-retry-and-auto-pause.yaml)，计算方式为 `git ls-files -m | LC_ALL=C sort | xargs shasum -a 256 | shasum -a 256`，本快照没有未跟踪、删除或暂存的文件。
+内部工作树 `worktrees/7-internal-checkpoint-retry`，分支 `fix/inner_checkpoint_retry_261130`，基线为 `94394e289da103b61aeffcd3c947e412f1d2e572`。本版修复 ACS 创建拒绝的识别与报告，以及 common control 处理终态的结果。完整差异共 5 个文件，仓库隔离检查将它们全部归类为内部代码。已将用户审查通过的版本签署提交到内部远端，并创建目标为 `develop` 的合并请求。
 
 确认线上原始答复为 HTTP 403，消息中包含 `The specified resource is not in the correct state`。v9 将这条信息作为资源状态拒绝报告；仅有状态码时只报告已确认的操作和 HTTP 状态。等待方沿用既有的 `NewCheckpointTask` 和 manager 错误返回。
 
 ### 本地验证
+
+创建合并请求前，对最终提交的内容复跑 `go test -timeout=120s ./pkg/controller/checkpoint/... ./pkg/utils/provider -count=1`，通过。最终版本也覆盖 HTTP 400 携带已知限流原因时沿用原流程。以下为此前 v9 的验证记录。
 
 - 用项目锁定的 ACS SDK 访问本地 HTTP 服务，覆盖状态拒绝、权限拒绝、缺少原因的 403、400、429、502、SDK 无法解析的 HTML 响应和成功取得 ID。两个拒绝分支检查调用方可见的消息与事件；429、502 和解码错误沿用基线处理。针对现场拒绝的用例换回基线源码会失败，恢复 v9 后通过。
 - common control 的回归用例覆盖成功的 pod-info、成功和失败的 filesystem。两个 filesystem 用例在基线上均能检出原结果被改写，v9 通过。
 - `go test -timeout=120s ./pkg/controller/checkpoint/... ./pkg/utils/provider -count=1`、上述关键路径及缓存等待方的定向 race 测试、`go vet ./pkg/controller/checkpoint/... ./pkg/utils/provider` 通过。
 - 使用临时 Go test overlay 从真实 Reconcile 入口配合模拟 Kubernetes 客户端验证：源 Pod 消失后，两次通知仍保留 ACS 的 403 失败和 common control 下的原成功结果；带 ACS 模式的对象按照原完成时间安排剩余 TTL 或在已到期时发起删除。overlay 未加入源码。
 
-独立设计评审、独立实现评审、人工验收、镜像发布和线上验证分别待进行。
+用户已确认审查通过。独立评审的范围、评审人和报告待核实。人工验收、源码合入、镜像发布和线上验证待完成。
 
 ### v8 归档清理
 

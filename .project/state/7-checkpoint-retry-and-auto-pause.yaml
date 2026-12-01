@@ -1,5 +1,5 @@
 id: 7-checkpoint-retry-and-auto-pause
-status: developing
+status: awaiting_delivery
 design:
   state: awaiting-review
   version: 9
@@ -19,23 +19,33 @@ development:
   worktree: worktrees/7-internal-checkpoint-retry
   base_ref: origin/develop
   baseline_commit: 94394e289da103b61aeffcd3c947e412f1d2e572
-  worktree_content_sha256: ea80360bcdfc2b53bc6342d68f4470722e62b040c04f4c2ab5b2828127a95cc1
   verification: passed-current-snapshot
+  user_reported_review:
+    status: pass
+    version: 9
+    reported_at: '2026-12-01'
+    source: workitems/7-checkpoint-retry-and-auto-pause/decision.md
   previous_verification:
     version: 8
     baseline_commit: 94394e289da103b61aeffcd3c947e412f1d2e572
     worktree_content_sha256: a24b583dda6ce51acd7c100bdbfd0552658d710aaf9b8a83d32e00dbccae5faf
     evidence_commit: 0debb2a4daa68ad05818e4e2cea2f4597527b58e
     evidence: workitems/7-checkpoint-retry-and-auto-pause/context.md
-  independent_review: not-performed
+  independent_review: not-verified
   evidence: workitems/7-checkpoint-retry-and-auto-pause/context.md
 acceptance: {status: not-performed}
-delivery: {status: not-started}
+delivery:
+  status: mr-open
+  channel: internal
+  source_pushed: true
+  merged: false
+  ci: pending
+  checked_at: '2026-12-01'
 cleanup:
   active_worktree:
     status: retained
     path: worktrees/7-internal-checkpoint-retry
-    reason: 工作树保留 v9 热修的未提交改动。
+    reason: 内部合并请求开放期间保留工作树供跟进。
   community_worktree:
     status: removed
     path: worktrees/7-checkpoint-retry-and-auto-pause
