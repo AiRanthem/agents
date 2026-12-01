@@ -1,7 +1,7 @@
 id: 8-e2b-paused-retention
 status: developing
 design:
-  state: draft
+  state: awaiting-review
   version: 18
   independent_review: {status: not-performed, version: 18}
   previous_independent_review:

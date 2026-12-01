@@ -1,6 +1,6 @@
 # E2B 暂停保留期
 
-工作项 8，v18 候选。设计覆盖通过 E2B API 认领或克隆交付的新旧沙箱。管理员直接创建的 Sandbox CR 遵循原生 Sandbox 契约。调用方可以在创建时指定暂停保留期，之后通过 SDK 修改它，并在详情和列表读到当前设置与实际回收时间。本项分别验收 SDK 读回、暂停保留期的完整生命周期。流量唤醒后的运行窗口和定时任务补时单独验收。[原始需求](requirement.md) · [Issue #1299](https://github.com/openkruise/agents/issues/1299)
+工作项 8，v18 已于 2026-12-02 获用户批准。设计覆盖通过 E2B API 认领或克隆交付的新旧沙箱。管理员直接创建的 Sandbox CR 遵循原生 Sandbox 契约。调用方可以在创建时指定暂停保留期，之后通过 SDK 修改它，并在详情和列表读到当前设置与实际回收时间。本项分别验收 SDK 读回、暂停保留期的完整生命周期。流量唤醒后的运行窗口和定时任务补时单独验收。[原始需求](requirement.md) · [Issue #1299](https://github.com/openkruise/agents/issues/1299)
 
 ## 新交付的生命周期
 

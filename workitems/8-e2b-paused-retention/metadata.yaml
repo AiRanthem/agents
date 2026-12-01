@@ -18,7 +18,7 @@ documents:
 design:
   file: spec.md
   version: 18
-  state: draft
+  state: awaiting-review
   authors:
   - Codex（v1 至 v4 设计会话）
   - Codex（v4 独立评审主审，随后编写 v5）
@@ -27,7 +27,7 @@ design:
   - Codex（v12 设计会话）
   - Codex（v13 至 v16 设计会话）
   - Codex（v16 独立评审主审，随后编写 v17 至 v18）
-  user_approval: {status: pending, version: 18, source: decision.md, basis: 用户已明确 E2B 设计范围和读回向上取整，完整候选待确认}
+  user_approval: {status: approved, version: 18, date: '2026-12-02', source: decision.md, basis: 用户对提交 b682543 的完整 v18 候选答复「确认」}
   previous_user_approval: {status: approved, version: 16, date: '2026-12-01', source: decision.md, basis: 用户明确答复「接受设计」并批准完整 v16}
   review: {status: not-performed, version: 18}
   previous_review:
