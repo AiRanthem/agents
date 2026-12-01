@@ -18,4 +18,4 @@
 | [5-sandbox-manager-cancel-source](../workitems/5-sandbox-manager-cancel-source/context.md) | 变基后的未提交实现保留在本地，已登记当前基线和内容指纹。待核对当前快照的验证结果、独立复审和人工验收。 |
 | [6-e2b-metadata-filter](../workitems/6-e2b-metadata-filter/context.md) | [PR #1291](https://github.com/openkruise/agents/pull/1291) 开放，GitHub 检查通过，Tide 待合并。工作树保留供跟进，独立实现审查和人工验收待完成。 |
 | [7-checkpoint-retry-and-auto-pause](../workitems/7-checkpoint-retry-and-auto-pause/context.md) | v7 已获用户批准，待独立设计审查。内部工作树已快进，保留暂存和未提交实现。当前源码快照待验证和独立复审。 |
-| [8-e2b-paused-retention](../workitems/8-e2b-paused-retention/context.md) | v11 通过独立设计审查，修订后的本地实现与验证记录匹配，待独立复审、人工验收和源码交付。[Issue #1299](https://github.com/openkruise/agents/issues/1299) 仍开放。 |
+| [8-e2b-paused-retention](../workitems/8-e2b-paused-retention/context.md) | v12 已记录请求起算及 Sandbox spec 契约，待独立设计评审。源码工作树保留 v11 实现，v12 待实现。[Issue #1299](https://github.com/openkruise/agents/issues/1299) 仍开放。 |

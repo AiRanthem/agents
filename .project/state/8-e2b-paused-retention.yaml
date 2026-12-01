@@ -1,15 +1,16 @@
 id: 8-e2b-paused-retention
 status: developing
 design:
-  state: implementable
-  version: 11
-  independent_review: {status: pass, version: 11, report: workitems/8-e2b-paused-retention/records/design-review.md}
+  state: awaiting-review
+  version: 12
+  independent_review: {status: not-performed, version: 12}
   previous_independent_review:
-    status: changes-required
-    version: 10
+    status: pass
+    version: 11
     report: workitems/8-e2b-paused-retention/records/design-review.md
 development:
   status: implemented
+  design_version: 11
   repository: agents
   branch: feat/e2b-paused-retention-261130
   worktree: worktrees/issue-1299-paused-retention

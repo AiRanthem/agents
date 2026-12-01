@@ -1,5 +1,11 @@
 # 工作项上下文
 
+## 2026-12-01 设计 v12
+
+用户选择从 Infra 接到请求时计时，并要求 Controller 按 Sandbox spec 执行。v12 补齐两类自动暂停的期限写入，保留存量自动唤醒规则。当前 [设计](spec.md) 与[用户决定](decision.md)记录此次收缩。源码工作树中的 `docs/proposals/20261201-e2b-paused-retention.md` 同步该行为，`pkg/sandbox-manager/infra/sandboxcr/AGENTS.md` 保存适用于该包的通用计时约束。
+
+原工作树保留 v11 实现和测试。v12 的 CRD、生命周期路径和测试尚未实现，后续独立设计评审应覆盖请求起点、暂停与续期仲裁、spec 持久化和存量边界。v11 的独立结论及验证数据仅覆盖对应版本。
+
 ## 2026-12-01 实现审查修订
 
 Codex 主审与四位专项审查者对指纹 `2ee7f766eb67dd032eaffe3f148f2ba325d4bac91a49de3aad82cb6cbba58683` 的实现给出 `Changes required`。用户随后授权修复。Codex 在原分支处理了升级后暂停周期、恢复与手动暂停竞争、按名字刷新后的交付身份校验、存量显式恢复的延迟续期、终态 PUT、Gateway 分层、静态写入分支和回滚说明，并补了区分新旧交付和各竞态的回归断言。
