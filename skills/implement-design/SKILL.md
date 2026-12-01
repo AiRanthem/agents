@@ -27,7 +27,7 @@ If evidence requires a contract correction, retain the failing scenario, violate
 
 ## Implement and self-review
 
-Read and apply the shared [code quality criteria](references/code-quality.md) throughout implementation.
+Read and apply the shared [code quality criteria](references/code-quality.md) throughout implementation. Once the affected behavior is in place, use those criteria to simplify the accumulated change during self-review.
 
 - Scale self-review to the change's risk. For straightforward, reversible changes, one focused review of the affected behavior or combined diff is sufficient. Check consequential changes at the affected contract or ownership boundary before building dependent changes on them. Verify generated changes through their source and the required generation checks.
 - Handle relevant errors, cancellation, cleanup, uncertain outcomes, partial failure and concurrency according to the contract.
