@@ -1,7 +1,7 @@
 id: 4-sandbox-api-config-secret-wait
 title: sandbox-api 等待配置时避免阻塞发布
 kind: bug
-status: awaiting_delivery
+status: awaiting_acceptance
 repository: agents
 created_at: '2026-11-17'
 recorded_by: Codex
@@ -69,20 +69,25 @@ development:
     diff_sha256: b01ef90f9c9b8e9c4c1422fb93393f05bb1c67d84d63ed1fe354873de7520c8f
     report: records/code-review.md
 acceptance:
-  status: accepted
-  accepted_by: user
-  scope: human-acceptance
-  recorded_at: '2026-11-18'
-  accepted_commit: b37d3430ebeb7119d2c91e6c66499afa8049c7d5
-  evidence: decision.md
+  status: pending
+  target_commit: e92212ffb849987b83c1989e1f5c38469970a49a
+  previous:
+    status: accepted
+    accepted_by: user
+    scope: human-acceptance
+    recorded_at: '2026-11-18'
+    accepted_commit: b37d3430ebeb7119d2c91e6c66499afa8049c7d5
+    evidence: decision.md
 delivery:
   requirements_confirmed: true
   required: [source-push, pull-request]
-  status: pr-open
+  status: delivered
   source_pushed: true
   source_remote: airanthem
-  source_commit: b37d3430ebeb7119d2c91e6c66499afa8049c7d5
+  source_commit: e92212ffb849987b83c1989e1f5c38469970a49a
   pull_request: https://github.com/openkruise/agents/pull/1237
   draft: false
-  merged: false
+  merged: true
+  merged_at: '2026-11-23T01:28:27Z'
+  merge_commit: 5e0bee270be82de73abb33f5c7408919a7150b13
 cleanup: removed

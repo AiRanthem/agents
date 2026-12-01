@@ -8,8 +8,14 @@
 
 迁移目标：`/Users/sophon/Workspace/OKAWorkspace/projects/im-auto-wakeup/workitems/1-gateway-wakeup-lifecycle`；代码工作树位于目标项目的 `worktrees/1-gateway-wakeup-lifecycle`。迁移前记录可从本项目提交 `4939ae96e463dbf8064a752cc32853fb85a2034a` 恢复。
 
-已完成工作项：[2-sandboxset-create-consistency（修复独立 SandboxSet 创建后 E2B create 的缓存同步竞态）](../workitems/2-sandboxset-create-consistency/requirement.md)。用户明确要求登记完成，[PR #1207](https://github.com/openkruise/agents/pull/1207) 已于 2026-11-11 合入 master，合并提交为 `91274e22331bd620ce2c0173f1f97cc28d80bf4f`。源码交付、人工结论与未进行的部署/现场验证分别保留，详见[工作项上下文](../workitems/2-sandboxset-create-consistency/context.md)。
+## 工作项状态（2026-12-01 核对）
 
-已完成工作项：[3-sandboxset-test-latency（修复 SandboxSet 有限等待引入的单测耗时回归）](../workitems/3-sandboxset-test-latency/requirement.md)。`fixes` 关联工作项 2。独立 [PR #1208](https://github.com/openkruise/agents/pull/1208) 已于 2026-11-12 合入 master，合并提交为 `2a13009e64e44da79a2b5b4de3eb3262fd6e6294`；用户明确要求关闭工作项，据此登记 `done`。生产合同与实现保持不变，CI 单测步骤由 21分45秒降至 14分44秒，单测、lint 与覆盖率门禁通过，详见[验证与交付记录](../workitems/3-sandboxset-test-latency/context.md)。未执行部署或本地清理。
-
-工作项 [4-sandbox-api-config-secret-wait](../workitems/4-sandbox-api-config-secret-wait/requirement.md) 已由用户确认人工验收，[PR #1237](https://github.com/openkruise/agents/pull/1237) 已创建，待上游合并。独立实现审查第 2 项请求头日志仍待处理，第 3、4 项已修复，待独立复审。[工作项记录](../workitems/4-sandbox-api-config-secret-wait/context.md#2026-11-18-人工验收与-pr)
+| 工作项 | 当前进展 |
+| --- | --- |
+| [2-sandboxset-create-consistency](../workitems/2-sandboxset-create-consistency/context.md) | 用户已确认完成，[PR #1207](https://github.com/openkruise/agents/pull/1207) 已合入 master，本地工作树及分支已清理。 |
+| [3-sandboxset-test-latency](../workitems/3-sandboxset-test-latency/context.md) | 修复第 2 项引入的耗时回归。用户已确认关闭，[PR #1208](https://github.com/openkruise/agents/pull/1208) 已合入 master，CI 单测步骤由 21 分 45 秒降至 14 分 44 秒。本地工作树及分支已清理。 |
+| [4-sandbox-api-config-secret-wait](../workitems/4-sandbox-api-config-secret-wait/context.md) | 源码已交付，[PR #1237](https://github.com/openkruise/agents/pull/1237) 已合入 master。原人工验收对应首次 PR 提交，最终版本待确认。完整请求头日志问题仍开放。本地工作树及分支已清理。 |
+| [5-sandbox-manager-cancel-source](../workitems/5-sandbox-manager-cancel-source/context.md) | 变基后的未提交实现保留在本地，已登记当前基线和内容指纹。待核对当前快照的验证结果、独立复审和人工验收。 |
+| [6-e2b-metadata-filter](../workitems/6-e2b-metadata-filter/context.md) | [PR #1291](https://github.com/openkruise/agents/pull/1291) 开放，GitHub 检查通过，Tide 待合并。工作树保留供跟进，独立实现审查和人工验收待完成。 |
+| [7-checkpoint-retry-and-auto-pause](../workitems/7-checkpoint-retry-and-auto-pause/context.md) | v7 已获用户批准，待独立设计审查。内部工作树已快进，保留暂存和未提交实现。当前源码快照待验证和独立复审。 |
+| [8-e2b-paused-retention](../workitems/8-e2b-paused-retention/context.md) | v11 通过独立设计审查，修订后的本地实现与验证记录匹配，待独立复审、人工验收和源码交付。[Issue #1299](https://github.com/openkruise/agents/issues/1299) 仍开放。 |

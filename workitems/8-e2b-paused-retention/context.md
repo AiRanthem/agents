@@ -6,6 +6,8 @@ Codex 主审与四位专项审查者对指纹 `2ee7f766eb67dd032eaffe3f148f2ba32
 
 修订后仍以 `f6bd5748ba47b5cad4d6a519e57bf1ceb88d3358` 为 HEAD 和比较基线，39 个源码变更文件的内容指纹为 `605e34493893448f5f6151c97b8ea503b65c448da552fe14d928049f2378fd37`。该版本待独立复审。
 
+同日状态核对确认 `worktrees/issue-1299-paused-retention` 的 HEAD 和指纹仍匹配上述修订版，未提交源码继续保留。人工验收和源码交付待完成。上游需求仍开放。[GitHub Issue #1299](https://github.com/openkruise/agents/issues/1299)
+
 Controller 与 core 包测试通过。Controller、E2B、Sandbox CR Infra 和 Gateway 的定向并发与回归用例以 `go test -race -count=3` 通过。Python 和 JavaScript SDK 2.66.0 的本地 HTTP 验证通过，Kubernetes 后端使用 fake client。实际集群和混合版本回滚仍待验证。
 
 ## 2026-12-01 本地实现与验证

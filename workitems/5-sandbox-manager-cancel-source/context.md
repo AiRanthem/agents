@@ -1,5 +1,13 @@
 # 设计依据
 
+## 2026-12-01 当前实现状态
+
+源码仍保存在 `worktrees/5-sandbox-manager-cancel-source`，分支为 `feat/sandbox-manager-cancel-source-261125`。Git reflog 显示该分支已变基，当前基线和 HEAD 为 `1e3b88ad1c54c40556704399369cc1e0b8fdb32c`。本次核对到 91 个已跟踪文件修改和 1 个新文件，按本文命令计算的内容指纹为 `aaaa652079e4ff76f6af23ab77b6ed5e2dc574751107d9260e81caa7cd5a23ee`。现场源码使用显式 `logs.Operation` 传递取消归因，并通过 `WithOperationValues` 在装饰上下文时保留操作来源。
+
+下文的测试与独立审查对应各自的历史指纹。当前指纹的整体验证尚待核对，独立实现复审、人工验收及源码交付待完成。工作树及其未提交源码保留。
+
+## 原始设计取证
+
 设计核对的 OpenKruise Agents 上游 master 提交为 `3fc1216cea513df40b68f77171b042dc1ef7e8e3`。以下为源码证据。
 
 - 令牌签发通过 `WithoutCancel` 保留请求的上下文值，并单独接入 Manager 停机取消；各调用方独立等待共享结果。仓库已有用例覆盖一个等待者取消后另一个等待者仍拿到令牌。[等待分支](https://github.com/openkruise/agents/blob/3fc1216cea513df40b68f77171b042dc1ef7e8e3/pkg/sandbox-manager/traffic_token.go#L77-L135) · [签发生命周期](https://github.com/openkruise/agents/blob/3fc1216cea513df40b68f77171b042dc1ef7e8e3/pkg/sandbox-manager/traffic_token.go#L205-L221) · [既有用例](https://github.com/openkruise/agents/blob/3fc1216cea513df40b68f77171b042dc1ef7e8e3/pkg/sandbox-manager/traffic_token_test.go#L259-L308)

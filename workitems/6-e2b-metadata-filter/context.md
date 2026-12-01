@@ -18,4 +18,6 @@ E2B 全包测试发现 `TestCreateSandbox/fail_with_forbidden_metadata_key` 的�
 
 ## PR
 
-2026-11-27 已推送 `AiRanthem/agents:fix/e2b-metadata-filter-261127` 并创建普通 PR。回读确认目标为 `openkruise/agents:master`，PR HEAD 与远端分支和本地提交一致，状态为 OPEN。CI 仍在运行，独立评审和人工验收尚未开展。[OpenKruise Agents PR #1291](https://github.com/openkruise/agents/pull/1291)
+2026-11-27 已推送 `AiRanthem/agents:fix/e2b-metadata-filter-261127` 并创建普通 PR，目标为 `openkruise/agents:master`。
+
+2026-12-01 回读确认 PR 仍开放，最终提交与本地工作树 HEAD 均为 `3141a6afdcb03b08fd88c025fa1c8d9a3f42c83a`。该提交的 GitHub 检查均成功，Tide 合并队列仍为 pending。独立实现审查、人工验收和上游合并待完成。工作树干净，保留供 PR 跟进。[OpenKruise Agents PR #1291](https://github.com/openkruise/agents/pull/1291)

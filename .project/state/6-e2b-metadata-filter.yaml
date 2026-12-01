@@ -20,3 +20,9 @@ delivery:
   pull_request: https://github.com/openkruise/agents/pull/1291
   draft: false
   merged: false
+  checked_at: '2026-12-01'
+  ci: checks-passed
+  merge_gate: tide-pending
+cleanup:
+  status: retained
+  reason: PR 仍开放，保留工作树供跟进。

@@ -1,5 +1,11 @@
 # Checkpoint 失败排查记录
 
+## 2026-12-01 当前实现状态
+
+内部工作树 `worktrees/7-internal-checkpoint-retry` 的 reflog 显示分支 `fix/inner_checkpoint_retry_261130` 从原基线快进合并了 `origin/develop`。现场基线和 HEAD 为 `94394e289da103b61aeffcd3c947e412f1d2e572`，有 26 个变更路径，其中 1 个已暂存。按下文算法计算的工作树指纹为 `0069a3bdf12b81190a3c9791de299941c7548cb4bd3de6a1d87f0cfcb664fc0a`。
+
+历史验证对应快进前的源码。当前快照待重新验证和独立实现复审，设计 v7 待独立设计审查。人工验收、源码交付、集群 CRD 与实际唤醒验证仍待完成。内部工作树及其未提交实现保留。
+
 ## 用户核验的现场时序
 
 以下以快照请求到达为零点，时间取整到秒。现场依据为用户核对的 Pod 审计与控制器日志。
@@ -58,6 +64,6 @@
 - **源 Pod 已结束。** 发送前观察到原 Pod 的 phase 为 Failed 或 Succeeded 时停止发送，失败消息保留最初的 ACS 错误和实际 Pod phase。
 - **同步休眠。** 已确定的 Checkpoint 失败通过 Sandbox 的 Paused condition 返回给正在等待的休眠调用。测试覆盖 Snapshot 路径仍在 Paused phase 和 CloudDisk 路径已进入 Failed phase。正在创建或等待快照以及暂时的 Kubernetes 读写错误沿用原等待逻辑。
 
-Checkpoint、Sandbox 和 ACS provider 的五个受影响包通过 `go test -race`。停机、删除、Pod 终态和旧 CRD 定向用例在竞态检测下重复 10 次通过。cache、Sandbox Infra 的同步休眠定向测试和 E2B 暂停入口测试通过。当前源码指纹见[开发状态](../../.project/state/7-checkpoint-retry-and-auto-pause.yaml)。
+Checkpoint、Sandbox 和 ACS provider 的五个受影响包通过 `go test -race`。停机、删除、Pod 终态和旧 CRD 定向用例在竞态检测下重复 10 次通过。cache、Sandbox Infra 的同步休眠定向测试和 E2B 暂停入口测试通过。该次测试的基线和指纹见[开发状态](../../.project/state/7-checkpoint-retry-and-auto-pause.yaml)中的 `previous_verification`。
 
 本地核对旧控制器源码 `v0.6.0-release.1` 的 Checkpoint CRD 没有 `status.conditions`，当前 CRD 有该字段。实施顺序及目标集群核对要求见[设计](spec.md#已有快照的处理)。目标集群实际 CRD、组件与镜像映射、存量对象的唤醒效果、修正后源码的独立复审及人工验收仍待核对。

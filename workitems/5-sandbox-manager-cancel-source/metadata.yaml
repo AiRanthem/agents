@@ -52,13 +52,14 @@ development:
   repository: agents
   branch: feat/sandbox-manager-cancel-source-261125
   worktree: worktrees/5-sandbox-manager-cancel-source
-  baseline_commit: 37351888a0cf561a57d694f3fc6baf077f3c9db8
+  baseline_commit: 1e3b88ad1c54c40556704399369cc1e0b8fdb32c
   implementation_commit: null
-  worktree_content_sha256: 7937a9202000f07a50ce32824fb22379d7f8ab37375ce6ebec3cebf2ef23ff9c
+  worktree_content_sha256: aaaa652079e4ff76f6af23ab77b6ed5e2dc574751107d9260e81caa7cd5a23ee
   evidence: context.md
-  verification: passed-affected-packages-race-and-build
-  independent_review: changes-required
+  verification: not-reverified-current-snapshot
+  independent_review: not-performed
   review:
+    status: changes-required
     mode: multi-agent
     design_version: 2
     reviewed_at: '2026-11-25'
