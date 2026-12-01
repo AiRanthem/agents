@@ -1,5 +1,13 @@
 # 工作项上下文
 
+## 2026-12-01 实现审查修订
+
+Codex 主审与四位专项审查者对指纹 `2ee7f766eb67dd032eaffe3f148f2ba325d4bac91a49de3aad82cb6cbba58683` 的实现给出 `Changes required`。用户随后授权修复。Codex 在原分支处理了升级后暂停周期、恢复与手动暂停竞争、按名字刷新后的交付身份校验、存量显式恢复的延迟续期、终态 PUT、Gateway 分层、静态写入分支和回滚说明，并补了区分新旧交付和各竞态的回归断言。
+
+修订后仍以 `f6bd5748ba47b5cad4d6a519e57bf1ceb88d3358` 为 HEAD 和比较基线，39 个源码变更文件的内容指纹为 `605e34493893448f5f6151c97b8ea503b65c448da552fe14d928049f2378fd37`。该版本待独立复审。
+
+Controller 与 core 包测试通过。Controller、E2B、Sandbox CR Infra 和 Gateway 的定向并发与回归用例以 `go test -race -count=3` 通过。Python 和 JavaScript SDK 2.66.0 的本地 HTTP 验证通过，Kubernetes 后端使用 fake client。实际集群和混合版本回滚仍待验证。
+
 ## 2026-12-01 本地实现与验证
 
 根据已批准并独立复审通过的 v11，Codex 在原源码工作树 `worktrees/issue-1299-paused-retention`、分支 `feat/e2b-paused-retention-261130` 完成实现。工作树原先干净，核验上游地址并重新获取 `upstream/master` 后，将源码快进至 `f6bd5748ba47b5cad4d6a519e57bf1ceb88d3358`。该提交是本次实现基线与 HEAD。39 个已修改或新增的源码和测试、提案文件均在此工作树。内容指纹为 `2ee7f766eb67dd032eaffe3f148f2ba325d4bac91a49de3aad82cb6cbba58683`，可在该树运行 `git ls-files -m -o --exclude-standard -z | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256` 复核。

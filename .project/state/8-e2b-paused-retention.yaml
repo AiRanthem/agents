@@ -16,8 +16,8 @@ development:
   base_ref: upstream/master
   baseline_commit: f6bd5748ba47b5cad4d6a519e57bf1ceb88d3358
   implementation_commit: null
-  worktree_content_sha256: 2ee7f766eb67dd032eaffe3f148f2ba325d4bac91a49de3aad82cb6cbba58683
-  verification: passed-affected-packages-race-and-local-sdk-http
+  worktree_content_sha256: 605e34493893448f5f6151c97b8ea503b65c448da552fe14d928049f2378fd37
+  verification: review-fixes-retested
   independent_review: not-performed
   evidence: workitems/8-e2b-paused-retention/context.md
 acceptance: {status: not-performed}
