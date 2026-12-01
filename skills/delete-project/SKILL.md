@@ -5,7 +5,7 @@ description: Inspect and remove an explicitly selected local project and its aut
 
 # Delete Project
 
-Identify the exact project root and local resources covered by the user's request. Read its configuration and actual Git/worktree state. Account for item-owned worktrees, retained source and unpublished files, including ignored content. Preserve the main workspace, shared roots, environments, source checkouts, sibling projects and unrelated worktrees.
+Identify the exact project root and local resources covered by the user's request. Read its configuration and actual Git/worktree state. Account for item-owned worktrees, retained source, and unpublished files. Include ignored content when auditing resources outside the worktrees handled by `cleanup-worktree`. Preserve the main workspace, shared roots, environments, source checkouts, sibling projects and unrelated worktrees.
 
 Complete already-authorized preservation before removal. Verify that committed work remains recoverable from retained remote refs; preserve unpublished work unless its discard is explicitly authorized. Use [cleanup-worktree](../cleanup-worktree/SKILL.md) for authorized worktree removal. A local project deletion does not authorize deleting remote refs or external project history.
 

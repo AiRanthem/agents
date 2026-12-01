@@ -34,17 +34,17 @@ Verify the remote ref directly, for example with `git ls-remote <remote> <full-r
 
 For submodules and nested repositories that will be removed with the target, verify their non-ignored state and remote recovery separately; a clean superproject alone does not prove their commits were pushed. Preserve or exclude any local-only contents. Do not commit, push, or alter files merely to pass the gate unless separately authorized.
 
-Ignored files do not need to be committed or pushed and do not make the worktree dirty for this gate. Inventory their paths and include their removal or preservation in the cleanup manifest. Apply existing authorization; otherwise obtain their disposition with the same cleanup confirmation. Preserve requested files outside the target before removal. Do not force worktree removal to bypass unresolved contents.
+Treat Git-ignored files as absent for cleanup. Authorization to remove the worktree covers deleting them with it. Skip inventory, backup, and separate confirmation for ignored files. Honor any explicit instruction to retain a named file.
 
 Merge status is not a cleanup criterion. Do not require PR/MR discovery or status queries, trunk integration, merge ancestry, patch-ID comparison, or range-diff evidence. Open, draft, closed, unknown, or absent PRs/MRs do not block local cleanup when cleanliness and remote recovery are verified.
 
 ## Present the cleanup manifest
 
-Report the cleanliness evidence; exact worktree path; local branch refs/OIDs to remove or retain; remote repository URLs, full refs and observed OIDs to retain; ignored-file dispositions; and related administrative metadata. Provide concrete recovery commands using the verified repository/ref and recorded local OID, including how to recreate the worktree at that OID if the remote branch has advanced.
+Report the cleanliness evidence, exact worktree path, local branch refs/OIDs to remove or retain, remote repository URLs with full recovery refs and observed OIDs, and related administrative metadata. Provide concrete recovery commands using the verified repository/ref and recorded local OID, including how to recreate the worktree at that OID if the remote branch has advanced.
 
-Apply explicit cleanup authorization already given in the conversation. Ask for confirmation only for deletions or file dispositions not covered by that authorization. Inspection alone does not authorize deletion, and authorization for ignored files alone does not authorize branch or worktree deletion. Keep unsafe or uncertain resources outside the manifest.
+Apply explicit cleanup authorization already given in the conversation. Ask for confirmation only when the exact worktree or branch deletion is outside that authorization. Keep unsafe or uncertain resources outside the manifest.
 
-Complete one initial audit before reporting the manifest. Reuse its evidence while the relevant inputs are unchanged. A change in local OIDs, contents, recovery availability, or deletion scope requires repeating the affected checks, updating the report, and obtaining any newly needed authorization. A remote advance that still preserves the recorded OIDs, or an unrelated background fetch, does not itself expand deletion scope.
+Complete one initial audit before reporting the manifest. Reuse its evidence while the relevant inputs are unchanged. A change in local OIDs, tracked or non-ignored contents, recovery availability, or deletion scope requires repeating the affected checks, updating the report, and obtaining any newly needed authorization. A remote advance that still preserves the recorded OIDs, or an unrelated background fetch, does not itself expand deletion scope.
 
 ## Execute and verify
 
