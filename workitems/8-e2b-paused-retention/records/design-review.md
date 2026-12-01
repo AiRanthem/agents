@@ -17,3 +17,16 @@ v4 约定，原本运行 30 分钟后删除的沙箱，流量唤醒后仍运行 
 ## 评审范围
 
 2026-11-30 核对了 OpenKruise Agents 源码基线 `02fe6e264c941e9138a74d1262dc7c3d1398cfb1`、issue #1299，以及 E2B `4811446c551f7d6f860043a3a079d70adb5a0301` 的协议与 Python、JS SDK。创建与 PUT 的整数范围、PUT 显式传 `null`、详情和列表始终返回两个可空字段、默认保留与显式 100 年的区分均可落实。详情需要提供 `lifecycle` 才能让两种 SDK 公开有限保留时长。列表的公开对象可读暂停到期时间。并发方面，v4 已要求以最新对象版本仲裁更新、唤醒和删除。此次验证包括源码、协议映射和上述基线单测，未执行新功能的 SDK 或集群端到端测试。[需求来源](https://github.com/openkruise/agents/issues/1299) · [E2B 更新契约](https://github.com/e2b-dev/E2B/blob/4811446c551f7d6f860043a3a079d70adb5a0301/spec/openapi.yml#L6060-L6102) · [Python 详情映射](https://github.com/e2b-dev/E2B/blob/4811446c551f7d6f860043a3a079d70adb5a0301/packages/python-sdk/e2b/sandbox/sandbox_api.py#L1359-L1370) · [JS 详情映射](https://github.com/e2b-dev/E2B/blob/4811446c551f7d6f860043a3a079d70adb5a0301/packages/js-sdk/src/sandbox/sandboxApi.ts#L1723-L1737)
+
+# 工作项 8 设计 v5 独立评审
+
+**结论为需要修改。** 评审针对项目提交 `f226c6201c79d2ef4da2c41cf5f97113a96161d0` 对应的 v5，设计 SHA-256 为 `ee466a38f9e9619e09ca68cf1d1cd20acd09b672ebca6aa4505ad518a6fdaf5d`。Codex 主审接受 v5 评审时尚未参与该设计的编写，另一位 Codex 评审者核对标准协议与 SDK。v5 未获完整批准。
+
+- **高 · 旧对象只有 `ShutdownTime` 时仍可能原本到期暂停。** 旧网关在无流量暂停时长时清空 `PauseTime`，再次手动暂停把 `ShutdownTime` 改为暂停回收期限。v5 将这种形态解释为到期删除，重新唤醒后可能五分钟就回收。[旧网关](https://github.com/openkruise/agents/blob/02fe6e264c941e9138a74d1262dc7c3d1398cfb1/pkg/sandbox-gateway/wake/wake.go#L158-L192) · [旧手动暂停期限](https://github.com/openkruise/agents/blob/02fe6e264c941e9138a74d1262dc7c3d1398cfb1/pkg/servers/e2b/pause_resume.go#L145-L155)
+- **中 · 旧探针计划按当前提前量反推任务时刻可能提前回收。** 旧计划只保存 12:55 的唤醒时刻时，若暂停中把提前量从五分钟改为零，v5 估算任务在 12:55 开始，使五分钟运行期限在原任务开始的 13:00 耗尽。[旧调度记录](https://github.com/openkruise/agents/blob/02fe6e264c941e9138a74d1262dc7c3d1398cfb1/api/v1alpha1/sandbox_types.go#L504-L524) · [任务时刻决定](../decision.md)
+
+评审核对了 Agents `02fe6e26`、issue #1299 和 E2B `4811446c`。标准 HTTP 和 Python、JS SDK 映射专项未发现阻塞问题。v5 评审未运行 SDK 联调或集群验收。
+
+# 工作项 8 设计 v6 独立评审
+
+本次会话先独立审查 v6，结论为需要修改。输入设计 SHA-256 为 `f0cac1a0dda40e75c52649a77c9abc18bc36ef948351b8b913bed848e8455b48`，源码基线为 `02fe6e264c941e9138a74d1262dc7c3d1398cfb1`。评审指出两项问题：旧对象没有足够信息可靠还原创建时的策略与时长，`never-timeout` 下旧保留设置、HTTP 字段及 SDK 读回语义需要统一。用户随后确认无期限语义和存量交付终生沿用旧行为。该主审参与了后续设计修订，v6 的结论仅覆盖 v6。
