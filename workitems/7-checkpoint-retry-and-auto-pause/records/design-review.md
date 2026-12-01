@@ -7,9 +7,9 @@
 ### 输入与独立性
 
 - 项目输入提交：`51e8b1d055377c9c0bfaf709b12c3b5498eca234`。评审前后核验工作项 7 的需求、设计和决定均无未提交变化。
-- [需求](../requirement.md) SHA-256：`d53583a0ea5a8a1c1b64939c6136afbfcf4abb96a9b999f224f0818204c6b331`。
-- [设计 v6](../spec.md) SHA-256：`3882845057f90022b362457e467413930cfe2e1898f25893d6281456fa2ac822`。
-- [用户决定](../decision.md) SHA-256：`a5321763a5bb4c053ac1339d7ee1bd6f4f7403c43d96a31082e6e30bbc5e2098`。沿用已有批准，不产生新的用户决定。
+- [需求](https://github.com/AiRanthem/agents/blob/51e8b1d055377c9c0bfaf709b12c3b5498eca234/workitems/7-checkpoint-retry-and-auto-pause/requirement.md) SHA-256：`d53583a0ea5a8a1c1b64939c6136afbfcf4abb96a9b999f224f0818204c6b331`。
+- [设计 v6](https://github.com/AiRanthem/agents/blob/51e8b1d055377c9c0bfaf709b12c3b5498eca234/workitems/7-checkpoint-retry-and-auto-pause/spec.md) SHA-256：`3882845057f90022b362457e467413930cfe2e1898f25893d6281456fa2ac822`。
+- [用户决定](https://github.com/AiRanthem/agents/blob/51e8b1d055377c9c0bfaf709b12c3b5498eca234/workitems/7-checkpoint-retry-and-auto-pause/decision.md) SHA-256：`a5321763a5bb4c053ac1339d7ee1bd6f4f7403c43d96a31082e6e30bbc5e2098`。沿用已有批准，不产生新的用户决定。
 - 评审者为 Qoder 本会话主审，未参与 v1 至 v6 的实质编写或修订。本轮由主审作出完整独立判断；Explore 代理只定位文件和符号，不作评审结论。主审在形成结论后才读取旧评审报告以保留历史，没有将旧 Pass 作为本轮判断依据。没有可靠的跨模型执行证据，不声明跨模型评审。
 - 主审读取的组件维护源码位于 `/Users/sophon/Workspace/OKAWorkspace/agents`，HEAD 为 `a6b168f89386f98782c02d2735e91dd01a0ab4bb`，源码保持干净。另核对旧控制器参考提交 `93c93e36c22ec66ca0bcc4ed6042567f4ac4ab36`、候选应用标签 `agent-sandbox-controller-v0.6.7-release.4`（`07f80057cc8346a048b73facb5ff6dc717dd89c9`），以及社区基线 `02fe6e264c941e9138a74d1262dc7c3d1398cfb1` 的相关差异。以上为固定本地输入，未 fetch 或 pull，不声称已刷新到远端最新版本。
 
@@ -42,7 +42,7 @@
 
 ## 工作项 7 设计 v6 首次独立评审（历史记录）
 
-**独立评审通过。** 2026-11-30，独立评审者 Codex `/root/v6review` 核对了提交 `13f2a4df979a5e42eda2ecebbb11fada20dd48f3` 的[设计](../spec.md)、[需求](../requirement.md)与[用户决定](../decision.md)。设计 SHA-256 为 `3882845057f90022b362457e467413930cfe2e1898f25893d6281456fa2ac822`。评审者未参与 v1 至 v6 的设计或修订。以下两项均已关闭。
+**独立评审通过。** 2026-11-30，独立评审者 Codex `/root/v6review` 核对了提交 `13f2a4df979a5e42eda2ecebbb11fada20dd48f3` 的[设计](https://github.com/AiRanthem/agents/blob/13f2a4df979a5e42eda2ecebbb11fada20dd48f3/workitems/7-checkpoint-retry-and-auto-pause/spec.md)、[需求](https://github.com/AiRanthem/agents/blob/13f2a4df979a5e42eda2ecebbb11fada20dd48f3/workitems/7-checkpoint-retry-and-auto-pause/requirement.md)与[用户决定](https://github.com/AiRanthem/agents/blob/13f2a4df979a5e42eda2ecebbb11fada20dd48f3/workitems/7-checkpoint-retry-and-auto-pause/decision.md)。设计 SHA-256 为 `3882845057f90022b362457e467413930cfe2e1898f25893d6281456fa2ac822`。评审者未参与 v1 至 v6 的设计或修订。以下两项均已关闭。
 
 1. **重启后是否再发。** 原 Pod 仍可用、对象仍待创建且满足已记录的时间约束时，重启可用原 token 尝试一次。以 429 要求等待 60 秒为例，已保存的答复会使 30 秒窗口内停止创建；答复丢失时，控制器可依据仍能查到的记录恢复一次。同一进程的后续调谐不会再获得恢复次数。对纳入有限重试的调用，一次初始创建、最多五次正常重试和 R 次重启合计最多 `6 + R`。窗口开启前沿用旧处理的普通传输错误另计。
 2. **跨对象的实际发送速率。** 同一活动控制器跨命名空间和 worker 共享发送额度，覆盖普通重试和恢复尝试，默认 10 次/秒、突发 100。等待额度期间若窗口到期、原 Pod 不可用或 Checkpoint 进入删除，停止发送。已核对 controller-runtime v0.20.2 的定时入队分支和 client-go v0.35.0 的默认桶参数。[调谐队列行为](https://github.com/kubernetes-sigs/controller-runtime/blob/v0.20.2/pkg/internal/controller/controller.go#L329-L353) · [默认限流参数](https://github.com/kubernetes/client-go/blob/v0.35.0/util/workqueue/default_rate_limiters.go#L48-L55)
@@ -51,11 +51,11 @@
 
 ## 工作项 7 设计 v5 独立评审
 
-**结论：需要修改设计。** 评审对象为项目提交 `ed260cb053d263a845ff423e7570aa19a939b47f` 的[设计 v5](../spec.md)、[需求](../requirement.md)、[用户决定](../decision.md)和[现场记录](../context.md)。v3 提出的未知结果清理和同步诊断期限均已明确。本轮发现以下两项影响实际创建请求的行为。
+**结论：需要修改设计。** 评审对象为项目提交 `ed260cb053d263a845ff423e7570aa19a939b47f` 的[设计 v5](https://github.com/AiRanthem/agents/blob/ed260cb053d263a845ff423e7570aa19a939b47f/workitems/7-checkpoint-retry-and-auto-pause/spec.md)、[需求](https://github.com/AiRanthem/agents/blob/ed260cb053d263a845ff423e7570aa19a939b47f/workitems/7-checkpoint-retry-and-auto-pause/requirement.md)、[用户决定](https://github.com/AiRanthem/agents/blob/ed260cb053d263a845ff423e7570aa19a939b47f/workitems/7-checkpoint-retry-and-auto-pause/decision.md)和[现场记录](https://github.com/AiRanthem/agents/blob/ed260cb053d263a845ff423e7570aa19a939b47f/workitems/7-checkpoint-retry-and-auto-pause/context.md)。v3 提出的未知结果清理和同步诊断期限均已明确。本轮发现以下两项影响实际创建请求的行为。
 
 ## 1. 高 · 重启后只剩发送记录时，是否还能重试
 
-例如第 0 秒收到 403 并开启窗口，第 5 秒重试收到 `429 Retry-After: 60`，进程在保存答复前退出。第 10 秒重启时，原 Pod 仍然可用，旧窗口和次数也还有余量。控制器只知道第二次请求可能已发出。它看到的记录与“后端已创建快照，但返回的 ID 丢失”相同。此时按旧窗口再发一次，会违反 429 对下一次调用的等待要求。相同的幂等 token 可以标识请求，却不能恢复丢失的答复或等待时间。[窗口与发送记录](../spec.md#acs-拒绝创建时如何重试)
+例如第 0 秒收到 403 并开启窗口，第 5 秒重试收到 `429 Retry-After: 60`，进程在保存答复前退出。第 10 秒重启时，原 Pod 仍然可用，旧窗口和次数也还有余量。控制器只知道第二次请求可能已发出。它看到的记录与“后端已创建快照，但返回的 ID 丢失”相同。此时按旧窗口再发一次，会违反 429 对下一次调用的等待要求。相同的幂等 token 可以标识请求，却不能恢复丢失的答复或等待时间。[窗口与发送记录](https://github.com/AiRanthem/agents/blob/ed260cb053d263a845ff423e7570aa19a939b47f/workitems/7-checkpoint-retry-and-auto-pause/spec.md#acs-拒绝创建时如何重试)
 
 v5 已规定收到可核实 504 时怎样重试，也规定了停止创建后怎样保留未知结果。缺口在于原 Pod、时间和次数仍允许创建时，恢复出一条没有最终答复的发送记录是否就应停止。组件中 `core/acs_control.go:103–118` 的远端调用和 `checkpoint_controller.go:239–244` 的本地状态更新是两步；发送前记账可以保留尝试身份，不能让答复和本地状态一起提交。
 
@@ -82,7 +82,7 @@ v5 已规定收到可核实 504 时怎样重试，也规定了停止创建后怎
 
 ## 1. 高 · 无后端 ID 且无法再创建时，结果与清理没有约定
 
-首次创建收到 403。第二次创建发出后控制器失去响应，恢复时 30 秒已过，或者原 Pod 已删除。此时本地都可能只看到 Pending 和空 ID，远端则可能已生成快照，也可能从未收到第二次请求。成功返回 ID 后、写入状态前进程退出，也会出现这个缺口。[设计中的停止和接续条件](../spec.md#acs-拒绝创建时如何重试)
+首次创建收到 403。第二次创建发出后控制器失去响应，恢复时 30 秒已过，或者原 Pod 已删除。此时本地都可能只看到 Pending 和空 ID，远端则可能已生成快照，也可能从未收到第二次请求。成功返回 ID 后、写入状态前进程退出，也会出现这个缺口。[设计中的停止和接续条件](https://github.com/AiRanthem/agents/blob/76162455e0a87381e277dd5303d62d0d67b0cdde/workitems/7-checkpoint-retry-and-auto-pause/spec.md#acs-拒绝创建时如何重试)
 
 已核对的创建接口支持用 Checkpoint UID 标识同一请求，但查询接口无法按该标识找回结果。按实例列出的快照也没有可用于匹配该标识的字段。同一实例可以同时有用户快照和休眠快照，取最新一条可能认错。重新调用 Create 在原请求未到达时仍可能首次创建，违反期限或源 Pod 的停止条件。此时如果对象进入删除，现有 ACS 路径在 ID 为空时会放行删除，本地关联线索可能先于远端快照消失。
 
@@ -90,19 +90,19 @@ v5 已规定收到可核实 504 时怎样重试，也规定了停止创建后怎
 
 ## 2. 中 · 同步请求失败后，诊断能读多久与 manager 的清理行为有冲突
 
-设计要求 Event 过期或控制器重启后仍可从 Checkpoint 读取原因。社区 manager 在同步请求观察到 Failed 时，能把当时的状态消息传给调用方。但只要创建后的等待返回错误，它就会在返回前申请删除 Checkpoint。超时或取消时也会提交删除。关联模板由该 Checkpoint 所有。清理成功后，即使对象设置了很长的 TTL，也没有对象可供稍后查询。若等待先超时，调用方当时只能收到等待结果。[诊断约定](../spec.md#后端的答复写在哪里) · [失败后的清理入口](https://github.com/openkruise/agents/blob/02fe6e264c941e9138a74d1262dc7c3d1398cfb1/pkg/sandbox-manager/infra/sandboxcr/clone.go#L670) · [取消和超时后的删除](https://github.com/openkruise/agents/blob/02fe6e264c941e9138a74d1262dc7c3d1398cfb1/pkg/sandbox-manager/infra/sandboxcr/clone.go#L757) · [已有清理测试](https://github.com/openkruise/agents/blob/02fe6e264c941e9138a74d1262dc7c3d1398cfb1/pkg/sandbox-manager/infra/sandboxcr/clone_test.go#L2884)
+设计要求 Event 过期或控制器重启后仍可从 Checkpoint 读取原因。社区 manager 在同步请求观察到 Failed 时，能把当时的状态消息传给调用方。但只要创建后的等待返回错误，它就会在返回前申请删除 Checkpoint。超时或取消时也会提交删除。关联模板由该 Checkpoint 所有。清理成功后，即使对象设置了很长的 TTL，也没有对象可供稍后查询。若等待先超时，调用方当时只能收到等待结果。[诊断约定](https://github.com/AiRanthem/agents/blob/76162455e0a87381e277dd5303d62d0d67b0cdde/workitems/7-checkpoint-retry-and-auto-pause/spec.md#后端的答复写在哪里) · [失败后的清理入口](https://github.com/openkruise/agents/blob/02fe6e264c941e9138a74d1262dc7c3d1398cfb1/pkg/sandbox-manager/infra/sandboxcr/clone.go#L670) · [取消和超时后的删除](https://github.com/openkruise/agents/blob/02fe6e264c941e9138a74d1262dc7c3d1398cfb1/pkg/sandbox-manager/infra/sandboxcr/clone.go#L757) · [已有清理测试](https://github.com/openkruise/agents/blob/02fe6e264c941e9138a74d1262dc7c3d1398cfb1/pkg/sandbox-manager/infra/sandboxcr/clone_test.go#L2884)
 
 **复审条件。** 分别约定“API 已观察到终态”和“等待先超时或取消”时调用方收到什么、事后能查什么。若沿用现有清理，应写清对象诊断的可读期限；若要求删除后仍可查询，需要明确诊断的载体和保留期限，以及 Checkpoint、关联模板和远端快照各自的清理边界。
 
 ## 已核实的其他行为
 
-- **终态和升级。** 旧控制器在 common control 处理终态时返回普通错误。候选应用标签 `agent-sandbox-controller-v0.6.7-release.4` 虽能停止该错误，但它的现有用例明确要求把进入 common control 的 Succeeded filesystem 对象改为 Failed 并设置新的完成时间。工作项所列候选组件 `v0.6.8-release.1` 的镜像记录对应的源码也有此行为。社区快照列表过滤掉非 Succeeded 对象。v3 要求保留原结果并选择修订镜像，有直接依据。目标集群能否采用临时缓解版本，仍取决于实际镜像、存量控制模式、内容类型及恢复引用。[版本依据](../context.md#版本对应关系) · [列表过滤](https://github.com/openkruise/agents/blob/02fe6e264c941e9138a74d1262dc7c3d1398cfb1/pkg/sandbox-manager/infra/sandboxcr/infra.go#L465)
-- **TTL 和删除。** 模式注解优先。没有注解且原 Pod 已消失时会走 common control。ACS 以原完成时间计算 TTL，在 TTL 到期时申请删除，有后端 ID 时通过 finalizer 清理。common control 对没有收尾工作的终态可以结束本轮。验收时应分别观察旧终态停止无效重试、新快照继续推进、ACS 对象按原完成时间回收。现有材料不足以指定应人工删除的现场对象。[终态保留与回收约定](../spec.md#已有快照的处理)
-- **403 和源身份。** 创建路径可以从 SDK 错误取得结构化 HTTP 状态，支持仅凭已核实的 403 进入短重试。将首次拒绝、最初的 Pod UID、实例、创建参数和重试进度持久化，可以跨重启遵守 30 秒窗口、5 秒间隔及最多再试 5 次的约定。同名新 Pod 不应承接原创建。已有后端 ID 时可直接追踪；只有在确认自动休眠释放了同一个 Pod 时，失败消息才能归因于休眠。[用户决定](../decision.md) · [可观察结果](../spec.md#自动休眠与快照各自的结果)
+- **终态和升级。** 旧控制器在 common control 处理终态时返回普通错误。候选应用标签 `agent-sandbox-controller-v0.6.7-release.4` 虽能停止该错误，但它的现有用例明确要求把进入 common control 的 Succeeded filesystem 对象改为 Failed 并设置新的完成时间。工作项所列候选组件 `v0.6.8-release.1` 的镜像记录对应的源码也有此行为。社区快照列表过滤掉非 Succeeded 对象。v3 要求保留原结果并选择修订镜像，有直接依据。目标集群能否采用临时缓解版本，仍取决于实际镜像、存量控制模式、内容类型及恢复引用。[版本依据](https://github.com/AiRanthem/agents/blob/76162455e0a87381e277dd5303d62d0d67b0cdde/workitems/7-checkpoint-retry-and-auto-pause/context.md#版本对应关系) · [列表过滤](https://github.com/openkruise/agents/blob/02fe6e264c941e9138a74d1262dc7c3d1398cfb1/pkg/sandbox-manager/infra/sandboxcr/infra.go#L465)
+- **TTL 和删除。** 模式注解优先。没有注解且原 Pod 已消失时会走 common control。ACS 以原完成时间计算 TTL，在 TTL 到期时申请删除，有后端 ID 时通过 finalizer 清理。common control 对没有收尾工作的终态可以结束本轮。验收时应分别观察旧终态停止无效重试、新快照继续推进、ACS 对象按原完成时间回收。现有材料不足以指定应人工删除的现场对象。[终态保留与回收约定](https://github.com/AiRanthem/agents/blob/76162455e0a87381e277dd5303d62d0d67b0cdde/workitems/7-checkpoint-retry-and-auto-pause/spec.md#已有快照的处理)
+- **403 和源身份。** 创建路径可以从 SDK 错误取得结构化 HTTP 状态，支持仅凭已核实的 403 进入短重试。将首次拒绝、最初的 Pod UID、实例、创建参数和重试进度持久化，可以跨重启遵守 30 秒窗口、5 秒间隔及最多再试 5 次的约定。同名新 Pod 不应承接原创建。已有后端 ID 时可直接追踪；只有在确认自动休眠释放了同一个 Pod 时，失败消息才能归因于休眠。[用户决定](https://github.com/AiRanthem/agents/blob/76162455e0a87381e277dd5303d62d0d67b0cdde/workitems/7-checkpoint-retry-and-auto-pause/decision.md) · [可观察结果](https://github.com/AiRanthem/agents/blob/76162455e0a87381e277dd5303d62d0d67b0cdde/workitems/7-checkpoint-retry-and-auto-pause/spec.md#自动休眠与快照各自的结果)
 - **调用方和休眠。** manager 的等待逻辑读取 Checkpoint 的失败消息，快照 API 将错误文本返回。休眠控制器按 Sandbox 所有权及内容类型选择自己依赖的 Checkpoint，可把其失败原因写入 Sandbox condition。两条路径可分别报告结果，独立用户快照无需推迟休眠。[快照等待](https://github.com/openkruise/agents/blob/02fe6e264c941e9138a74d1262dc7c3d1398cfb1/pkg/cache/tasks.go#L133) · [快照 API](https://github.com/openkruise/agents/blob/02fe6e264c941e9138a74d1262dc7c3d1398cfb1/pkg/servers/e2b/snapshot.go#L77) · [休眠失败消息](https://github.com/openkruise/agents/blob/02fe6e264c941e9138a74d1262dc7c3d1398cfb1/pkg/controller/sandbox/core/checkpoint.go#L166) · [所有权筛选](https://github.com/openkruise/agents/blob/02fe6e264c941e9138a74d1262dc7c3d1398cfb1/pkg/controller/sandbox/core/checkpoint.go#L429)
 
 ## 评审范围
 
-2026-11-30，Codex 本次独立评审会话主审，未参与 v1 至 v3 设计或修订。`acs` 专项复核创建身份与未知结果，`lifecycle` 专项取证终态、TTL 和删除。主审核对关键路径并作出上述结论。输入为项目提交 `76162455e0a87381e277dd5303d62d0d67b0cdde` 的[需求](../requirement.md)、[设计 v3](../spec.md)、[决定](../decision.md)和[现场排查记录](../context.md)。用户确认的是 `c4fcdf2` 的完整设计，后续提交只更新设计末尾的审批和阶段说明。
+2026-11-30，Codex 本次独立评审会话主审，未参与 v1 至 v3 设计或修订。`acs` 专项复核创建身份与未知结果，`lifecycle` 专项取证终态、TTL 和删除。主审核对关键路径并作出上述结论。输入为项目提交 `76162455e0a87381e277dd5303d62d0d67b0cdde` 的[需求](https://github.com/AiRanthem/agents/blob/76162455e0a87381e277dd5303d62d0d67b0cdde/workitems/7-checkpoint-retry-and-auto-pause/requirement.md)、[设计 v3](https://github.com/AiRanthem/agents/blob/76162455e0a87381e277dd5303d62d0d67b0cdde/workitems/7-checkpoint-retry-and-auto-pause/spec.md)、[决定](https://github.com/AiRanthem/agents/blob/76162455e0a87381e277dd5303d62d0d67b0cdde/workitems/7-checkpoint-retry-and-auto-pause/decision.md)和[现场排查记录](https://github.com/AiRanthem/agents/blob/76162455e0a87381e277dd5303d62d0d67b0cdde/workitems/7-checkpoint-retry-and-auto-pause/context.md)。用户确认的是 `c4fcdf2` 的完整设计，后续提交只更新设计末尾的审批和阶段说明。
 
 本次为源码、SDK 接口、组件镜像记录和既有测试断言的静态核验。社区基线为 `02fe6e264c941e9138a74d1262dc7c3d1398cfb1`。未执行测试或现场升级、存量盘点、ACS 调用及端到端验证。社区基线含 API 与 manager，组件控制器的源码交付路径仍需在建立开发分支前落实。实质修订后复审上述两项及其影响范围。

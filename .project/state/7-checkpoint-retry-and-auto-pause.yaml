@@ -2,10 +2,10 @@ id: 7-checkpoint-retry-and-auto-pause
 status: developing
 design:
   state: awaiting-review
-  version: 8
+  version: 9
   independent_review:
     status: not-performed
-    version: 8
+    version: 9
   previous_independent_review:
     status: pass
     version: 6
@@ -19,14 +19,14 @@ development:
   worktree: worktrees/7-internal-checkpoint-retry
   base_ref: origin/develop
   baseline_commit: 94394e289da103b61aeffcd3c947e412f1d2e572
-  worktree_content_sha256: a24b583dda6ce51acd7c100bdbfd0552658d710aaf9b8a83d32e00dbccae5faf
+  worktree_content_sha256: ea80360bcdfc2b53bc6342d68f4470722e62b040c04f4c2ab5b2828127a95cc1
   verification: passed-current-snapshot
   previous_verification:
-    baseline_commit: 79f47a66adec3dbed856063f69c885281fba46e8
-    worktree_content_sha256: 37099b3506e772f18cae08282494ae37915a44296310b25401054cec0763973b
+    version: 8
+    baseline_commit: 94394e289da103b61aeffcd3c947e412f1d2e572
+    worktree_content_sha256: a24b583dda6ce51acd7c100bdbfd0552658d710aaf9b8a83d32e00dbccae5faf
+    evidence_commit: 0debb2a4daa68ad05818e4e2cea2f4597527b58e
     evidence: workitems/7-checkpoint-retry-and-auto-pause/context.md
-  source_pod_read_before_create: informer
-  checkpoint_read_before_create: informer
   independent_review: not-performed
   evidence: workitems/7-checkpoint-retry-and-auto-pause/context.md
 acceptance: {status: not-performed}
@@ -35,7 +35,7 @@ cleanup:
   active_worktree:
     status: retained
     path: worktrees/7-internal-checkpoint-retry
-    reason: 工作树包含暂存和未提交实现。
+    reason: 工作树保留 v9 热修的未提交改动。
   community_worktree:
     status: removed
     path: worktrees/7-checkpoint-retry-and-auto-pause
