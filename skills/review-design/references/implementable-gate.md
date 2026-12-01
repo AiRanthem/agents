@@ -2,17 +2,24 @@
 
 Use this standard for explore-design's completeness reflection and review-design's independent assessment. Apply the attribution, severity and Pass principles of the [implementation review standard](../../review-implementation/references/review-standard.md) to the design being reviewed; its code-specific execution gates remain with implementation review. Pass means adequate review found no blocking problem introduced by the proposed change, including an unmet requirement assigned to it. It does not require zero findings or a defect-free design.
 
+## Minimum sufficient design
+
+- When even the most direct solution requires more interacting conditions, exceptions or coordination than the user outcome warrants, reopen the problem definition. Return to the user's observable need and examine assumptions about scope, ownership and constraints. Reframe around the need, then justify any remaining complexity with requirements and evidence.
+- Choose the simplest coherent design that fully delivers the agreed outcome and preserves required behavior, compatibility, correctness, security and data protection. Favor clear ownership and direct flows. Judge simplicity by the total cost of changing, operating, troubleshooting and verifying the system, including work passed to callers and operators. Reuse existing mechanisms where they fit and consider replacing them when that would simplify the overall system after accounting for transition cost.
+- Tie each material abstraction, interface, component, state or branch to a current requirement, confirmed constraint or credible failure with a consequential impact. Omit speculative extension points and compatibility paths for unneeded contracts. Leave room for later changes by keeping today's responsibilities clear.
+- Put safeguards at the boundary that owns the guarantee. Use existing guarantees where they cover the affected paths. Omit checks, retries and fallbacks that add no protection or recovery capability. Keep safeguards required by distinct trust boundaries, independent failure modes or explicit safety requirements.
+
 ## Scope and evidence
 
 Identify the approved requirements, current design and task's established integration baseline or existing system. An earlier revision of this same proposal is not a baseline that turns its unresolved defects into pre-existing warnings. Review the affected outcome/scope, end-to-end behavior, failure/lifecycle, safety/compatibility, feasibility/dependencies, observable acceptance and implementation cost at a depth justified by the change. These are coverage dimensions, not separate certification gates. Keep the coverage mapping private; report material findings, essential gaps and relevant evidence without requiring a per-row proof table or new spec sections.
 
 Attribute each candidate before assigning acceptance impact:
 
-- **Introduced or assigned to this change:** Show new faulty behavior, an incremental regression, or an unmet explicit requirement assigned to this design. For an existing problem made worse or newly reachable, report only the added impact and causal link.
+- **Introduced or assigned to this change:** Show new faulty behavior, an incremental regression, avoidable complexity with a demonstrated cost, or an unmet explicit requirement assigned to this design. For an existing problem made worse or newly reachable, report only the added impact and causal link.
 - **Pre-existing:** A baseline problem with no demonstrated new impact is a separate warning. It does not affect Pass or become a mandatory fix for this change, regardless of severity. If fixing it is an explicit requirement of this change, assess that unmet requirement instead.
 - **Attribution unresolved:** State the uncertainty and investigate when it could materially affect this change. Only a concrete gap in essential assessment can prevent Pass; an unrelated unknown cannot.
 
-For each retained finding, establish severity, location, trigger, expected versus proposed behavior, consequence, violated requirement or repository rule, evidence of introduction, and meaningful uncertainty. Trace the relevant path and try to disprove it against surrounding safeguards; merge duplicate symptoms under the supported cause. A concern about a possible bad implementation is not a design defect when the contract already defines the correct outcome and feasible internal choices remain available.
+For each retained finding, establish severity, location, trigger, expected versus proposed behavior, consequence, any violated requirement or repository rule, evidence of introduction, and meaningful uncertainty. For excess complexity, identify the removable mechanism, its concrete cost, and how the simpler path preserves required behavior and safeguards. Trace the relevant path and try to disprove the finding against surrounding safeguards. Merge duplicate symptoms under the supported cause. A concern about a possible bad implementation is not a design defect when the contract already defines the correct outcome and feasible internal choices remain available.
 
 ## Mechanical corrections and authorship
 
@@ -40,7 +47,7 @@ Apply severity to substantive introduced or assigned findings remaining after pe
 | --- | --- | --- |
 | Critical | Likely security compromise, data loss or broad outage. | Blocks Pass. |
 | High | Missing or incorrect required behavior, unintended scope, serious regression or an infeasible essential promise. | Blocks Pass. |
-| Medium | A realistic design defect or substantial maintainability problem. | Normally fix before Pass; an exception needs explicit user acceptance and must not violate a governing requirement. |
+| Medium | A realistic design defect or substantial maintenance or operational burden, including avoidable complexity. | Normally fix before Pass; an exception needs explicit user acceptance and must not violate a governing requirement. |
 | Low | A supported non-blocking improvement. | May remain with Pass; keep these few. No spec edit or re-review is required. |
 
 Do not report cosmetic preferences or speculative risks. Private helpers, file layout, pseudocode, test commands, rollout procedures, missing reflection paperwork and opportunities to further optimize an adequate design do not by themselves block Pass. Required public/stored contracts, safety guarantees and consequential behavior must still be settled; do not disguise those gaps as implementation details. Existing authoritative requirements can establish an outcome without repeating it in every spec section. Do not require implementation or production validation merely to approve a design; seek focused evidence for a genuinely uncertain essential capability.
