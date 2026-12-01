@@ -17,7 +17,7 @@ documents:
   design_review: records/design-review.md
 design:
   file: spec.md
-  version: 12
+  version: 16
   state: awaiting-review
   authors:
   - Codex（v1 至 v4 设计会话）
@@ -25,9 +25,10 @@ design:
   - Codex（v5 独立评审主审，随后编写 v6）
   - Codex（v6 独立评审主审，随后按用户决定编写 v7 至 v11）
   - Codex（v12 设计会话）
-  user_approval: {status: approved, version: 12, date: '2026-12-01', source: decision.md, basis: 用户指定请求起算与 spec 职责边界，并采纳自动暂停评审发现}
-  previous_user_approval: {status: approved, version: 11, date: '2026-12-01', source: decision.md, basis: 完整 v10 批准及对时序边界的取舍授权}
-  review: {status: not-performed, version: 12}
+  - Codex（v13 至 v16 设计会话）
+  user_approval: {status: approved, version: 16, date: '2026-12-01', source: decision.md, basis: 用户明确答复「接受设计」并批准完整 v16}
+  previous_user_approval: {status: approved, version: 12, date: '2026-12-01', source: decision.md, basis: 用户指定请求起算与 spec 职责边界，并采纳自动暂停评审发现}
+  review: {status: not-performed, version: 16}
   previous_review:
     status: pass
     version: 11

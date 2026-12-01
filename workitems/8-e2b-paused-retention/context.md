@@ -1,5 +1,27 @@
 # 工作项上下文
 
+## 设计 v16 已批准
+
+在旧源码 `02fe6e26` 上重跑 Controller 的四组现有用例，覆盖终态清理、删除期限、暂停期限和探针暂停，均通过（`go test -count=1 ./pkg/controller/sandbox -run '^(TestSandboxReconciler_CompletedSandboxShutdownTime|TestSandboxReconciler_HandleShutdownTimeout|TestSandboxReconciler_HandlePauseTimeout|TestPauseSandbox)$'`）。这些路径与 `f6bd5748` 的已提交源码一致。结果仅验证旧行为。
+
+本次核对 E2B 规范及提交 `f6bd5748` 的运行状态读取、超时与空闲暂停、旧定时唤醒和终态清理。运行中单改策略不会改变本轮的两个期限。只有实际发起暂停的写入可以撤销本轮运行截止，旧已暂停对象续期仍须替换旧回收时间。旧 Controller 积压期间 Manager 可能按原截止暂时报过期。基线终态清理依赖已保存的 shutdownTime，用户已确认沿用此规则并接受未设截止的终态对象可能长期保留。本次修改项目记录，源码工作树保留 v11 工作及 v12 提案。用户于 2026-12-01 批准完整 v16，待独立设计评审。
+
+## 设计 v15 候选
+
+用户补充保留策略写入与 shutdownTime 必须同步。v15 对照旧 E2B 创建、暂停和唤醒的期限布局，以及当前 E2B PUT 契约，列出了新版 Manager 写入新旧交付时的最终值，补充缩短、延长及旧版本删除请求的验收例子。[现行期限规则](spec.md#新交付的生命周期)
+
+## 设计 v14 候选
+
+旧 E2B 的认领与克隆共用创建路径。保留注解自 `8e562f465` 引入，更早的 E2B 对象可能没有该键。`f6bd5748` 上的 Controller 通过旧键和两个实际截止决定能否先暂停，手动暂停可随成功写入回填旧策略。v14 沿用这条规则来覆盖延迟调谐及定时唤醒，明确了无旧键对象、never-timeout 和终态的边界。[兼容设计](spec.md#存量与升级) · [取舍记录](decision.md)
+
+在干净的旧源码 `02fe6e26` 运行 Controller 的 `HandleShutdownTimeout`、`HandlePauseTimeout`、`PausedResumeTimeReached_Resume` 和 `PauseSandbox` 四组现有单测，均通过。该 Controller 包及其保留期和 timeout 工具在 `02fe6e26` 至本工作项基线 `f6bd5748` 之间无差异。这是旧行为验证。v14 的实现、独立设计评审和集群验证均待后续开展。
+
+## 2026-12-01 设计 v13 候选
+
+用户要求分开暂停保留时长与绝对删除期限。[当前设计](spec.md)按本次指示修订；完整候选待批准，尚未独立评审。设计核对了实际源码工作树的 HEAD `f6bd5748ba47b5cad4d6a519e57bf1ceb88d3358` 和未提交实现。Stop 与 Checkpoint 复用 Pod 消失后的完成路径，普通恢复和升级中可能暂时保留 Paused=True。基线在旧保留注解与运行到期暂停同时触发时允许先暂停。E2B OpenAPI、Python 和 JS SDK 以及 #1299 均明确要求已暂停 PUT 从更新时重算。协议依据及运行期限、存量兼容的决定进展见[用户决定](decision.md)。
+
+源码工作树保留 v11 实现、v12 提案和 sandboxcr 的请求起算说明。v13 的暂停完成起点是从状态推导的新契约；后续实现须对齐提案和适用的包说明。本次仅修订项目设计记录。
+
 ## 2026-12-01 设计 v12
 
 用户选择从 Infra 接到请求时计时，并要求 Controller 按 Sandbox spec 执行。v12 补齐两类自动暂停的期限写入，保留存量自动唤醒规则。当前 [设计](spec.md) 与[用户决定](decision.md)记录此次收缩。源码工作树中的 `docs/proposals/20261201-e2b-paused-retention.md` 同步该行为，`pkg/sandbox-manager/infra/sandboxcr/AGENTS.md` 保存适用于该包的通用计时约束。
