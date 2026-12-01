@@ -18,14 +18,21 @@ documents:
 design:
   file: spec.md
   version: 10
-  state: approved
+  state: changes-required
   authors:
   - Codex（v1 至 v4 设计会话）
   - Codex（v4 独立评审主审，随后编写 v5）
   - Codex（v5 独立评审主审，随后编写 v6）
   - Codex（v6 独立评审主审，随后按用户决定编写 v7 至 v10）
   user_approval: {status: approved, version: 10, date: '2026-12-01', source: decision.md}
-  review: {status: in-progress, version: 10}
+  review:
+    status: changes-required
+    version: 10
+    reviewer: Codex（v10_independent，未参与各版设计）
+    input_project_commit: 0cddf3922ad96516a2476cf9410ce6f0a903ff41
+    spec_sha256: ffbd8aadc7cce29c0193cde3370144ffaa32e973ab4e6c2e663b37941e41f905
+    reviewed_at: '2026-12-01'
+    report: records/design-review.md
   previous_review:
     status: changes-required
     version: 6
