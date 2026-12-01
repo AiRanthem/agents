@@ -59,8 +59,14 @@ delivery:
   deployed: false
   e2e_verified: false
 cleanup:
-  status: retained
-  reason: 本次未请求清理；保留干净 worktree 供交付取证和后续问题定位
+  status: removed
+  recorded_at: '2026-12-01'
+  worktree: worktrees/2-sandboxset-create-consistency
+  removed_local_ref: refs/heads/fix/sandboxset-cache-wait-261111
+  recovery_url: git@github.com:AiRanthem/agents.git
+  recovery_ref: refs/heads/fix/sandboxset-cache-wait-261111
+  recovery_commit: 441ac6702e53b37ed9acb611ace8b1147dafbdb5
+  evidence: workitems/2-sandboxset-create-consistency/context.md
 followups:
 - 3-sandboxset-test-latency
 external_sync:

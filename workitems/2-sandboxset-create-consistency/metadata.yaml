@@ -65,6 +65,6 @@ delivery:
   merged: true
   merged_at: '2026-11-11T09:45:12Z'
   merge_commit: 91274e22331bd620ce2c0173f1f97cc28d80bf4f
-cleanup: retained
+cleanup: removed
 followups:
 - 3-sandboxset-test-latency

@@ -130,3 +130,14 @@
 与真正的合入前 master 对照后，确认本 PR 新增等待导致既有单测反复实际等待 5 秒，形成测试耗时回归。该问题不是新增覆盖率用例卡死，完整基线、每包耗时、A/B 证据及用户的简洁优先约束转入独立缺陷工作项 [3-sandboxset-test-latency](../3-sandboxset-test-latency/context.md)。本项交付历史保留，后续修复另提 PR。
 
 本轮仅更新项目记录，未修改业务源码。原开发 worktree 干净并保留；未执行清理或删除分支。
+
+## 2026-12-01 本地清理
+
+按用户要求移除了原开发工作树及本地分支。清理前核验工作树干净，无未完成的 Git 操作或嵌套仓库。清理后核验目录、Git 登记和本地分支均已消失，远端 `refs/heads/fix/sandboxset-cache-wait-261111` 仍指向原 HEAD `441ac6702e53b37ed9acb611ace8b1147dafbdb5`。
+
+从 OKAWorkspace 根目录运行以下命令可恢复原开发快照。
+
+```sh
+git -C agents fetch git@github.com:AiRanthem/agents.git refs/heads/fix/sandboxset-cache-wait-261111
+git -C agents worktree add -b fix/sandboxset-cache-wait-261111 "$PWD/projects/oka-daily-open-source/worktrees/2-sandboxset-create-consistency" 441ac6702e53b37ed9acb611ace8b1147dafbdb5
+```

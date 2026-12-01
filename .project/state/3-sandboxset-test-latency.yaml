@@ -49,8 +49,14 @@ delivery:
   deployed: false
   e2e_verified: false
 cleanup:
-  status: retained
-  reason: 本次仅关闭工作项，未请求清理；干净 worktree 保留
+  status: removed
+  recorded_at: '2026-12-01'
+  worktree: worktrees/3-sandboxset-test-latency
+  removed_local_ref: refs/heads/fix/sandboxset-test-latency-261111
+  recovery_url: git@github.com:AiRanthem/agents.git
+  recovery_ref: refs/heads/fix/sandboxset-test-latency-261111
+  recovery_commit: 24e5feb24b8fe1ca4e76b4ff879c4252010d37ee
+  evidence: workitems/3-sandboxset-test-latency/context.md
 external_sync:
   status: not-configured
   backend: null

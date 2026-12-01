@@ -45,4 +45,4 @@ delivery:
   merged: true
   merged_at: '2026-11-12T03:00:13Z'
   merge_commit: 2a13009e64e44da79a2b5b4de3eb3262fd6e6294
-cleanup: retained
+cleanup: removed

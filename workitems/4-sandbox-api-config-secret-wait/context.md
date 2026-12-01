@@ -105,3 +105,9 @@ git -C agents worktree add --detach "$PWD/projects/oka-daily-open-source/worktre
 ```
 
 原工作树内被 Git 忽略的 `.vscode/` 与 `tags` 已移至本机 `local-storage/pr-worktree-cleanup-261120/4-sandbox-api-config-secret-wait/`，目录结构保留。
+
+## 2026-12-01 本地分支清理
+
+回读 GitHub 确认 PR #1237 于 2026-11-23 01:28:27 UTC 合入上游 master，合并提交为 `5e0bee270be82de73abb33f5c7408919a7150b13`。[OpenKruise Agents PR #1237](https://github.com/openkruise/agents/pull/1237)
+
+按用户要求删除本地分支 `feat/ready-before-config-261117`。删除前核验没有工作树检出该分支，本地和远端的提交均为 `e92212ffb849987b83c1989e1f5c38469970a49a`。删除后核验本地分支已消失，远端 `refs/heads/feat/ready-before-config-261117` 仍指向该提交。使用上一节的命令可恢复原工作树。

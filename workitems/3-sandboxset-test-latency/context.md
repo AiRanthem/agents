@@ -106,3 +106,14 @@
 用户原文：“PR 合入了，关闭工作项”。直接回读 GitHub 确认 PR #1208 为 MERGED，合并时间 `2026-11-12T03:00:13Z`，目标为 `master`，最终 head 仍为已验证的 `24e5feb24b8fe1ca4e76b4ff879c4252010d37ee`，合并提交为 `2a13009e64e44da79a2b5b4de3eb3262fd6e6294`。同时执行 `git ls-remote upstream refs/heads/master`，上游引用与该合并提交相同。
 
 生产合同未变、单测效率恢复、本地及 CI 验证、独立 PR 与源码交付证据均保留；依据用户的实际关闭决定，本项登记 `done`。用户完成决定与未执行的 AI 独立审查分别记录，不将交付推导为生产部署或现场验证。当前 worktree 干净，未进行源码修改、清理或分支删除。
+
+## 2026-12-01 本地清理
+
+按用户要求移除了原开发工作树及本地分支。清理前核验工作树干净，无未完成的 Git 操作或嵌套仓库。清理后核验目录、Git 登记和本地分支均已消失，远端 `refs/heads/fix/sandboxset-test-latency-261111` 仍指向原 HEAD `24e5feb24b8fe1ca4e76b4ff879c4252010d37ee`。
+
+从 OKAWorkspace 根目录运行以下命令可恢复原开发快照。
+
+```sh
+git -C agents fetch git@github.com:AiRanthem/agents.git refs/heads/fix/sandboxset-test-latency-261111
+git -C agents worktree add -b fix/sandboxset-test-latency-261111 "$PWD/projects/oka-daily-open-source/worktrees/3-sandboxset-test-latency" 24e5feb24b8fe1ca4e76b4ff879c4252010d37ee
+```
