@@ -63,6 +63,10 @@ max_concurrent_threads_per_session = 20
 
 该值限制同时打开的子代理线程数，不含主线程。以 [OpenAI 配置参考](https://learn.chatgpt.com/docs/config-file/config-reference#configtoml) 为准。更新后验证 TOML 并运行 `codex --strict-config doctor --summary --no-color`；重新启动本地 Codex 会话加载配置。此设置不保证改变托管会话的并发限制。
 
+## Codex CLI 预设
+
+仓库中的 [presets.toml](presets.toml) 保存 `/presets` 的槽位内容。需要恢复时，将所选的 `[tui.presets.<数字>]` 段合并到 `~/.codex/config.toml`。已有同号槽位时，先核对差异，再决定是否替换该槽位。合并后重新启动 Codex CLI，在 `/presets` 中核对槽位。[OpenAI 配置参考](https://learn.chatgpt.com/docs/config-file/config-reference#configtoml)
+
 ## 验证
 
 确认以下结果：

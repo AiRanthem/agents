@@ -1,0 +1,34 @@
+[tui.presets.0]
+input = """
+暂停当前的具体执行与细节修补。请你退后一步，切换到独立审视者与系统架构师的视角，用第一性原理重新评估我们至今为止的全部讨论。
+请直接回答以下三个核心问题，无需顾虑我既有的方案或偏好：
+1. 隐含前提与盲区：我们是否一直忽略了某个更深层的根本性问题？当前的思路建立在哪些未经验证的假设之上？
+2. 方向性偏差：我们是否正在用复杂的战术去掩盖战略上的错误（例如在错误的方向上做局部最优、过度设计，或试图解决一个本不该存在的问题）？
+3. 破局重构建议：如果推翻重来，或者换一个维度的解法，最简洁、最本质的替代路径是什么？
+请保持客观、犀利，直接指出最致命的短板，不要客套。
+"""
+label = ""
+
+[tui.presets.1]
+input = "/model gpt-6.2-sol --reasoning=high --speed=standard"
+label = ""
+
+[tui.presets.2]
+input = "/model gpt-6.2-astra --reasoning=high --speed=standard"
+label = ""
+
+[tui.presets.3]
+input = "/model gpt-6.2-sol --reasoning=xhigh --speed=standard"
+label = ""
+
+[tui.presets.4]
+input = "/model gpt-6.2-astra --reasoning=xhigh --speed=standard"
+label = ""
+
+[tui.presets.5]
+input = "/model gpt-6.2-astra --reasoning=max --speed=standard"
+label = ""
+
+[tui.presets.6]
+input = "/model gpt-6.1-sol --reasoning=xhigh --speed=standard"
+label = ""
