@@ -18,4 +18,4 @@
 | [5-sandbox-manager-cancel-source](../workitems/5-sandbox-manager-cancel-source/context.md) | 变基后的未提交实现保留在本地，已登记当前基线和内容指纹。待核对当前快照的验证结果、独立复审和人工验收。 |
 | [6-e2b-metadata-filter](../workitems/6-e2b-metadata-filter/context.md) | [PR #1291](https://github.com/openkruise/agents/pull/1291) 开放，GitHub 检查通过，Tide 待合并。工作树保留供跟进，独立实现审查和人工验收待完成。 |
 | [7-checkpoint-retry-and-auto-pause](../workitems/7-checkpoint-retry-and-auto-pause/context.md) | 用户确认 v9 热修审查通过，定向测试通过，已创建内部合并请求，待合入及人工验收。 |
-| [8-e2b-paused-retention](../workitems/8-e2b-paused-retention/context.md) | 用户已批准完整 v18，待独立设计复审。唤醒后运行时长单独验收。源码工作树保留 v11 实现。[批准记录](../workitems/8-e2b-paused-retention/decision.md#完整设计批准) · [Issue #1299](https://github.com/openkruise/agents/issues/1299) 仍开放。 |
+| [8-e2b-paused-retention](../workitems/8-e2b-paused-retention/context.md) | 用户已批准完整 v18，独立设计复审通过。唤醒后运行时长单独验收。源码工作树保留 v11 实现。[批准记录](../workitems/8-e2b-paused-retention/decision.md#完整设计批准) · [v18 复审记录](../workitems/8-e2b-paused-retention/records/design-review.md#工作项-8-设计-v18-独立复审) · [Issue #1299](https://github.com/openkruise/agents/issues/1299) 仍开放。 |

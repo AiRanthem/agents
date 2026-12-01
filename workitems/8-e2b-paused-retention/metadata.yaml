@@ -18,7 +18,7 @@ documents:
 design:
   file: spec.md
   version: 18
-  state: awaiting-review
+  state: implementable
   authors:
   - Codex（v1 至 v4 设计会话）
   - Codex（v4 独立评审主审，随后编写 v5）
@@ -29,7 +29,16 @@ design:
   - Codex（v16 独立评审主审，随后编写 v17 至 v18）
   user_approval: {status: approved, version: 18, date: '2026-12-02', source: decision.md, basis: 用户对提交 b682543 的完整 v18 候选答复「确认」}
   previous_user_approval: {status: approved, version: 16, date: '2026-12-01', source: decision.md, basis: 用户明确答复「接受设计」并批准完整 v16}
-  review: {status: not-performed, version: 18}
+  review:
+    status: pass
+    version: 18
+    reviewer: Codex（本轮独立主审，未参与各版设计）
+    input_project_commit: 02785010d6f58b6f9c44efa0a7afd2d2a0fbad6a
+    spec_sha256: 754c0b8affb05fecb751eec6dae10117dd1f04704a0889f497afba147e67139f
+    requirement_sha256: 536ea88e995a2e407d25c86a4cce3ee81e3589567272bc484c7e8b7450746ad1
+    source_baseline: f6bd5748ba47b5cad4d6a519e57bf1ceb88d3358
+    reviewed_at: '2026-12-02'
+    report: records/design-review.md
   previous_review:
     status: changes-required
     version: 16

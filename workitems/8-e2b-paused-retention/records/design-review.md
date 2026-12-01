@@ -66,3 +66,24 @@ v4 约定，原本运行 30 分钟后删除的沙箱，流量唤醒后仍运行 
 - 新格式成功恢复时结束本轮暂停计时。新运行窗口到期删除才设置运行 `shutdownTime`，到期暂停使用 `pauseTime`。旧格式保留已确认的唤醒与双期限仲裁。对 `Succeeded`、`Failed`，只执行 CR 上显式的绝对删除时间，缺省时保留，符合用户已接受的取舍。[终态清理决定](../decision.md#v16-终态清理决定) · [唤醒后的运行时长](../spec.md#唤醒后的运行时长单独验收)
 
 2026-12-01，Codex 主审及独立专项评审者 `deadline`、`boundary` 均未参与任何版本的设计编写。主审核对完整 v16、需求与决定、固定版本 E2B 协议及 Agents `f6bd5748ba47b5cad4d6a519e57bf1ceb88d3358` 的架构规范和设计提案。输入项目提交为 `ead3d9a135dc615a4ad33176cd7389d305135a22`，v16 设计 SHA-256 为 `b87d656f961a7ee42f856bbcc8535ae609b11f0c7870f02ae99b7f2eff4534a9`。本轮依用户要求仅审查设计，实际 Go 包导入、源码行为和测试结果均未经核验。[原始需求](../requirement.md) · [v16 批准记录](../decision.md#完整设计批准)
+
+# 工作项 8 设计 v18 独立复审
+
+**2026-12-02，独立复审通过。** v16 的两项阻塞均已解决。已批准的 v18 可以进入实现，未发现需要用户重新决定的契约问题。[需求](../requirement.md) · [v18 设计](../spec.md) · [批准记录](../decision.md#完整设计批准)
+
+## v16 两项发现的复核
+
+- **暂停时撤销哪个截止。** 有效的 `resume-runtime` 给出了新交付的运行期限语义。手动、运行到期或空闲探针成功提交暂停时，同次撤销本轮运行截止。只有暂停保留注解的 CR 仍保留独立的绝对删除时间。这样，原定 12:05 结束运行的新版沙箱若已在 12:02 成功发起暂停，12:10 才完成，保留一小时的回收时间是 13:10。Controller 单凭 CR 就能判断。Stop 与 Checkpoint 最终共用 Pod 已消失才写 `Paused=True` 的路径，重复调谐保持原转换时间。[v18 生命周期](../spec.md#新交付的生命周期) · [暂停完成源码](https://github.com/openkruise/agents/blob/f6bd5748ba47b5cad4d6a519e57bf1ceb88d3358/pkg/controller/sandbox/core/util.go#L98-L116)
+- **没有旧保留键的存量对象。** 旧沙箱原定 12:00 暂停、13:00 删除。无键时，12:00 自动暂停保留 13:00 的删除期限，13:01 才首次调谐则直接删除。有键且两个期限都已到时，旧 Controller 先暂停一次并延长截止。v18 区分了到点顺序和旧键是否存在，普通调谐也无需为存量对象补键。[存量与升级](../spec.md#存量与升级) · [旧版自动暂停与删除](https://github.com/openkruise/agents/blob/f6bd5748ba47b5cad4d6a519e57bf1ceb88d3358/pkg/controller/sandbox/sandbox_controller.go#L1213-L1274)
+
+## 续期、读回与实现验收
+
+- **本轮续期。** 12:00 完成暂停、12:50 再 PUT 一小时，重启后 Controller、详情和列表都能从 CR 得出 13:50。删除携带 UID 和资源版本，续期先写入时，旧删除会冲突并重新判断。解除暂停的写入同时清除本轮续期起点，下一次完成暂停重新计时。升级临时唤醒可让 `spec.paused` 一直为真，实现应以本轮完成状态辨认续期起点。终态继续只执行显式的 `shutdownTime`。唤醒后新运行窗口的长度按已批准决定单独验收。[删除仲裁](../spec.md#分层与删除仲裁) · [升级临时唤醒](https://github.com/openkruise/agents/blob/f6bd5748ba47b5cad4d6a519e57bf1ceb88d3358/pkg/controller/sandbox/core/upgrade_control.go#L147-L169)
+- **SDK 与时间精度。** 详情和列表的 HTTP 响应均要包含两个可空字段。指定 SDK 的公开详情对象可读保留时长和到期时间，公开列表对象可读到期时间。旧扩展的 `1h500ms` 在两个 HTTP 响应中均读回 `3601` 秒。新格式从 12:00:00 的完成条件起算，实际截止为 13:00:00.500。旧格式读取 CR 已保存的 `shutdownTime`，基线写入该字段时截到整秒。验收采用设计固定的 E2B 提交 `4811446c`。该快照包内标号为 2.66.0，PyPI、npm 正式发布的 2.66.0 缺少这组接口，两个 SDK 的 2.67.0 正式版已包含该功能。[上游需求](https://github.com/openkruise/agents/issues/1299) · [Python 对象映射](https://github.com/e2b-dev/E2B/blob/4811446c551f7d6f860043a3a079d70adb5a0301/packages/python-sdk/e2b/sandbox/sandbox_api.py#L1445-L1476) · [JS 列表映射](https://github.com/e2b-dev/E2B/blob/4811446c551f7d6f860043a3a079d70adb5a0301/packages/js-sdk/src/sandbox/sandboxApi.ts#L2431-L2449) · [旧截止精度](https://github.com/openkruise/agents/blob/f6bd5748ba47b5cad4d6a519e57bf1ceb88d3358/pkg/utils/timeout/timeout.go#L68-L78) · [Python 发布记录](https://github.com/e2b-dev/E2B/releases/tag/%40e2b/python-sdk%402.67.0) · [JS 发布记录](https://github.com/e2b-dev/E2B/releases/tag/e2b%402.67.0)
+- **交付失败时的调试留存。** 认领或克隆已经写入 CR 后，初始化或挂载仍可能失败。例如 12:01 探针发起暂停，12:02 挂载失败并指定保留失败现场 24 小时，12:03 暂停完成。该对象应保留至次日 12:02。若误套用成功交付的一小时暂停策略，当天 13:03 就会删除。失败清理已将 `reserved-failed-sandbox=true` 与调试截止同次写入，E2B 查询也以此识别失败对象。实现可在现有失败处理路径区分两种保留用途，无需修改已批准的交付范围。这个顺序应在实现验收中验证。[认领写入与后处理顺序](https://github.com/openkruise/agents/blob/f6bd5748ba47b5cad4d6a519e57bf1ceb88d3358/pkg/lifecycle/claim/engine.go#L317-L356) · [失败留存写入](https://github.com/openkruise/agents/blob/f6bd5748ba47b5cad4d6a519e57bf1ceb88d3358/pkg/lifecycle/claim/engine.go#L547-L582) · [E2B 查询范围](https://github.com/openkruise/agents/blob/f6bd5748ba47b5cad4d6a519e57bf1ceb88d3358/pkg/servers/e2b/sandbox.go#L76-L88)
+
+## 输入与验证
+
+独立主审为本次 Codex 会话。专项评审者 `sdk_contract` 核对协议和两端 SDK，`pause_cycle` 核对 Controller 生命周期及失败留存。三者均未参与任何版本的设计编写。用户批准的是项目提交 `b682543` 中的完整 v18。送审提交为 `02785010d6f58b6f9c44efa0a7afd2d2a0fbad6a`，两者的设计正文仅首段批准状态有变。送审设计 SHA-256 为 `754c0b8affb05fecb751eec6dae10117dd1f04704a0889f497afba147e67139f`，需求 SHA-256 为 `536ea88e995a2e407d25c86a4cce3ee81e3589567272bc484c7e8b7450746ad1`。Agents 源码基线为 `f6bd5748ba47b5cad4d6a519e57bf1ceb88d3358`。
+
+主审在该基线的独立源码副本上运行了 Controller 的 `HandleShutdownTimeout`、`HandlePauseTimeout`、`CompletedSandboxShutdownTime` 和 sandboxcr 的 `TestCloneSandbox_CleansFailedCreatedSandbox`，四组现有用例均通过。上述跨组件时序按源码与设计推演。本次没有执行 v18 实现测试、SDK 联调或集群 E2E。源码工作树现有实现对应 v11。
