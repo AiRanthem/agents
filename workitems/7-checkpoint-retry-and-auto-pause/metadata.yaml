@@ -17,18 +17,19 @@ documents:
   design_review: records/design-review.md
 design:
   file: spec.md
-  version: 7
+  version: 8
   state: awaiting-review
   authors:
   - Codex（v1 至 v3 设计会话）
   - Codex（v3 独立评审会话，随后编写 v4、v5）
   - Codex（v5 独立评审会话主审，随后编写 v6）
   - Codex（v6 实现审查反馈处理会话，随后编写 v7）
-  user_approval: {status: approved, version: 7, scope: checkpoint-delete-informer-boundary, source: decision.md}
-  previous_user_approval: {status: approved, version: 6, scope: restart-attempt-and-shared-rate-limit, source: decision.md}
+  - Qoder（2026-12-01 简化会话，编写 v8）
+  user_approval: {status: approved, version: 8, scope: retry-classification-and-baseline-deletion, source: decision.md}
+  previous_user_approval: {status: approved, version: 7, scope: checkpoint-delete-informer-boundary, source: decision.md}
   review:
     status: not-performed
-    version: 7
+    version: 8
   previous_review:
     status: pass
     version: 6
