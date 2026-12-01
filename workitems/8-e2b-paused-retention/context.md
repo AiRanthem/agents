@@ -1,10 +1,22 @@
 # 工作项上下文
 
+## 2026-12-02 本地实现 v18
+
+用户要求实现需求 8，并在确认旧树含有暂存、未暂存和未跟踪源码后，明确选择「直接丢弃旧树全部未提交改动」。已删除旧工作树 `worktrees/issue-1299-paused-retention` 和本地分支 `feat/e2b-paused-retention-261130`。旧分支 HEAD 为 `f6bd5748ba47b5cad4d6a519e57bf1ceb88d3358`，位于当前上游历史中。
+
+Codex 在刷新并核验 OpenKruise Agents 的 `upstream/master` 后建立了 `worktrees/issue-1299-paused-retention-v18`，分支为 `feat/e2b-paused-retention-261202`，基线与初始 HEAD 均为 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`。源码保留在本地工作树。实现包含 E2B 创建、PUT、查询、Manager 与 sandboxcr 的策略传递、认领和克隆、Controller 暂停和版本条件删除，以及显式、定时和流量恢复。标准写入开关默认关闭。
+
+最终 44 个已修改及新增文件的内容指纹为 `d9749581247417c45f2ddece5aaa3b16b64162063537f07a809bcc8c7c323097`。在新工作树运行 `git ls-files -mo --exclude-standard -z | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256` 可复核。
+
+- Go 包测试覆盖 Controller 及 core、Manager 与 sandboxcr、E2B 与模型、Gateway、认领和共享策略；三个二进制入口编译通过。Controller 依赖闭包经 `go list -deps` 核对。续期冲突、手动暂停重试、旧观察删除、流量唤醒等定向测试以 `-race -count=3` 通过。旧格式移除保留期遇到冲突时仍保存 `forever`，只有暂停期限的计时对象也在成功手动暂停时写入回收截止。Go 源文件通过 gofmt 和差异空白检查。
+- 在本机通过真实 E2B HTTP 路由、Manager 和 sandboxcr，使用 fake Kubernetes 及模拟的暂停完成状态验证 SDK。固定 E2B 源码 `4811446c` 中的 Python 和 JS SDK 分别经原生及 Kruise 前缀路由通过。两端验证默认、有限、显式百年、移除、never-timeout 和续期。旧扩展的 `1h500ms`、`500ms`、`1h` 在详情与列表响应读回 3601、1、3600 秒，新布局的实际到期时间保留毫秒。SDK 公共列表暴露到期时间，列表保留秒数通过底层模型或客户端验证。两端固定源码标号为 2.66.0，正式发行包与该快照有差别。
+- 本机测试日志位于 `/private/tmp/oka-item8-v18-sdk.qf1NvkRK/`，包括 `integrated-go.log`、`retention-race-final.log`、`sandboxcr-final.log` 和 `v18-sdk-verified.log`。独立实现审查、真实集群 E2E、混合版本回滚、人工验收及源码发布仍待进行。流量与定时唤醒窗口已有本地用例，按设计单独验收。
+
 ## v18 已批准并通过独立复审
 
 用户于 2026-12-02 确认完整 v18。该版本将向上取整限定在 E2B 详情和列表，并明确新版沙箱的续期起点随解除暂停的写入清除。[当前设计](spec.md) · [批准记录](decision.md#完整设计批准)
 
-同日独立复审核对了 v16 两项阻塞、新旧沙箱的暂停与续期、SDK 实际公开的字段，以及失败交付的调试留存。v18 已达到可实施状态。源码工作树中的实现对应 v11，v18 实现和集群验收尚待开展。源码基线测试、SDK 版本和失败留存场景见[独立复审记录](records/design-review.md#工作项-8-设计-v18-独立复审)。
+同日独立复审核对了 v16 两项阻塞、新旧沙箱的暂停与续期、SDK 实际公开的字段，以及失败交付的调试留存。评审时源码工作树中的实现对应 v11。源码基线测试、SDK 版本和失败留存场景见[独立复审记录](records/design-review.md#工作项-8-设计-v18-独立复审)。
 
 通用范围约束已写入工作项源码工作树的 `pkg/servers/e2b/AGENTS.md`，随本次源码变更保留在本地。
 
