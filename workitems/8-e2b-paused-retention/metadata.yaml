@@ -1,7 +1,7 @@
 id: 8-e2b-paused-retention
 title: 将暂停沙箱保留期迁移到 E2B 标准协议
 kind: enhancement
-status: designing
+status: ready_for_implementation
 repository: agents
 created_at: '2026-11-30'
 recorded_by: Codex
@@ -18,14 +18,23 @@ documents:
 design:
   file: spec.md
   version: 11
-  state: approved
+  state: implementable
   authors:
   - Codex（v1 至 v4 设计会话）
   - Codex（v4 独立评审主审，随后编写 v5）
   - Codex（v5 独立评审主审，随后编写 v6）
   - Codex（v6 独立评审主审，随后按用户决定编写 v7 至 v11）
   user_approval: {status: approved, version: 11, date: '2026-12-01', source: decision.md, basis: 完整 v10 批准及对时序边界的取舍授权}
-  review: {status: in-progress, version: 11}
+  review:
+    status: pass
+    version: 11
+    reviewer: Codex（v10_independent，未参与各版设计）
+    input_project_commit: 8fd3d32c36b1b35b8a184e964453463cda67419c
+    spec_sha256: 7acd1a2bfb971cd7b6df572c6883a7ff08b8af147592372643999b8981cf758a
+    requirement_sha256: b650423d992b3e524e39fc0b782dc2e64e6d4e5c1bd0297a7bdf155f007c27b5
+    source_baseline: 02fe6e264c941e9138a74d1262dc7c3d1398cfb1
+    reviewed_at: '2026-12-01'
+    report: records/design-review.md
   previous_review:
     status: changes-required
     version: 10
