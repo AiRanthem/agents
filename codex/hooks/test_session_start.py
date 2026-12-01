@@ -54,6 +54,8 @@ class DelegationHookTests(unittest.TestCase):
                 index = "\n".join(f"- {path}" for path in paths)
                 expected = (PROMPTS / "delegation.md").read_text().strip() + "\n\n" + index + "\n"
                 self.assertEqual(output["additionalContext"], expected)
+                for mark in ("直接采用", "补正", "修正后采用", "未采用", "任务失效", "新任务"):
+                    self.assertIn(mark, output["additionalContext"])
 
     def test_routing_profiles(self):
         profiles = set(re.findall(r"\b(gpt-[\w.-]+ / \w+)\b", (PROMPTS / CARD).read_text()))

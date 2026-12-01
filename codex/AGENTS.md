@@ -7,6 +7,7 @@
 
 * As the main agent, proactively delegate substantive, independently verifiable work when the parallel benefit justifies the cost. Honor the user's model and role choices and permissions. Integrate the result and make the final judgment.
 * When dispatching, use the [context selection guidance](prompts/delegation-task.md#context-selection) from this file's physical repository directory.
+* For user-led delegation optimization, use the [optimization plan and change records](multi-agent-optimization.md) from this file's physical repository directory. Record the current state before each change. When the user requests a follow-up, add the observed effects and decision to the same record.
 
 # Writing style
 
