@@ -18,4 +18,4 @@
 | [5-sandbox-manager-cancel-source](../workitems/5-sandbox-manager-cancel-source/context.md) | 变基后的未提交实现保留在本地，已登记当前基线和内容指纹。待核对当前快照的验证结果、独立复审和人工验收。 |
 | [6-e2b-metadata-filter](../workitems/6-e2b-metadata-filter/context.md) | [PR #1291](https://github.com/openkruise/agents/pull/1291) 开放，GitHub 检查通过，Tide 待合并。工作树保留供跟进，独立实现审查和人工验收待完成。 |
 | [7-checkpoint-retry-and-auto-pause](../workitems/7-checkpoint-retry-and-auto-pause/context.md) | v9 已按用户要求收敛为 ACS 创建拒绝和 common control 终态两处热修。内部工作树保留未提交源码，定向测试通过，待独立评审及人工验收。 |
-| [8-e2b-paused-retention](../workitems/8-e2b-paused-retention/context.md) | 用户已批准完整 v16，独立设计评审要求明确自动暂停时哪些截止可以撤销，以及没有旧保留键时如何处理原删除时间。唤醒后运行时长单独验收。源码工作树保留 v11 实现。[v16 评审](../workitems/8-e2b-paused-retention/records/design-review.md#工作项-8-设计-v16-独立评审) · [Issue #1299](https://github.com/openkruise/agents/issues/1299) 仍开放。 |
+| [8-e2b-paused-retention](../workitems/8-e2b-paused-retention/context.md) | 用户已明确 E2B 设计只覆盖由 E2B 交付的沙箱。v17 候选已明确新版运行截止和无旧保留键时的自动暂停规则，待确认和独立复审。唤醒后运行时长单独验收。源码工作树保留 v11 实现。[v16 评审](../workitems/8-e2b-paused-retention/records/design-review.md#工作项-8-设计-v16-独立评审) · [Issue #1299](https://github.com/openkruise/agents/issues/1299) 仍开放。 |
