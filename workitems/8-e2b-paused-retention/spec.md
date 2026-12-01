@@ -1,6 +1,6 @@
 # E2B 暂停保留期
 
-工作项 8，v17 候选。设计覆盖通过 E2B API 认领或克隆交付的新旧沙箱。管理员直接创建的 Sandbox CR 遵循原生 Sandbox 契约。调用方可以在创建时指定暂停保留期，之后通过 SDK 修改它，并在详情和列表读到当前设置与实际回收时间。本项分别验收 SDK 读回、暂停保留期的完整生命周期。流量唤醒后的运行窗口和定时任务补时单独验收。[原始需求](requirement.md) · [Issue #1299](https://github.com/openkruise/agents/issues/1299)
+工作项 8，v18 候选。设计覆盖通过 E2B API 认领或克隆交付的新旧沙箱。管理员直接创建的 Sandbox CR 遵循原生 Sandbox 契约。调用方可以在创建时指定暂停保留期，之后通过 SDK 修改它，并在详情和列表读到当前设置与实际回收时间。本项分别验收 SDK 读回、暂停保留期的完整生命周期。流量唤醒后的运行窗口和定时任务补时单独验收。[原始需求](requirement.md) · [Issue #1299](https://github.com/openkruise/agents/issues/1299)
 
 ## 新交付的生命周期
 
@@ -12,8 +12,8 @@
 | 运行中 PUT | 只更新下一轮暂停使用的策略，首次设置、替换和移除同理。 | 原有运行截止和到期动作继续生效，两条期限都无需写入。 |
 | 成功发起暂停 | 旧请求头显式覆盖时保存新值。省略覆盖时沿用对象当前策略，只有新版计时对象确实缺值才补 `forever`。 | 提交 `spec.paused=true` 时一并撤销本轮运行定时器，包括运行删除用的 `shutdownTime`。发起失败且沙箱继续运行时原截止有效。 |
 | 暂停完成 | 以本轮 `Paused=True` 的 `lastTransitionTime` 加有效时长得到回收时间，重启或重复调谐继续用原时刻。 | `shutdownTime` 为空。完成时只需正常写 status。 |
-| 已暂停 PUT | 同次写入新策略及本轮续期起点。新截止为 Infra 收到请求的时刻加新时长，相同值的新请求也重启计时。 | `shutdownTime` 仍为空。续期起点仅对本轮有效，condition 的转换时间保持真实。 |
-| 恢复 | 显式恢复、connect、流量或定时唤醒成功提交解除暂停时，本轮回收资格即结束。策略保留到下一轮暂停。 | 胜出的恢复入口按新运行窗口设置期限。到期删除才设置本轮 `shutdownTime`，到期暂停使用 `pauseTime`，无运行期限时两个字段均为空。 |
+| 已暂停 PUT | sandboxcr 将新策略和本轮续期起点同次写入 CR。Controller 和详情、列表读取同一起点。新截止为 Infra 收到请求的时刻加新时长，相同值的新请求也重启计时。 | `shutdownTime` 仍为空。续期起点仅对本轮有效，condition 的转换时间保持真实。 |
+| 恢复 | 显式恢复、connect、流量或定时唤醒的胜出方在解除暂停的同一次 CR 写入中清除本轮续期起点，本轮回收资格随即结束。保留策略供下一轮暂停使用。 | 胜出的恢复入口按新运行窗口设置期限。到期删除才设置本轮 `shutdownTime`，到期暂停使用 `pauseTime`，无运行期限时两个字段均为空。 |
 
 手动暂停由 sandboxcr 提交，运行超时和空闲探针暂停由 Controller 提交。谁成功写入暂停意图，谁就在同一次写入撤销本轮实际存在的运行截止。即使快照还在进行，Manager 检查过期和恢复资格时也能从 CR 读到该截止已撤销。[现有状态读取与资格检查](https://github.com/openkruise/agents/blob/f6bd5748ba47b5cad4d6a519e57bf1ceb88d3358/pkg/utils/utils.go#L269-L275)
 
@@ -36,6 +36,8 @@ Controller 独立于 E2B 和 Manager。对同一 CR 快照与同一个 now，集
 - `POST /v2/sandboxes` 接受整数 `pausedRetentionSeconds`（3600 至 3153600000 秒）或显式 null。标准字段（含 null）与旧创建 metadata 同时提供，或参数类型、范围不合法，在分配前返回 400。v1 创建沿用既有接口。
 - `PUT /sandboxes/{sandboxID}/paused-retention` 要求 JSON 对象含同名字段。null 移除显式时长，恢复默认。成功返回 204。沿用现有鉴权与归属检查；资源不存在、对调用方不可见、已开始删除、终态或已过有效删除期限返回 404。启动、暂停中、恢复中、升级等过渡状态返回 409。原生路由与 Kruise 前缀路由一致。[E2B PUT](https://github.com/e2b-dev/E2B/blob/4811446c551f7d6f860043a3a079d70adb5a0301/spec/openapi.yml#L6060-L6102)
 - 详情和列表始终包含可空的 `pausedRetentionSeconds` 和 `expiresAt`。显式时长读回整数秒。只有已完成暂停且有显式时长和有效期限，才返回 RFC 3339 的实际可回收时刻。新格式从暂停完成时刻起算，本轮续期成功后改用最近一次成功续期的请求起点。旧格式读取本轮暂停使用的 `shutdownTime`。运行、暂停中和恢复中的 `expiresAt` 为 null。默认、显式移除及 never-timeout 均返回两个 null。计时沙箱的详情提供 `lifecycle.onTimeout` 和 `autoResume`，以便 Python 和 JS SDK 暴露保留配置。never-timeout 详情沿用省略 lifecycle，`endAt` 沿用现有运行期限映射。[Python SDK](https://github.com/e2b-dev/E2B/blob/4811446c551f7d6f860043a3a079d70adb5a0301/packages/python-sdk/e2b/sandbox_sync/main.py#L663-L669) · [JS SDK](https://github.com/e2b-dev/E2B/blob/4811446c551f7d6f860043a3a079d70adb5a0301/packages/js-sdk/src/sandbox/index.ts#L626-L633)
+
+旧扩展支持正的 Go duration。对生效的显式保留时长，E2B 只在详情和列表的 `pausedRetentionSeconds` 字段将非整秒值向上取到下一整数秒。持久化策略保留原始时长，Controller 回收及 `expiresAt` 均以实际生效的截止为准。标准创建和 PUT 的有限输入均为 `3600` 至 `3153600000` 的整数秒。
 
 ## 存量与升级
 
@@ -63,9 +65,9 @@ Controller 独立于 E2B 和 Manager。对同一 CR 快照与同一个 now，集
 
 ## 验收边界
 
-1. **SDK 读回。** Python 和 JS SDK 可查询新旧对象。分别覆盖默认、显式一天、显式百年、移除和 never-timeout，详情与列表的字段均可解析。
+1. **SDK 读回。** Python 和 JS SDK 可查询新旧对象。分别覆盖默认、显式一天、显式百年、移除和 never-timeout，详情与列表的字段均可解析。计时沙箱经旧扩展设置 `1h500ms`、`500ms`、`1h` 时，详情和列表分别返回 `3601`、`1`、`3600` 秒。新格式对象若在 12:00:00 完成暂停，`1h500ms` 对应的 `expiresAt` 为 13:00:00.500。
 2. **运行与暂停。** 对原定 12:05 删除的新格式 E2B 沙箱，12:00 仅 PUT 一小时，12:05 仍到期。若 12:02 先成功发起暂停、12:10 完成，则 12:05 存活、13:10 才可因暂停保留期回收。Manager 停机时，Controller 由空闲探针发起暂停也应得到同一结果。另覆盖手动暂停、`pauseTime` 触发的自动暂停、拒绝暂停、慢快照和中途重启。
-3. **续期与恢复。** 12:00 暂停完成，12:50 再 PUT 一小时，读回 13:50。12:55 成功恢复，13:50 不得因这一轮暂停而删除新格式对象。14:10 再次暂停完成则为 15:10。续期、恢复与删除分别先提交时，后到者不能用旧观察更改胜出的结果。
+3. **续期与恢复。** 12:00 暂停完成，12:50 再 PUT 一小时，Manager 或 Controller 重启后仍从 CR 得到 13:50。12:55 成功恢复，13:50 不得因这一轮暂停而删除新格式对象。14:10 再次暂停完成则为 15:10。续期、恢复与删除分别先提交时，后到者不能用旧观察更改胜出的结果。
 4. **旧格式期限。** 原定 12:00 暂停、13:00 删除的带键对象，11:00 PUT 两小时后两个字段保持原值。若 12:00 发起暂停，两个截止对齐到 14:00；若 Controller 到 13:01 才调谐，则对齐到 15:01。相同的两个截止放在无旧键的旧 E2B 对象上，12:00 自动暂停后仍在 13:00 到期。若到 13:01 才首次调谐则删除。原本已暂停的旧对象在 12:50 续一小时则直接把旧截止改为 13:50。持续暂停到期可删，定时唤醒后双期限均到按旧规则仲裁。另覆盖首次写入旧键和只有删除期限的旧对象。
 5. **终态。** 在 Manager 停机的情况下，11:50 已失败的两个 Sandbox 分别只有 `pauseTime=12:00`、以及另有 `shutdownTime=13:00`。两者的保留期均为一小时。13:00 前者保留，后者由 Controller 清理。`Succeeded` 采用同一规则。
 
