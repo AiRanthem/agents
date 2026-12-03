@@ -1,3 +1,15 @@
+# 工作项 8 设计 v25 独立评审
+
+2026-12-04，**独立设计评审通过，可实施**。主审为独立 Codex 会话 `v25_review`，以干净上下文评审，未参与历次设计编写或修订。用户批准并授权送审的项目提交为 `e4e975f93da76de46b5fa262e53fb7ed59c40383`，设计 SHA-256 为 `be9f7815a5959279d7e37b317510edfb74ecdce63c315c909b02892de7b177ed`，需求 SHA-256 为 `df9dedae9b5cb17f296e2005ae1b2729d775612a0c5d5f8388463953b619816c`。审查对照源码基线 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de` 及本地 v22 实现，重算其内容指纹为 `382be74e831228f5281901c38edf7acbeca9f455296f4152a5653241060efdb0`。[批准记录](../decision.md#v25-完整设计批准)
+
+主审检查了完整 v25。v18 的历史通过覆盖当时的暂停周期及终态规则；v21 的旧 SDK 读回曾阻塞，v22 此前待独立复审。本轮重新核查旧格式查询、原有 SDK 调用、认领和克隆、暂停与恢复、定时和流量唤醒、显式续期、终态及到期竞争。旧详情省略无法完整构造的 lifecycle，固定版本的 Python 和 JS SDK 仍能解析已知的 expiresAt。旧 SDK 的 set-timeout 后回退到 resume、v1 connect，以及 v2 默认 300 秒分别与基线比对。[Issue #1299](https://github.com/openkruise/agents/issues/1299) · [固定 SDK 的 Python 详情映射](https://github.com/e2b-dev/E2B/blob/4811446c551f7d6f860043a3a079d70adb5a0301/packages/python-sdk/e2b/sandbox/sandbox_api.py#L1359) · [JS 详情映射](https://github.com/e2b-dev/E2B/blob/4811446c551f7d6f860043a3a079d70adb5a0301/packages/js-sdk/src/sandbox/sandboxApi.ts#L1723)
+
+创建时的阈值与本次交付同次确定，可以覆盖克隆源的显式零值；严格百分比比较与写入运行截止时的整秒取整可以分别实现。续期先写入时，延迟的到期暂停或删除按版本发生冲突并重判；暂停或删除先写入时，旧流量工作结束。主审核查了 Controller 的版本条件 patch、带 UID 和资源版本前置条件的删除，以及独立 Gateway 的准入、恢复后身份复核、限流隔离和退出取消边界。
+
+固定 Envoy contrib 1.37.3 的默认升级链与 Go 过滤器支持请求和响应两个方向的数据回调。主审核查了 SSE 下行数据、HTTP/1.1 WebSocket 升级、SessionService 分流，以及同为 503 时如何凭响应来源区分上游应用与 Envoy 本地回复。此次为设计与源码查证，真实 Envoy 数据流、集群并发、混合版本及端到端验收留给实现阶段。[Envoy 1.37.3 升级链](https://github.com/envoyproxy/envoy/blob/v1.37.3/docs/root/intro/arch_overview/http/upgrades.rst#L9) · [本地响应路径](https://github.com/envoyproxy/envoy/blob/v1.37.3/source/common/http/filter_manager.cc#L1028)
+
+**v22 实现交接。** 老格式计时沙箱在手动暂停时使用默认 `forever`，基线会写入百年 `shutdownTime`。当前 v22 的 `GetLifecycle` 对已暂停老对象读取该绝对时间，E2B 详情和列表可能把默认百年日期作为 `expiresAt` 返回。按已批准设计，此场景应返回 JSON `null`；显式数值百年、以及时长未知但确有独立截止的旧对象仍须返回各自能确认的值。此项来自静态源码反例，后续实现应修正并覆盖该组合。独立主审未发现阻止实施的设计问题。[旧版暂停计算](https://github.com/openkruise/agents/blob/c75ce7dfc2a50ac56198213d93bf5acdcfff34de/pkg/servers/e2b/pause_resume.go#L104) · [本地 v22 观察路径](../../../worktrees/issue-1299-paused-retention-v18/pkg/sandbox-manager/infra/sandboxcr/lifecycle.go) · [E2B 输出映射](../../../worktrees/issue-1299-paused-retention-v18/pkg/servers/e2b/sandbox.go)
+
 # 工作项 8 设计 v21 独立评审
 
 2026-12-03，结论为**需要修订**。送审的项目提交是 `1ead28fc4da067d8800465cb197bc4d0f3fcd5db`，源码基线是 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`。Codex 主审在审查时未参与 v21 或之前的设计编写，另由独立会话核对了旧 SDK 行为和迁移边界。主审随后参与编写 v22。

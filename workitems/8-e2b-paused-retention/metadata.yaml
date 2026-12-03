@@ -18,7 +18,7 @@ documents:
 design:
   file: spec.md
   version: 25
-  state: awaiting-review
+  state: implementable
   authors:
   - Codex（v1 至 v4 设计会话）
   - Codex（v4 独立评审主审，随后编写 v5）
@@ -34,8 +34,15 @@ design:
   user_approval: {status: approved, version: 25, date: '2026-12-04', source: decision.md, basis: 用户批准 e4e975f 的完整 v25 设计并授权独立设计评审, spec_sha256: be9f7815a5959279d7e37b317510edfb74ecdce63c315c909b02892de7b177ed}
   previous_user_approval: {status: approved, version: 22, date: '2026-12-03', source: decision.md, basis: 沿用 v21 批准的内容，用户确认 SDK 空值读回并明确取消存量迁移交付, spec_sha256: ec569774893d6cfe61a2dfaf413ea5795d7ce2f1b30f845188ce3c5f0a1cbf16}
   review:
-    status: not-performed
+    status: pass
     version: 25
+    reviewer: Codex（独立主审 v25_review）
+    input_project_commit: e4e975f93da76de46b5fa262e53fb7ed59c40383
+    spec_sha256: be9f7815a5959279d7e37b317510edfb74ecdce63c315c909b02892de7b177ed
+    requirement_sha256: df9dedae9b5cb17f296e2005ae1b2729d775612a0c5d5f8388463953b619816c
+    source_baseline: c75ce7dfc2a50ac56198213d93bf5acdcfff34de
+    reviewed_at: '2026-12-04'
+    report: records/design-review.md
   previous_review:
     status: changes-required
     version: 21
