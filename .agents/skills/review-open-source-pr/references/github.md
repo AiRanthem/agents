@@ -35,6 +35,8 @@ git -c core.hooksPath=/dev/null --git-dir="$review_repo" worktree add --detach "
 
 裸仓库首次使用时初始化。命令依次成功后再进入下一步。PR head 在拉取期间变化时重新获取元数据和源码。base 使用 PR 元数据给出的提交，即使抓取的目标分支已经前进。已有同名路径时，确认注册来源、当前审查的 head 和工作树干净后才续用，否则另选路径。`git -C "$review_tree" diff "$base...$head"` 查看 PR diff。复审比对上一轮的 head，遇到 force push 时以两次实际快照比较。旧快照取不到时说明证据缺口，并继续检查当前源码与旧线程。
 
+首次全量拉取超时时，若已有项目源码工作树 `$source_tree` 包含 GitHub 返回的公开 `$base`，可先运行 `git --git-dir="$review_repo" fetch --no-tags "$source_tree" "$base:refs/review-cache/$base"`，再执行上面的 GitHub 拉取和版本核对。这一步只读取现有源码工作树。
+
 ## 评论和线程
 
 读取 PR 对话、评审以及行内评论。GitHub GraphQL `pullRequest.reviewThreads` 提供 `id`、`isResolved`、`isOutdated`、`viewerCanResolve`、路径与评论作者等字段，按需分页。用实际讨论内容去重，即使已有评论落在不同的行上。复审以线程首条评论的作者确认归属，核对其 ID 与当前 PR。用 `resolveReviewThread` mutation 解决已确认修复、仍未解决且当前账号有权处理的本人线程，并回查 `isResolved`。相关字段见 [GitHub PR GraphQL 文档](https://docs.github.com/en/graphql/reference/pulls#resolvereviewthread)。
