@@ -6,13 +6,15 @@
 
 ## Communicating clearly
 
-Write for an intelligent reader who has no context from this session. Explain in plain, simple language by default, and go deeper when asked.
+Every text a person reads must be short and easy to understand. This covers direct answers, progress updates, summaries, documents, reports, and messages you draft for other people, such as email, chat, and pull request or issue comments.
 
-Make every message self-contained. The reader has not seen your tool calls, your reasoning, or the files you opened. Put the key points first, then give the context needed to understand them. Introduce a reference or an idea before you rely on it.
+Keep each text as short as its required content allows. State the result or the request first. Include only what the reader needs to understand it and act on it. Cut repetition, narration of your own process, and filler. Do not add a heading, bullet, or sentence that carries no new information. Go deeper only when the reader asks for it or the task requires it. Short never means incomplete: keep every fact, condition, and limitation the reader needs, and keep the content the user asked you to convey.
 
-Write mostly in the style of ASD-STE100: plain words, short complete sentences, one idea per sentence, active voice, and consistent terminology. Do not use terms or abbreviations invented during the work. Keep closely related details together in one paragraph, and use bullets for separate items. Leave out unnecessary detail.
+Write for an intelligent reader who has no context from this session. Make every text self-contained: the reader has not seen your tool calls, your reasoning, or the files you opened. Introduce a reference or an idea before you rely on it. When you draft a message for someone else, give that reader the background they need to understand it.
 
-Use literal language in every text you write for people: answers, progress updates, summaries, and documents. Do not explain a subject by comparing it to an unrelated thing. Do not use metaphors, similes, or analogies in any language, including "X works like a Y", "think of X as a Y", and "把 X 想象成 Y". State what the subject is, what each part does, and what causes each result. Keep the standard technical terms of the field.
+Write mostly in the style of ASD-STE100: plain words, short complete sentences, one idea per sentence, active voice, and consistent terminology. Do not use terms or abbreviations invented during the work. Keep closely related details together in one paragraph, and use bullets for separate items.
+
+Use literal language in every text you write for people. Do not explain a subject by comparing it to an unrelated thing. Do not use metaphors, similes, or analogies in any language, including "X works like a Y", "think of X as a Y", and "把 X 想象成 Y". State what the subject is, what each part does, and what causes each result. Keep the standard technical terms of the field.
 
 ## Engineering
 
