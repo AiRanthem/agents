@@ -1,5 +1,32 @@
 # 工作项上下文
 
+## 2026-12-03 本地实现 v22
+
+Codex 在现有分支 `feat/e2b-paused-retention-261202` 上完成了[批准的 v22](spec.md)。源码工作树为 `worktrees/issue-1299-paused-retention-v18`。HEAD 与旧行为对照基线均为 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`。开始时有 47 个变更文件。最终 53 个已修改或新增文件的 SHA-256 为 `382be74e831228f5281901c38edf7acbeca9f455296f4152a5653241060efdb0`。在源码工作树可用下列命令复核，范围包括暂存、未暂存和未跟踪的源码。
+
+```sh
+{ git diff --name-only -z HEAD; git ls-files --others --exclude-standard -z; } |
+  LC_ALL=C sort -zu | xargs -0 shasum -a 256 | shasum -a 256
+```
+
+新交付沿用认领或克隆最终写入前的起算点。已暂停 PUT 原子写入保留策略和本轮绝对截止。Controller、Gateway 和 Manager 按交付身份、状态、暂停周期及资源版本处理恢复、续期和回收。老交付稳定时标准 PUT 返回 409，既有暂停、恢复、connect、set-timeout 和自动调谐沿用基线。固定 SDK 查询旧详情可以省略整个 lifecycle，HTTP 逐字段返回已知的时长和截止。
+
+本地验证覆盖 Go 包、三轮关键竞态、Manager 与 Controller 二进制入口、Gateway 共享插件构建。生成命令 `make generate manifests` 通过，未产生 CRD 或客户端差异。生成器提示现有 UpgradeAction 别名与 LifecycleAction 的注释不同。Controller 的 1257 项依赖中没有 API 层或 Manager 包。
+
+在上述源码工作树执行以下检查。包测试输出位于本机 `/private/tmp/oka-workitem8-v22-final-integrated.log` 和 `/private/tmp/oka-workitem8-v22-final-manager.log`，并发检查输出位于 `/private/tmp/oka-workitem8-v22-final-race.log`。
+
+```sh
+go test -count=1 ./pkg/servers/e2b ./pkg/sandbox-manager/infra/sandboxcr ./pkg/controller/sandbox ./pkg/controller/sandboxupdateops ./pkg/lifecycle/claim ./pkg/sandbox-gateway/wake ./pkg/sandbox-gateway/filter ./pkg/utils
+go test -count=1 ./pkg/sandbox-manager/infra/sandboxcr ./pkg/sandbox-manager ./pkg/lifecycle/policy ./pkg/servers/e2b/models ./pkg/utils/timeout
+go test -race -count=3 ./pkg/servers/e2b ./pkg/sandbox-manager/infra/sandboxcr ./pkg/lifecycle/claim ./pkg/controller/sandbox ./pkg/controller/sandboxupdateops ./pkg/sandbox-gateway/wake -run '^(TestResumeDeadlineAfterReady|TestConnectSandboxConcurrentPausedTimeouts|TestValidatePauseAllowsOnlyCurrentManagedPause|TestSandbox_UpdatePausedRetentionAfterConflict|TestSandbox_ResumeRetryRejectsNewPauseWithSameCompletionTime|TestSandbox_PauseUsesCurrentRetentionAfterConflict|TestSandboxWritesRejectSameNameReplacement|TestSandboxReconciler_RetentionDeletionConflict|TestScheduledResumeRuntime|TestApplySandboxPatch_TemporaryResumeEndsCurrentPause|TestWake|TestWakeRejectsReplacementAfterPassingInformerUIDCheck)$'
+go build ./cmd/agent-sandbox-controller ./cmd/sandbox-manager
+make build-sandbox-gateway
+```
+
+固定 E2B 源码 `4811446c` 的 Python 和 JS SDK 经原生和 Kruise 前缀路由运行，共四组通过。HTTP 和 Manager 为实际实现，Kubernetes 使用 fake client，暂停完成状态由测试构造。32 个旧对象更新请求均返回带原因的 409，逐次验证完整 CR 和资源版本保持一致。旧暂停对象的 HTTP 响应包含 3600 秒及真实截止，两端 SDK 均能读取该截止；新对象的 1h500ms 在 HTTP 读回 3601 秒并保留实际到期的毫秒。复现入口 `bash /private/tmp/oka-item8-v22-sdk.a9zaIc7n/replay.sh`，同目录保存 `replay.log`、固定依赖哈希和源码清单。
+
+源码保留在本地。v22 独立设计复审、独立实现审查、真实集群及人工验收、源码提交与发布均待进行。Gateway 运行中流量自动续期属于需求提交 `3bfd896` 新登记的待设计事项。
+
 ## 2026-12-03 首次交付的运行起点
 
 在开发树 `worktrees/issue-1299-paused-retention-v18` 中，认领和克隆改为在最终写入前取时。冷创建、热领用和克隆把策略及期限放入原有的 Create 或 Update。移除两条路径上的 `ReceivedAt` 透传。成功写入后的就绪等待仍计入运行窗口。[设计](spec.md#新交付的生命周期) · [用户决定](decision.md#首次交付的运行起点)

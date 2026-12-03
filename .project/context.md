@@ -8,7 +8,7 @@
 
 迁移目标：`/Users/sophon/Workspace/OKAWorkspace/projects/im-auto-wakeup/workitems/1-gateway-wakeup-lifecycle`；代码工作树位于目标项目的 `worktrees/1-gateway-wakeup-lifecycle`。迁移前记录可从本项目提交 `4939ae96e463dbf8064a752cc32853fb85a2034a` 恢复。
 
-## 工作项状态（最近更新于 2026-12-02）
+## 工作项状态（最近更新于 2026-12-03）
 
 | 工作项 | 当前进展 |
 | --- | --- |
@@ -18,4 +18,4 @@
 | [5-sandbox-manager-cancel-source](../workitems/5-sandbox-manager-cancel-source/context.md) | 变基后的未提交实现保留在本地，已登记当前基线和内容指纹。待核对当前快照的验证结果、独立复审和人工验收。 |
 | [6-e2b-metadata-filter](../workitems/6-e2b-metadata-filter/context.md) | [PR #1291](https://github.com/openkruise/agents/pull/1291) 开放，GitHub 检查通过，Tide 待合并。工作树保留供跟进，独立实现审查和人工验收待完成。 |
 | [7-checkpoint-retry-and-auto-pause](../workitems/7-checkpoint-retry-and-auto-pause/context.md) | 用户确认 v9 热修审查通过，定向测试通过，已创建内部合并请求，待合入及人工验收。 |
-| [8-e2b-paused-retention](../workitems/8-e2b-paused-retention/context.md) | 已在新树按批准的 v18 实现，通过本地 Go、并发及固定版本 SDK 验证。旧 v11 工作树及本地分支已清理。独立实现审查、集群验收与源码交付待进行。 |
+| [8-e2b-paused-retention](../workitems/8-e2b-paused-retention/context.md) | 已在原开发树实现 v22，通过本地 Go、并发和固定版本 SDK 验证。独立复审、集群验收与源码交付待进行。另已登记 Gateway 运行中流量续期需求，待设计。 |
