@@ -18,7 +18,7 @@ documents:
 design:
   file: spec.md
   version: 25
-  state: draft
+  state: awaiting-review
   authors:
   - Codex（v1 至 v4 设计会话）
   - Codex（v4 独立评审主审，随后编写 v5）
@@ -31,7 +31,7 @@ design:
   - Codex（2026-12-03 存量迁移设计及既有能力兼容范围修订）
   - Codex（v21 独立评审主审，随后按用户决定编写 v22）
   - Codex（v23 至 v25 流量续期补充设计）
-  user_approval: {status: pending, version: 25}
+  user_approval: {status: approved, version: 25, date: '2026-12-04', source: decision.md, basis: 用户批准 e4e975f 的完整 v25 设计并授权独立设计评审, spec_sha256: be9f7815a5959279d7e37b317510edfb74ecdce63c315c909b02892de7b177ed}
   previous_user_approval: {status: approved, version: 22, date: '2026-12-03', source: decision.md, basis: 沿用 v21 批准的内容，用户确认 SDK 空值读回并明确取消存量迁移交付, spec_sha256: ec569774893d6cfe61a2dfaf413ea5795d7ce2f1b30f845188ce3c5f0a1cbf16}
   review:
     status: not-performed
