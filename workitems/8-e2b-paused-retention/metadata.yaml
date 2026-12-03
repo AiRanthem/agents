@@ -17,7 +17,7 @@ documents:
   design_review: records/design-review.md
 design:
   file: spec.md
-  version: 24
+  version: 25
   state: draft
   authors:
   - Codex（v1 至 v4 设计会话）
@@ -30,12 +30,12 @@ design:
   - Codex（2026-12-03 修订首次交付的运行起点）
   - Codex（2026-12-03 存量迁移设计及既有能力兼容范围修订）
   - Codex（v21 独立评审主审，随后按用户决定编写 v22）
-  - Codex（v23 至 v24 流量续期补充设计）
-  user_approval: {status: pending, version: 24}
+  - Codex（v23 至 v25 流量续期补充设计）
+  user_approval: {status: pending, version: 25}
   previous_user_approval: {status: approved, version: 22, date: '2026-12-03', source: decision.md, basis: 沿用 v21 批准的内容，用户确认 SDK 空值读回并明确取消存量迁移交付, spec_sha256: ec569774893d6cfe61a2dfaf413ea5795d7ce2f1b30f845188ce3c5f0a1cbf16}
   review:
     status: not-performed
-    version: 24
+    version: 25
   previous_review:
     status: changes-required
     version: 21
