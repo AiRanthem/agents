@@ -17,7 +17,7 @@ documents:
   design_review: records/design-review.md
 design:
   file: spec.md
-  version: 21
+  version: 22
   state: awaiting-review
   authors:
   - Codex（v1 至 v4 设计会话）
@@ -29,20 +29,21 @@ design:
   - Codex（v16 独立评审主审，随后编写 v17 至 v18）
   - Codex（2026-12-03 修订首次交付的运行起点）
   - Codex（2026-12-03 存量迁移设计及既有能力兼容范围修订）
-  user_approval: {status: approved, version: 21, date: '2026-12-03', source: decision.md, basis: 用户听取完整 v21 设计要点后答复「批准」, spec_sha256: e09767ed86be929ae49b014905ad36db6dfc47d489df51169b1daaf8743699d9}
-  previous_user_approval: {status: approved, version: 18, date: '2026-12-02', source: decision.md, basis: 用户对提交 b682543 的完整 v18 候选答复「确认」}
+  - Codex（v21 独立评审主审，随后按用户决定编写 v22）
+  user_approval: {status: approved, version: 22, date: '2026-12-03', source: decision.md, basis: 沿用 v21 批准的内容，用户确认 SDK 空值读回并明确取消存量迁移交付, spec_sha256: ec569774893d6cfe61a2dfaf413ea5795d7ce2f1b30f845188ce3c5f0a1cbf16}
+  previous_user_approval: {status: approved, version: 21, date: '2026-12-03', source: decision.md, basis: 用户听取完整 v21 设计要点后答复「批准」, spec_sha256: e09767ed86be929ae49b014905ad36db6dfc47d489df51169b1daaf8743699d9}
   review:
     status: not-performed
-    version: 21
+    version: 22
   previous_review:
-    status: pass
-    version: 18
-    reviewer: Codex（本轮独立主审，未参与各版设计）
-    input_project_commit: 02785010d6f58b6f9c44efa0a7afd2d2a0fbad6a
-    spec_sha256: 754c0b8affb05fecb751eec6dae10117dd1f04704a0889f497afba147e67139f
+    status: changes-required
+    version: 21
+    reviewer: Codex（本轮独立主审，后续参与 v22 修订）
+    input_project_commit: 1ead28fc4da067d8800465cb197bc4d0f3fcd5db
+    spec_sha256: e09767ed86be929ae49b014905ad36db6dfc47d489df51169b1daaf8743699d9
     requirement_sha256: 536ea88e995a2e407d25c86a4cce3ee81e3589567272bc484c7e8b7450746ad1
-    source_baseline: f6bd5748ba47b5cad4d6a519e57bf1ceb88d3358
-    reviewed_at: '2026-12-02'
+    source_baseline: c75ce7dfc2a50ac56198213d93bf5acdcfff34de
+    reviewed_at: '2026-12-03'
     report: records/design-review.md
 development:
   status: implemented

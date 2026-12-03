@@ -1,3 +1,11 @@
+# 工作项 8 设计 v21 独立评审
+
+2026-12-03，结论为**需要修订**。送审的项目提交是 `1ead28fc4da067d8800465cb197bc4d0f3fcd5db`，源码基线是 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`。Codex 主审在审查时未参与 v21 或之前的设计编写，另由独立会话核对了旧 SDK 行为和迁移边界。主审随后参与编写 v22。
+
+旧扩展可保存一小时保留时长。空闲探针暂停后，旧 Controller 可把两个期限都写成同一回收时刻，无法由此还原最初的运行到期动作。固定提交 `4811446c` 的 Python 和 JS SDK 回放表明，省略详情中的 `lifecycle` 时，两者仍能读取 `expiresAt`，但公共详情对象无法取到响应中的保留时长。这与 v21 需求对旧对象的 SDK 读回验收有冲突。[基线探针暂停](https://github.com/openkruise/agents/blob/c75ce7dfc2a50ac56198213d93bf5acdcfff34de/pkg/controller/sandbox/auto_pause.go#L637-L651) · [Python SDK](https://github.com/e2b-dev/E2B/blob/4811446c551f7d6f860043a3a079d70adb5a0301/packages/python-sdk/e2b/sandbox/sandbox_api.py#L1359-L1372) · [JS SDK](https://github.com/e2b-dev/E2B/blob/4811446c551f7d6f860043a3a079d70adb5a0301/packages/js-sdk/src/sandbox/sandboxApi.ts#L1723-L1737)
+
+两项非阻塞发现涉及旧 connect 在恢复就绪后补足运行时间，以及旧 Gateway 在流量唤醒未配置暂停时长时仍可能保留百年删除截止。本轮审查覆盖设计、基线源码及 SDK 映射，未运行集群迁移或 E2E。
+
 # 工作项 8 设计 v4 独立评审
 
 **结论为需要修改。** 评审对象是项目提交 `9cf39630e3745a28e34862874c62caaaa0489e55` 的[需求](../requirement.md)、[设计 v4](../spec.md)和[用户决定](../decision.md)。设计文件的 Git blob 为 `274b96382c0ad241a1190f09d87661631dfe9084`。本次 Codex 主审及协助源码取证的评审会话均未参与设计编写。用户已确认流量唤醒的运行时长，完整 v4 的批准仍待确认。
