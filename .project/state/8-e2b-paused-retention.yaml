@@ -1,12 +1,12 @@
 id: 8-e2b-paused-retention
 status: developing
 design:
-  state: implementable
-  version: 18
-  independent_review: {status: pass, version: 18, report: workitems/8-e2b-paused-retention/records/design-review.md}
+  state: awaiting-review
+  version: 19
+  independent_review: {status: not-performed, version: 19}
   previous_independent_review:
-    status: changes-required
-    version: 16
+    status: pass
+    version: 18
     report: workitems/8-e2b-paused-retention/records/design-review.md
 development:
   status: implemented
