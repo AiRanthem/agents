@@ -17,7 +17,7 @@ documents:
   design_review: records/design-review.md
 design:
   file: spec.md
-  version: 19
+  version: 21
   state: awaiting-review
   authors:
   - Codex（v1 至 v4 设计会话）
@@ -28,11 +28,12 @@ design:
   - Codex（v13 至 v16 设计会话）
   - Codex（v16 独立评审主审，随后编写 v17 至 v18）
   - Codex（2026-12-03 修订首次交付的运行起点）
-  user_approval: {status: approved, version: 19, scope: initial-delivery-runtime-anchor, date: '2026-12-03', source: decision.md, basis: 用户确认按写入时机优化认领和克隆}
+  - Codex（2026-12-03 存量迁移设计及既有能力兼容范围修订）
+  user_approval: {status: approved, version: 21, date: '2026-12-03', source: decision.md, basis: 用户听取完整 v21 设计要点后答复「批准」, spec_sha256: e09767ed86be929ae49b014905ad36db6dfc47d489df51169b1daaf8743699d9}
   previous_user_approval: {status: approved, version: 18, date: '2026-12-02', source: decision.md, basis: 用户对提交 b682543 的完整 v18 候选答复「确认」}
   review:
     status: not-performed
-    version: 19
+    version: 21
   previous_review:
     status: pass
     version: 18
