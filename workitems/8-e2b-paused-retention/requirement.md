@@ -21,6 +21,6 @@ E2B 设计覆盖由 E2B API 认领或克隆交付的沙箱，包括老版 E2B �
 
 工作项 8 一并承接 IM 自动唤醒项目工作项 1 的生命周期需求。Gateway 流量唤醒已暂停的 Sandbox 后，应按生命周期配置设置本轮运行期限及到期动作，与工作项 8 共用同一套规则。[IM 工作项 1 原始需求](../../../im-auto-wakeup/workitems/1-gateway-wakeup-lifecycle/requirement.md)
 
-已开启流量自动唤醒的计时 Sandbox 支持按实际流量自动续期。Gateway 复用本次交付保存的运行时长 `RunFor`。创建时可通过 metadata 的 `e2b.agents.kruise.io/auto-renew-threshold` 设置续期阈值；省略时取 `RunFor` 的 50%。当剩余运行时间大于零且小于该阈值时，经 Gateway 准入的新请求或双向非空数据可以触发续期，尝试将运行截止延长至本次流量时刻加 `RunFor`。空闲连接不触发续期；暂停后的保留期沿用上文需求。[IM 工作项 1 的流量场景来源](../../../im-auto-wakeup/workitems/1-gateway-wakeup-lifecycle/spec.md)
+已开启流量自动唤醒的计时 Sandbox 支持按实际流量自动续期。Gateway 复用本次交付保存的运行时长 `RunFor`。创建时可通过 metadata 的 `e2b.agents.kruise.io/auto-renew-threshold` 以百分比字符串设置续期阈值；省略时取 `RunFor` 的 50%。当剩余运行时间大于零且小于该阈值时，经 Gateway 准入的新请求或双向非空数据可以触发续期，尝试将运行截止延长至本次流量时刻加 `RunFor`。空闲连接不触发续期；暂停后的保留期沿用上文需求。[IM 工作项 1 的流量场景来源](../../../im-auto-wakeup/workitems/1-gateway-wakeup-lifecycle/spec.md)
 
 交付时在工作项 8 中形成完整 diff，再按可独立验收的变更切成多个 PR，逐步合入。
