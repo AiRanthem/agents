@@ -1,4 +1,4 @@
-# E2B Sandbox 创建幂等 · v3 讨论稿
+# E2B Sandbox 创建幂等 · v4 讨论稿
 
 ## 调用方看到的行为
 
@@ -23,7 +23,8 @@
 | 原参数与本次不同 | 409，`idempotency_request_mismatch`，`Should-Retry: false` |
 | 请求匹配，创建仍在预期响应期内且没有最终结果 | 409，`idempotency_in_progress`，`Should-Retry: true` |
 | 请求匹配，没有最终结果且预期响应期限已过或无法确定 | 422，`idempotency_outcome_unknown`，`Should-Retry: false`，保留占用 |
-| 已记录首次成功响应 | 返回首次的 201 和完整响应体，包括原 Sandbox ID，即使该实例后来已删除。 |
+| 已记录首次成功响应，对应 Sandbox 仍存在 | 返回首次的 201 和完整响应体。暂停的 Sandbox 仍然存在。 |
+| 已确认首次交付成功且该实例已删除 | 同一 owner、相同参数的重试返回 404 和明确的删除说明，设置 `Should-Retry: false`。保留原 Claim 和保护期限。 |
 | 已记录首次业务错误 | 返回首次的错误状态码和响应体，保护期内不再分配 Sandbox。 |
 | 暂时读不到可靠状态 | 区分后端不可用和业务结果未知；不能以读失败判定 key 可用。 |
 
@@ -31,9 +32,9 @@ Claim 的初始空状态和 Claiming 表示控制器尚在处理。Completed 还
 
 ## 定稿前要解决的差异
 
-**首次响应的保存。** E2B 按已记录的创建结果重放。删除 Sandbox 不会释放创建 key。同一 owner 在保护期内用相同参数重试，取回原先的状态码和响应体；要立即新建实例可使用新 key。422 只适用于缺少最终响应且预期响应期限已过或无法确定。[上游重放逻辑](https://github.com/e2b-dev/infra/blob/6820fbe2cb7a22bc1f44b0cc1743d71828431191/packages/api/internal/middleware/idempotency/executor.go#L98-L124)
+**删除后的重试。** 本版采用用户提出的本地兼容差异作为候选：首次交付成功且原实例已确认删除时，在保护期内向原 owner 的匹配重试返回 404。沿用现有错误体，`message` 说明原 Sandbox 已删除、幂等 key 仍受保护，立即新建请用新 key。重试不触发创建或延长保护期。须能将本轮 Claim 与首次交付的具体实例关联；缓存暂未同步、读取失败或状态未知均不足以宣告删除。首次业务失败后的清理仍按原失败处理。上游在此场景重放已保存的 201。[上游重放逻辑](https://github.com/e2b-dev/infra/blob/6820fbe2cb7a22bc1f44b0cc1743d71828431191/packages/api/internal/middleware/idempotency/executor.go#L98-L124)
 
-API 的最终结果须在各副本间可取回，与该次 Claim 身份绑定，按首次 owner 和保护期限控制访问，令牌按凭据保护。现有 Claim status 只有领取信息，重读 Sandbox 也无法恢复首次流量令牌。领取完成后若网络策略创建失败并触发清理，API 应重放已记录的首次 500。待设计的是如何保存和取回这些结果。
+API 的最终结果须在各副本间可取回，与该次 Claim 身份绑定，按首次 owner 和保护期限控制访问，令牌按凭据保护。现有 Claim status 只有领取信息，重读 Sandbox 也无法恢复首次流量令牌。领取完成后若网络策略创建失败并触发清理，API 应重放已记录的首次 500。待设计的是如何保存和取回这些结果，以及如何可靠识别原实例已删除。
 
 **模板领取与检查点克隆。** 同一个 E2B 路由既接受模板，也接受检查点。当前 SandboxClaim 的来源是同命名空间的 SandboxSet，无法表达 Clone。用户已指定模板领取路径。检查点带 key 的合同仍待确定：若要求完整覆盖，需另定针对 Clone 的幂等能力；若首版仅覆盖模板，建议对带 key 的检查点请求显式返回 4xx，无 Header 的 Clone 保持现状。
 
@@ -42,6 +43,6 @@ API 的最终结果须在各副本间可取回，与该次 Claim 身份绑定，
 ## 验收场景
 
 - 同 key 两个并发请求经不同入口或副本，最多创建一份 Claim；输掉竞争的请求按胜出记录返回。不同模板得到参数冲突，非首次 owner 得到 403。
-- 首次 201 已记录，随后删除 Sandbox。同一 owner 在保护期内用原 key 和原参数重试，收到相同的 201、Sandbox ID 和完整响应体，实例仍已删除。模板变更或客户端断连也不触发第二次领取。
+- 首次 201 已记录，随后删除 Sandbox。同一 owner 在保护期内用原 key 和原参数重试，收到 404，错误明确说明该 key 仍受保护，原 Sandbox 已删除；集群中没有新增实例。模板变更或客户端断连也不触发第二次领取。
 - 一份 Claim 以失败原因 Completed，或已领取但网络策略失败，均不能因 Completed 返回 201。成功时 A 能按原 Sandbox ID 访问，原有配额和授权仍有效。
 - Claim TTL 清理后，原 Sandbox 的生命周期独立，同一 key 可用于新创建。
