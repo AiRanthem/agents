@@ -17,7 +17,7 @@ development:
   base_ref: upstream/master
   baseline_commit: c75ce7dfc2a50ac56198213d93bf5acdcfff34de
   implementation_commit: null
-  worktree_content_sha256: a6254f60391561592626180565a17ceb472743ed6da4b7f86b1d7dffbf670a94
+  worktree_content_sha256: 02a720de75639026f3d5f2a6b2fe6d5f94777e5acecd2d20a39c50cf9be0d267
   verification: local-go-race-and-pinned-sdk-passed
   independent_review: not-performed
   evidence: workitems/8-e2b-paused-retention/context.md

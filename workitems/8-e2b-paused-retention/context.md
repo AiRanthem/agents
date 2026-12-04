@@ -1,5 +1,15 @@
 # 工作项上下文
 
+## 2026-12-04 v25 代码简化
+
+Codex 在原源码工作树 `worktrees/issue-1299-paused-retention-v18` 的分支 `feat/e2b-paused-retention-261202` 上完成简化。HEAD 仍为 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`。与下节的 v25 快照比较，本轮修改 8 个生产 Go 文件和 2 个既有测试文件，生产代码净减 36 行。65 个变更路径及源码暂存区均与开始时一致，最终内容指纹为 `02a720de75639026f3d5f2a6b2fe6d5f94777e5acecd2d20a39c50cf9be0d267`，可用下文 v22 的命令复核。
+
+- 定时唤醒和流量唤醒共用运行截止计算，集中处理五分钟下限和独立的删除截止。定时唤醒继续按任务时刻起算，流量唤醒仍使用流量规则指定的暂停窗口。sandboxcr 移除了所有调用都打开的存活检查开关，把旧暂停的保留期回退放回写入处。
+- Gateway 从已准入路由提取一次交付和 Pod 身份，后续数据回调与异步续期使用同一目标。E2B v2 创建在校验标准保留期后直接使用该值，沿用旧扩展原有的导出 Go 字段、输入和读回行为。
+- 生命周期策略、sandboxcr、Sandbox Controller、Gateway controller 和 sandboxroute 整包测试通过。E2B 及 models 定向测试通过。Gateway filter、renewal、wake 的定向用例以 `-race -count=3` 运行通过。固定版本的 Python 和 JavaScript SDK 分别通过原生和 Kruise 路由的本机 HTTP 回放。Go 格式和相对 HEAD 的差异检查通过。
+
+源码留在本地供审阅。真实 Gateway 集群验收、独立实现审查与人工验收仍待进行。
+
 ## 2026-12-04 本地实现 v25
 
 Codex 按已批准的 v25 在 `worktrees/issue-1299-paused-retention-v18` 续接 v22。分支为 `feat/e2b-paused-retention-261202`，HEAD 与比较基线均为 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`。开始时 53 个文件的指纹为 `382be74e831228f5281901c38edf7acbeca9f455296f4152a5653241060efdb0`。完成后 65 个已修改或新增文件的指纹为 `a6254f60391561592626180565a17ceb472743ed6da4b7f86b1d7dffbf670a94`，可用下文 v22 的指纹命令复核。源码保留在原有暂存、未暂存及未跟踪状态。
