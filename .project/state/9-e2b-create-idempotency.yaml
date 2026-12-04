@@ -1,6 +1,6 @@
 id: 9-e2b-create-idempotency
 status: designing
-design: {version: 1, state: draft, independent_review: not-performed}
+design: {version: 2, state: draft, independent_review: not-performed}
 development: {status: not-started}
 acceptance: {status: not-performed}
 delivery: {status: not-started}
