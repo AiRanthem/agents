@@ -1,12 +1,16 @@
 # 工作项上下文
 
-## 2026-12-04 第一片 · E2B 暂停保留期读回与到期删除保护
+## 2026-12-04 第一片 · E2B 暂停保留期读回与 Controller 到期仲裁
 
 第一片交付 [Issue #1299](https://github.com/openkruise/agents/issues/1299) 的详情和列表响应兼容。原生和 Kruise 前缀的 `GET /sandboxes/{sandboxID}`、`GET /v2/sandboxes` 通过现有响应转换填充 `pausedRetentionSeconds` 与 `expiresAt`。能确认的值按字段返回，默认 `forever` 返回两个 JSON `null`。显式 100 年仍返回秒数，旧扩展的非整秒时长向上取整，旧格式已完成暂停的回收截止沿用实际 `ShutdownTime`。固定版本 SDK 可直接读取当前部署交付的旧格式沙箱。
 
 从 v25 的 `GetLifecycle` 提取旧格式观察分支，使用上游已有的保留时长解析器、暂停完成状态和升级唤醒标志。E2B 层保留现有 `ParseTimeout` 和 `endAt` 映射。已对照上游及开放 PR 的相关改动块，详情元数据过滤和列表筛选等变更与本片的保留期读回独立。
 
 按用户要求扩大首片，加入 Sandbox Controller 基于 UID 和 `resourceVersion` 的到期删除保护。普通计时器和终态清理均从 `Reconcile` 走现有的 `deleteExpiredSandbox`。期限更新先写入时，旧版本的删除发生冲突，下一轮调谐重新读期限。同名替换通过 UID 保护，期限仍已到达的对象可在重试时被删除。对照最新上游和开放 PR，复用已有的超时暂停版本检查及删除时的 NotFound 处理。相较完整 v25，首片把删除保护适配到现有 `ShutdownTime` 路径，冲突交给 controller-runtime 的限速重试。该保护也是后续标准保留期写入和流量续期的共同前置。
+
+用户随后指定首片扩到约 1500 行。本版提取新格式的暂停期限计算、Controller 到期仲裁、定时器及探针发起暂停、恢复中的再次到期，以及 E2B 新格式读回。新格式暂停完成后，以该轮 `Paused=True` 的转换时刻加保留时长起算。已存显式暂停截止和独立 `shutdownTime` 按现有设计参与仲裁。恢复途中再次到期时，旧暂停的完成条件不会用于新一轮回收。API 的可见性与 Controller 使用同一删除期限，详情和列表保留亚秒精度。已对照最新上游与开放 PR 的涉及路径。适配时沿用切片已有的冲突重试，保留旧格式的双期限仲裁。传输层提取实际发送前和请求体重放时的版本快照期限检查，重写相对截止的部分随其生产调用方交付。
+
+这是先合 Controller 和读路径的切片。以预置新格式 CR 验证本片能力，线上 Manager 继续写旧格式。启用新格式生产写入前，需完成定时唤醒、升级切换和 Gateway 读取与唤醒等路径。标准写入 API 和流量续期继续按工作项的切片优先级推进。
 
 | 证据 | 位置或版本 |
 | --- | --- |
@@ -17,12 +21,15 @@
 | 原树内容快照 | 本地 `refs/pr-slices/issue-1299-retention-readback/source`，`c7846bcb19b6bc9b711a00257fbc26b626ddb85c`，含 81 个已修改或新增文件 |
 | 原索引快照 | 本地 `refs/pr-slices/issue-1299-retention-readback/source-index`，`e316e28861f6b584976a8a990b0a645763cd396e` |
 | 首次交接快照 | 本地 `refs/pr-slices/issue-1299-retention-readback/initial`，`d3e92dc3e294fd842c55a333ed0b17dad06f8e78`，6 文件，新增 279 行 |
-| 扩大后交接快照 | 本地 `refs/pr-slices/issue-1299-retention-readback/expanded`，`acde675eb6ac4f476862f244adef366d489d0ce2` |
-| 扩大后完整 diff | `git diff e607a483c021fbb2ae4249743f13c07065a0a10f refs/pr-slices/issue-1299-retention-readback/expanded`，8 文件，新增 389 行、删除 3 行 |
+| 上版交接快照 | 本地 `refs/pr-slices/issue-1299-retention-readback/expanded`，`acde675eb6ac4f476862f244adef366d489d0ce2`，8 文件，新增 389 行、删除 3 行 |
+| 当前交接快照 | 本地 `refs/pr-slices/issue-1299-retention-readback/controller-first`，`0622e76ff33e3be74ca19aa0e167eb41dd5aafde` |
+| 当前完整 diff | `git diff e607a483c021fbb2ae4249743f13c07065a0a10f refs/pr-slices/issue-1299-retention-readback/controller-first`，16 文件，新增 1439 行、删除 133 行 |
 
 首次交接的本地 HTTP 回归通过 11 种持久化状态，覆盖两套路由的详情和列表。以基线响应重跑时，默认保留期用例因缺少字段失败。E2B Python 和 JavaScript SDK 2.66.0（`4811446c`）经两套路由的四组本机 HTTP 回放通过。`go test -count=1 ./pkg/servers/e2b/... ./pkg/sandbox-manager/infra/...` 的 7 个包全部通过。日志位于 `/private/tmp/wi8-readback-focused.log`、`/private/tmp/wi8-readback-baseline.log` 和 `/private/tmp/wi8-readback-go.log`。
 
-扩大后的 Controller 新测试从 `Reconcile` 覆盖运行与暂停期限延期、同名替换，以及冲突后仍然到期的终态清理。上游原实现下四个场景均复现旧删除未收到冲突。修复后 `pkg/controller/sandbox` 整包及到期路径三轮定向竞态测试通过。日志位于 `/private/tmp/wi8-first-slice-delete-baseline.log`、`/private/tmp/wi8-first-slice-controller.log` 和 `/private/tmp/wi8-first-slice-controller-race.log`。读回源码及测试与首次交接相同。切片处于本地待阅读状态，尚无源码 PR。
+上版 Controller 测试从 `Reconcile` 覆盖运行与暂停期限延期、同名替换，以及冲突后仍然到期的终态清理。上游原实现下四个场景均复现旧删除未收到冲突。修复后整包及到期路径三轮定向竞态通过。
+
+当前快照通过 11 个 Go 包的回归和 Controller 命令编译，暂停中恢复、版本冲突、请求体重放、读回等定向竞态通过三轮。HTTP 回归覆盖 18 个新旧格式用例，其中新格式 `1h500ms` 读回 3601 秒并保留实际回收截止的 500 毫秒。固定版本 Python 和 JavaScript SDK 2.66.0 经原生及 Kruise 两套路由的四组回放均通过。生成检查通过，CRD 和生成代码无差异。原开发树内容及索引与来源快照一致。日志位于 `/private/tmp/wi8-first-slice-1500-go.log`、`/private/tmp/wi8-first-slice-1500-race.log`、`/private/tmp/wi8-first-slice-1500-sdk.log` 和 `/private/tmp/wi8-first-slice-1500-generate.log`。切片处于本地待阅读状态，尚无源码 PR。
 
 ## 2026-12-04 v25 定向复核后的补正
 
