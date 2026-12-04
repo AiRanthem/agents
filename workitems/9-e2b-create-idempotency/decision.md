@@ -2,7 +2,7 @@
 
 2026-12-04，用户对会话中“是否批准这份整体设计？”答复“批准。”。审批对象为[正式设计 v1](spec.md)，由用户与 Codex 共同设计。
 
-- 采用 Manager 独立 Record CR 协调 E2B 请求，保留现有同步 Claim、Clone、配额准入及后处理路径。此前讨论过的 SandboxClaim 扩展和提交前预留配额随架构调整退出本项设计。
+- 采用 Manager 独立 Record CR 协调 E2B 请求，保留现有同步 Claim、Clone、配额准入及后处理路径。此前讨论过的 SandboxClaim 扩展和提交前预留配额随架构调整退出本项设计。[为什么不使用 SandboxClaim](records/why-not-sandboxclaim.md)
 - Record 每轮只创建一次。Manager 管占用和回收，具体 Infra 管关联与查询，E2B API 管鉴权、响应和 75 秒错误映射。保护期内同团队原 owner 可以重试，admin 不支持此功能。
 - 成功时从关联 Sandbox 重建响应。启用流量鉴权时重签 JWT；已确认删除返回 404，暂时缺少证据按结果未知处理。
 - 用户确认“后台按照容量删除 Record 是一个兜底操作，只是为了保护集群”。24 小时默认保护期和最大记录数采用控制器全局配置。超限允许继续创建，控制器可提前删除任意最老记录，去重保证随该轮保护结束。
