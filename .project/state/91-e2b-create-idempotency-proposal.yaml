@@ -1,5 +1,26 @@
 id: 91-e2b-create-idempotency-proposal
-status: pending
-development: {status: not-started}
+status: awaiting_review
+development:
+  status: proposal-written
+  repository: agents
+  branch: doc/e2b-create-idempotency-proposal-261204
+  worktree: worktrees/91-e2b-create-idempotency-proposal
+  baseline_commit: e607a483c021fbb2ae4249743f13c07065a0a10f
+  proposal_path: docs/proposals/20261204-e2b-create-idempotency.md
+  proposal_sha256: 1e5c593e1d4a51d2b6ce639c830d1f2efaca9274b741af57425883e1c3e13e7d
+  verification: passed-document-checks
+  independent_review: passed
+  evidence: workitems/91-e2b-create-idempotency-proposal/context.md
 acceptance: {status: not-performed}
-delivery: {status: not-started}
+delivery:
+  status: pr-open
+  source_pushed: true
+  source_remote: airanthem
+  source_commit: a85412fdf6a478cc73eb14e65af66f7c294a71c1
+  pull_request: https://github.com/openkruise/agents/pull/1322
+  draft: false
+  merged: false
+  checked_at: '2026-12-04'
+cleanup:
+  status: retained
+  reason: PR 仍开放，保留工作树供跟进。

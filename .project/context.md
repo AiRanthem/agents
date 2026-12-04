@@ -16,4 +16,4 @@
 | [7-checkpoint-retry-and-auto-pause](../workitems/7-checkpoint-retry-and-auto-pause/context.md) | 用户确认 v9 热修审查通过，定向测试通过，已创建内部合并请求，待合入及人工验收。 |
 | [8-e2b-paused-retention](../workitems/8-e2b-paused-retention/context.md) | 首片已扩大为 E2B 暂停保留期读回与 Controller 到期删除保护，在本地工作树待阅读。SDK 回放、Controller 整包及定向竞态通过。完整 v25 的最终三项受影响路径定向复核通过。临时 Pod 消失且未留下运行证据时的保留期取舍待用户确认，真实集群和人工验收待完成。 |
 | [9-e2b-create-idempotency](../workitems/9-e2b-create-idempotency/context.md) | Issue #1129 正式设计 v1 已获用户批准，Qoder 独立设计评审 pass，用户授权登记为可实现状态。Manager 单次写入独立 Record CR，Infra 关联实例，E2B 动态重建响应。待源码实施授权。 |
-| [91-e2b-create-idempotency-proposal](../workitems/91-e2b-create-idempotency-proposal/context.md) | 需求 9 的文档评审子项。待编写英文 proposal，经独立内容审阅后，在实现 PR 之前单独提交上游 PR。 |
+| [91-e2b-create-idempotency-proposal](../workitems/91-e2b-create-idempotency-proposal/context.md) | 英文 proposal 独立内容审阅通过，仅含该文档的 [PR #1322](https://github.com/openkruise/agents/pull/1322) 已开放，待上游维护者评审。 |

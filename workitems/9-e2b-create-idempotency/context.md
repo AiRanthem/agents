@@ -13,4 +13,4 @@
 
 ## 子需求
 
-[91-e2b-create-idempotency-proposal（单独提交 proposal 评审）](../91-e2b-create-idempotency-proposal/requirement.md) 承接正式设计 v1 的上游文档交付。用 `explain-design` 编写英文 proposal，通过独立内容审阅后，在实现 PR 之前向 OpenKruise Agents 单独提交文档 PR，关联 Issue #1129。
+[91-e2b-create-idempotency-proposal（单独提交 proposal 评审）](../91-e2b-create-idempotency-proposal/context.md) 承接正式设计 v1 的上游文档交付。英文 proposal 已按 `explain-design` 编写并通过独立内容审阅。[文档 PR #1322](https://github.com/openkruise/agents/pull/1322) 已开放，关联 Issue #1129，待上游维护者评审。

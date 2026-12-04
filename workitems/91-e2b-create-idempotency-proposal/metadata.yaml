@@ -1,7 +1,7 @@
 id: 91-e2b-create-idempotency-proposal
 title: 单独提交 proposal 评审
 kind: task
-status: pending
+status: awaiting_review
 repository: agents
 created_at: '2026-12-04'
 recorded_by: Codex
