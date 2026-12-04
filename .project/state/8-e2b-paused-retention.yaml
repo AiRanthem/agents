@@ -17,7 +17,7 @@ development:
   base_ref: upstream/master
   baseline_commit: c75ce7dfc2a50ac56198213d93bf5acdcfff34de
   implementation_commit: null
-  worktree_content_sha256: 805746a457164fbddceb25dd2621b44e50d50c0478971ace3ac8433ee92d4e6a
+  worktree_content_sha256: fc5f90e45bfa42ab52062a5079ca949521d53f645001eef634d906d718de7965
   verification: local-go-race-and-pinned-sdk-passed
   independent_review: changes-required
   review:
@@ -25,9 +25,9 @@ development:
     mode: multi-agent
     design_version: 25
     reviewed_at: '2026-12-04'
-    lead: Codex /root/final_review/lead
-    facets: [cr, quality, traffic]
-    worktree_content_sha256: 805746a457164fbddceb25dd2621b44e50d50c0478971ace3ac8433ee92d4e6a
+    lead: Codex /root/v25_third
+    facets: [lifecycle, gateway, apiquality]
+    worktree_content_sha256: fc5f90e45bfa42ab52062a5079ca949521d53f645001eef634d906d718de7965
     report: workitems/8-e2b-paused-retention/records/implementation-review.md
   evidence: workitems/8-e2b-paused-retention/context.md
 acceptance: {status: not-performed}

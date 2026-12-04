@@ -1,5 +1,14 @@
 # 工作项 8 · v25 独立实现审查
 
+## 2026-12-04 第二轮修复后的完整复审
+
+**结论为 Changes required。** 上一轮提出的延迟恢复后提前删除、普通调期后 Gateway 漏续期、v2 创建字段被大小写变体覆盖三项已修复。本轮检查的是基线 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de` 及其上的完整未提交工作树，68 个变更文件的最终内容指纹为 `fc5f90e45bfa42ab52062a5079ca949521d53f645001eef634d906d718de7965`。源码位置相对于 `worktrees/issue-1299-paused-retention-v18`。
+
+1. **高 · 失败交付的清理可能误删同名新沙箱。** 使用显式名字的克隆已写入 CR，仍在等待就绪或初始化。旧对象被删除，同名克隆以新 UID 交付后，第一次调用才进入失败清理。若配置保留失败对象，新增的 UID 核验会拒绝给替换对象打保留标记，返回 NotFound；清理器把这个错误当作保留失败，转入没有 UID 前置条件的 DELETE，实际可删除新沙箱。需要核验失败保留回退的删除对象身份，并覆盖保留失败后同名重建的路径。依据见 `pkg/lifecycle/claim/engine.go:539`、`engine.go:551`、`pkg/lifecycle/claim/sandbox.go:314`、`sandbox.go:325`。
+2. **高 · 底层重发认领或克隆写入时会沿用过早的截止。** 运行期限在调用 controller-runtime 的 Create/Update 之前确定；client-go 序列化后才执行客户端限流，并可在收到带 Retry-After 的 429 时重发同一个请求体。成功的 HTTP 写入仍携带第一次尝试算出的截止，等待重发的时间已经从新沙箱的运行窗口扣除。需要覆盖实际客户端的限流及 HTTP 重试边界，确保首次运行窗口从最终成功尝试发出前起算，且保留现有写入原子性及错误处理。依据见 `pkg/lifecycle/claim/engine.go:1182`、`pkg/sandbox-manager/infra/sandboxcr/clone.go:438`、client-go v0.37.2 的 `rest/request.go` 和 [v25 交付起点](../spec.md#新交付的生命周期)。
+
+独立主审 `v25_third` 在干净上下文中评估完整变更，并分派 `lifecycle`、`gateway`、`apiquality` 三个只读专项，分别核对 CR 与交付、Gateway、协议和代码质量。两项发现均经主审对照生产路径、比较基线和相关测试核实。现有用例主要在 fake client 边界模拟调度和写入，未覆盖旧清理实际删除同名替换对象，也未覆盖应用在 client-go 内部重发时的最终截止。主审核查了固定依赖的请求体序列化、限流与重试顺序，并运行 client-go 的 Retry-After 测试。项目当前快照通过 24 个 Go 包、相关定向竞态测试及两种 SDK、两种路由的四组 HTTP 回放。真实集群和 Envoy 长连接仍待验收。[修复及测试记录](../context.md#2026-12-04-v25-第二轮修复)
+
 ## 2026-12-04 修复后复审
 
 **结论为 Changes required。** 上一轮的六项修复已落实并通过本地回归。独立主审对完整 v25 变更复审，另确认两项高严重度问题和一项中等问题。源码 HEAD 和比较基线为 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`，66 个变更路径的最终内容指纹为 `805746a457164fbddceb25dd2621b44e50d50c0478971ace3ac8433ee92d4e6a`。以下位置相对源码工作树 `worktrees/issue-1299-paused-retention-v18`。

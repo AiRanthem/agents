@@ -1,5 +1,17 @@
 # 工作项上下文
 
+## 2026-12-04 v25 第二轮修复
+
+用户授权继续处理上一轮完整复审提出的三项问题。Codex 协调者及 `upgrade_fix`、`gateway_fix` 在 `feat/e2b-paused-retention-261202` 上完成修改。基线与 HEAD 仍为 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`。本轮开始时 66 个文件的指纹为 `805746a457164fbddceb25dd2621b44e50d50c0478971ace3ac8433ee92d4e6a`，修订后 68 个文件的指纹为 `fc5f90e45bfa42ab52062a5079ca949521d53f645001eef634d906d718de7965`。源码留在原工作树，原暂存内容保留。
+
+- **恢复与下一轮暂停。** 对新格式对象，Controller 先执行绝对删除截止检查。若恢复意图已提交而 status 仍处于 Paused 或 Resuming，Controller 先处理恢复并写回状态。待旧暂停条件清除后，到期的运行定时器才能发起下一轮暂停。真实调谐入口的回归覆盖就绪延迟、恢复状态写失败、探针清理及独立删除期限。旧实现会在第一次调谐时直接将 spec.paused 写回 true。
+- **调期后的 Gateway 续期。** informer 裁剪模板前核验该版本的模板是否与 Controller 已观察到的版本一致。缓存将结果绑定到当前 resourceVersion。普通 set-timeout 后的一次合格流量即可触发续期，待处理的真实模板升级仍跳过。测试经过两次缓存裁剪，核验实际发出的 HTTP 条件 PATCH 只含期限与 resourceVersion。修复前同一用例未收到 PATCH。
+- **v2 创建保留期。** 精确名称 `pausedRetentionSeconds` 决定保留期，其他创建字段保留既有解码行为。测试覆盖原生和 Kruise 前缀，包含错误大小写字段单独出现、覆盖有效一小时、掩盖低于下限值和与旧 metadata 同时出现。旧实现会令合法的一小时回落到默认保留期；修订后非法标准值在分配前返回 400。
+
+24 个相关 Go 包通过 `go test -count=1`。Controller 暂停恢复路径的定向竞态测试重复三轮，Gateway 裁剪、续期及冲突路径的定向竞态测试重复五轮，均通过。E2B `4811446c` 对应的 Python 和 JavaScript SDK 2.66.0 通过两种路由的四组本机 HTTP 回放，其中 48 次对老格式对象的 PUT 均返回 409 且 CR 不变。本机输出包括 `/private/tmp/wi8-round3-integration.log`、`/private/tmp/oka-wi8-resume-cycle-race.log` 和 `/private/tmp/wi8-round3-sdk.log`。真实集群上的 Envoy 长连接、混合版本及人工验收仍待进行。
+
+完整 v25 独立复审结论仍为需要修改。本轮确认的两项高严重度问题位于认领及克隆交付路径，涉及同名新对象的删除保护，以及 Kubernetes 客户端限流、重试后的首次运行截止。[本轮复审详情](records/implementation-review.md#2026-12-04-第二轮修复后的完整复审)
+
 ## 2026-12-04 v25 实现审查修复
 
 用户授权修改首轮实现审查确认的六项问题。Codex 协调者及 `upgrade_fix`、`infra_fix`、`gateway_fix` 在原分支 `feat/e2b-paused-retention-261202` 修复。基线和 HEAD 均为 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`。66 个变更文件的内容指纹为 `805746a457164fbddceb25dd2621b44e50d50c0478971ace3ac8433ee92d4e6a`，可用下文 v22 清单命令复核。首轮评审所见的源码暂存区保留。
