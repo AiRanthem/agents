@@ -10,6 +10,17 @@ Human acceptance records the user's actual conclusion. Preserve their final code
 
 Record delivery for outcomes actually established: source push, merge, release, deployment or observed end-to-end behavior. Keep incomplete obligations visible. A passing test or review does not establish these outcomes. Cleanup records authorized removals and actual recovery locations.
 
+## Remove completed work items
+
+An explicit removal request applies only to items already marked complete. Confirm completion before touching their records or worktrees.
+
+- **Git.** Read the item-level `status` in the current state record, or in metadata where the project stores status there. Require `done`. Check any other Git copies of the item status for agreement, including the current configured branch for a published item. PR merge, delivery, acceptance, and archival alone are insufficient.
+- **Aone.** When Aone is configured for the item or an Aone link exists, require completion in Git and in the linked Aone item. Use the recorded external ID to read the current service status and match it to the completion status defined for that space and item type. A generic closed state qualifies only if the workflow defines it as successful completion. Missing, unreadable, unmapped, or conflicting status blocks removal. See [Aone mirror](aone.md).
+
+Resolve references from surviving child items and other records within the authorized scope before cleanup. Keep any item those relationships still require. The removal request covers dedicated local source worktrees for the selected items. Use [cleanup-worktree](../../cleanup-worktree/SKILL.md) to remove each confirmed worktree or verify its directory and registration are already absent. Preserve the item record and report the blocker when an associated worktree cannot be safely removed.
+
+Once completion, relationships, and worktree cleanup are verified, remove the selected documents, state, and index entries. Preserve the former records in Git history and record actual worktree removal and recovery evidence in the deletion commit or retained project records. Preserve unresolved synchronization evidence. Changes to external items or deletion of remote refs require their own authorization.
+
 ## Child work items
 
 Create children when decomposition is authorized for outcomes that need separate scheduling, ownership or acceptance. The complete parent design must be approved and have passed independent review. Keep shared guarantees and failure boundaries in that design. Resolve consequential gaps with the design owner before creating children that depend on them.

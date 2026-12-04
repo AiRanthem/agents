@@ -15,7 +15,7 @@ For requested decomposition, use the [child work item rules](references/workflow
 
 For an update, change the complete current document and corresponding metadata together. Keep IDs, dependency references and document paths consistent. Archiving preserves identity and facts. A defect in delivered work gets a separate item with `fixes` pointing to the original; preserve its delivery history. [Workflow](references/workflow.md) describes the business facts to maintain.
 
-When asked to remove completed items, confirm completion from their records. Check surviving child items and relationship references before removing the selected documents, associated state and index entries. Keep records required by surviving relationships or resolve those relationships within the authorized scope. Preserve the removed records in Git history and protect any unresolved external synchronization evidence.
+When asked to remove items, apply the [completion and worktree requirements](references/workflow.md#remove-completed-work-items) before removing records or releasing their codes.
 
 Record actual authors, reviewers, user decisions, verification and delivery. A registrar is not automatically an author or reviewer. Human acceptance records the user's actual conclusion about the current work. Preserve user-finalized code and design and distinguish acceptance from independent review. Unperformed work remains unverified.
 
