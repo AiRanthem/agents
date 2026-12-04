@@ -1,5 +1,18 @@
 # 工作项上下文
 
+## 2026-12-04 v25 实现审查修复
+
+用户授权修改首轮实现审查确认的六项问题。Codex 协调者及 `upgrade_fix`、`infra_fix`、`gateway_fix` 在原分支 `feat/e2b-paused-retention-261202` 修复。基线和 HEAD 均为 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`。66 个变更文件的内容指纹为 `805746a457164fbddceb25dd2621b44e50d50c0478971ace3ac8433ee92d4e6a`，可用下文 v22 清单命令复核。首轮评审所见的源码暂存区保留。
+
+- 升级任务取消时，尚处于原暂停周期的沙箱保有已续期的截止。临时恢复成功后，Controller 从持久化状态确认原周期已结束，再按资源版本清理旧截止。回归覆盖取消、status 写失败和清理写入冲突，验证再次暂停从新一轮完成时刻计时。
+- 手动暂停沿用请求最初看到的运行周期，首次刷新和写冲突重试均比较 Ready 转换时间及 Pod UID。到期动作是暂停的对象进入暂停时保留独立的 `shutdownTime`。到期动作为删除的对象仍会撤销本轮运行的删除定时器。
+- 标准 PUT 对已发起的模板升级返回 409，普通运行期限变化仍允许保存保留策略。Controller 和 Infra 复用模板 revision 算法。PUT 精确匹配 `pausedRetentionSeconds`，仅提供大小写变体返回 400，额外的大小写变体不能覆盖合法字段。
+- Gateway 每实例最多缓存 64 个 Sandbox UID 的阈值结果。时长或百分比变化会重新计算，写入前在解析后重新取时。5,000 组与有理数算法的对照验证了纳秒边界。在 Apple M3 Pro 上，32,768 位小数的本地微基准，缓存命中后一次策略检查约 108 ns，零分配。该测量仅覆盖本机策略计算。
+
+24 个相关 Go 包整包测试通过。Infra、Sandbox Controller 和 SandboxUpdateOps 的定向回归经三轮竞态检测通过，Gateway renewal 包经五轮竞态检测通过。固定 E2B Python、JS SDK 2.66.0 经原生及 Kruise 路由的四组 HTTP 回放通过，48 次对老格式对象的 PUT 均返回 409，CR 与 resourceVersion 保持一致。本机关键输出为 `/private/tmp/wi8-fix6-integrated.log`、`/private/tmp/wi8-fix6-sdk.log`、`/private/tmp/oka-wi8-v25-infra-race.log`。真实集群和 Envoy 长连接仍待验收。
+
+完整 v25 复审结论为需要修改。新发现涉及恢复意图尚未被 Controller 观察时的提前删除、set-timeout 后的 Gateway 续期窗口、v2 创建的字段名匹配。[复审结果与触发条件](records/implementation-review.md#2026-12-04-修复后复审)
+
 ## 2026-12-04 v25 独立实现审查
 
 独立主审及三个专项审查者审查了简化后 65 个文件的快照 `02a720de75639026f3d5f2a6b2fe6d5f94777e5acecd2d20a39c50cf9be0d267`，结论为需要修改。两项高严重度问题涉及取消升级后提前回收和旧暂停请求误停新一轮运行。另有四项中等问题。24 个 Go 包、五个包的定向竞态测试与固定 SDK 四组回放通过。真实 Gateway 集群、人工验收及源码交付待完成。[完整发现与验证依据](records/implementation-review.md)

@@ -1,5 +1,17 @@
 # 工作项 8 · v25 独立实现审查
 
+## 2026-12-04 修复后复审
+
+**结论为 Changes required。** 上一轮的六项修复已落实并通过本地回归。独立主审对完整 v25 变更复审，另确认两项高严重度问题和一项中等问题。源码 HEAD 和比较基线为 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`，66 个变更路径的最终内容指纹为 `805746a457164fbddceb25dd2621b44e50d50c0478971ace3ac8433ee92d4e6a`。以下位置相对源码工作树 `worktrees/issue-1299-paused-retention-v18`。
+
+1. **高 · 已提交恢复的沙箱可能按上一轮暂停时间提前删除。** 例如 12:00 暂停完成，12:50 续期到 13:50，12:58 成功提交恢复意图和新的 13:03 定时暂停。若 Controller 到 13:03 才处理，CR 的 status 仍可能是 12:00 的 Paused=True。Controller 先检查定时器，将 spec.paused 再次写为 true。下一次调谐把旧 condition 当作新一轮完成时间，根据一小时策略算出 13:00 的截止，随即删除沙箱。回归需覆盖 Controller 尚未记录恢复便已到新暂停时间的顺序，确保旧 condition 无法授权新周期删除。依据见 `pkg/controller/sandbox/sandbox_controller.go:395`、`pkg/controller/sandbox/auto_pause.go:668`、`pkg/lifecycle/policy/policy.go:196`。
+2. **高 · Gateway 可能漏掉缩短运行期限后的唯一一次合格流量。** set-timeout 缩短运行截止会推进 generation。Gateway 已观察到新截止，但 Controller 还未更新 observedGeneration 时，稳定 Running 且没有升级、暂停或删除意图的沙箱也会被一律跳过。如果此时只有一条 SSE 数据，沙箱会错过续期。需要区分普通期限变化与真实升级意图，分别验证两个场景。依据见 `pkg/sandbox-gateway/renewal/renewal.go:229`、`pkg/sandbox-gateway/renewal/renewal_test.go:100`。
+3. **中 · v2 创建仍可能由大小写变体覆盖标准字段。** 创建请求使用结构体解码。有效 `pausedRetentionSeconds` 后出现大写变体且值为 null 时，可把一小时改成默认百年，也可让低于下限的合法字段绕过分配前校验。需要在原生和 Kruise v2 创建路由验证合法字段始终生效，以及真实字段越界仍返回 400。依据见 `pkg/servers/e2b/create.go:336`。本次已修正的 PUT 使用精确键名。
+
+独立复审使用 `multi-agent`。协调审查者 `final_review` 读取项目汇总时见到历史审查状态，随后将全量评估交给干净上下文的 `final_review/lead`。该主审亲自审查完整变更，并分派 `cr`、`quality`、`traffic` 三项只读核查，覆盖 CR 生命周期、协议与实现质量、Gateway 资格与流量。以上三项均经静态生产路径和测试断言确认。当前快照的 24 个 Go 包、定向竞态及四组固定 SDK 回放通过。真实 Envoy/Kubernetes 长连接仍待验证。[本轮修复与验证记录](../context.md#2026-12-04-v25-实现审查修复)
+
+## 2026-12-04 首轮审查
+
 2026-12-04，结论为 **Changes required（需要修改）**。审查对象是 [v25 设计](../spec.md)及[原始需求](../requirement.md)对应的完整本地实现。源码基线和 HEAD 均为 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`。源码分支为 `feat/e2b-paused-retention-261202`，工作树为 `worktrees/issue-1299-paused-retention-v18`。65 个变更路径含已暂存、未暂存及未跟踪文件，按工作项清单计算的 SHA-256 为 `02a720de75639026f3d5f2a6b2fe6d5f94777e5acecd2d20a39c50cf9be0d267`。下文源码路径和行号均相对此工作树。
 
 ## 需要修改的问题
