@@ -2,9 +2,10 @@
 
 管理消息和流量唤醒相关需求，关联 OKAWorkspace。
 
-- 工作项 1：Gateway 流量自动唤醒后的 shutdownTime/pauseTime 调整及流量续期，从 oka-daily-open-source 迁入，保留既有开发状态、设计与审查证据。
 - 工作项 2：基于 Webhook 事件的 Sandbox 自动唤醒，保留既有 ID `2-feishu-wake-openclaw`，汇总两个子任务：`21-webhook-gateway-code` 负责 Gateway 代码，`22-webhook-ack-orchestration` 负责 ACK 编排，后者依赖前者代码交付。
 - 工作项 3：基于 WebSocket 事件的 Sandbox 自动唤醒，ID 为 `3-websocket-wakeup`；v1 已获用户批准并通过独立评审。2026-11-17 用户补充自包含 Golang 包／Builder／Start 及可迁移宿主要求，形成 v2，按其明确授权自审通过后保持 `implementable`，待相应授权下分解。
+
+原工作项 `1-gateway-wakeup-lifecycle` 的需求由 OKA 日常开源开发工作项 `8-e2b-paused-retention` 承接。用户于 2026-12-04 确认原项结项，旧工作树已清理，未提交改动按用户决定丢弃。[原工作项结项记录](https://github.com/AiRanthem/agents/commit/18bd407ad35c28b3a4fe703d19151540874a093d)
 
 工作项 2、3 为并列需求，无相互前置依赖。用户已要求设计探索、两种方式都支持，并于 2026-11-03 要求保存原理分析和拆分需求。工作项 2 当前收敛为单独的飞书 IM Webhook 功能，采用标准飞书协议及 Gateway 内存接收；用户提出使用 E2B 数据面 URL 作为飞书请求地址。工作项 2 尚无完整正式 spec；工作项 3 当前为正式设计 v2，v1 独立评审与 v2 用户授权自审分别保留。两项尚无业务实现。2026-11-04 按用户要求再次独立复审提交 `5061001`：标准 HTTP 200 协议、原始载荷转交及 E2B 寻址已收敛；父项 2 与代码子项 21 因 ACK 后失败处置、入口配置/授权及启停变化语义未定，仍为 Unable to conclude；编排子项 22 继续 Independent review passed。新报告见 `workitems/2-feishu-wake-openclaw/records/design-review-20261104-r2.md`，前次原始报告保持不变。适配器窄测试通过，未执行新功能或真实集成验证。这些记录不建立代码、镜像或编排交付。
 
