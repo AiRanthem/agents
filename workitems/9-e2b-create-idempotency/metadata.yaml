@@ -1,10 +1,10 @@
 id: 9-e2b-create-idempotency
 title: E2B Sandbox 创建幂等
 kind: enhancement
-status: designing
+status: ready
 repository: agents
 created_at: '2026-12-04'
-recorded_by: Codex
+recorded_by: Qoder
 depends_on: []
 fixes: []
 split_from: null
@@ -17,8 +17,17 @@ documents:
 design:
   file: spec.md
   version: 1
-  state: awaiting-review
+  state: implementable
   authors: [用户, Codex]
   spec_sha256: 63ad3ff3b1ffc69912dd5945ea14103dbdd45ca16e1e211920c28da069db4318
   user_approval: {status: approved, source: decision.md, approved_at: '2026-12-04'}
-  review: {status: not-performed}
+  review:
+    status: passed
+    reviewer: Qoder
+    independent: true
+    reviewed_at: '2026-12-04'
+    version: 1
+    spec_sha256: 63ad3ff3b1ffc69912dd5945ea14103dbdd45ca16e1e211920c28da069db4318
+    source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
+    report: records/design-review.md
+  next_action: await-implementation-authorization

@@ -15,4 +15,4 @@
 | [6-e2b-metadata-filter](../workitems/6-e2b-metadata-filter/context.md) | [PR #1291](https://github.com/openkruise/agents/pull/1291) 开放，GitHub 检查通过，Tide 待合并。工作树保留供跟进，独立实现审查和人工验收待完成。 |
 | [7-checkpoint-retry-and-auto-pause](../workitems/7-checkpoint-retry-and-auto-pause/context.md) | 用户确认 v9 热修审查通过，定向测试通过，已创建内部合并请求，待合入及人工验收。 |
 | [8-e2b-paused-retention](../workitems/8-e2b-paused-retention/context.md) | 首片 E2B 详情和列表的暂停保留期读回已在本地工作树待阅读，固定版本 SDK 回放通过。完整 v25 的最终三项受影响路径定向复核通过。临时 Pod 消失且未留下运行证据时的保留期取舍待用户确认，真实集群和人工验收待完成。 |
-| [9-e2b-create-idempotency](../workitems/9-e2b-create-idempotency/context.md) | Issue #1129 正式设计 v1 已获用户批准。Manager 单次写入独立 Record CR，Infra 关联实例，E2B 动态重建响应。待独立设计评审。 |
+| [9-e2b-create-idempotency](../workitems/9-e2b-create-idempotency/context.md) | Issue #1129 正式设计 v1 已获用户批准，Qoder 独立设计评审 pass，用户授权登记为可实现状态。Manager 单次写入独立 Record CR，Infra 关联实例，E2B 动态重建响应。待源码实施授权。 |

@@ -1,12 +1,17 @@
 id: 9-e2b-create-idempotency
-status: designing
+status: ready
 design:
   version: 1
-  state: awaiting-review
+  state: implementable
   user_approved: true
   approval_source: workitems/9-e2b-create-idempotency/decision.md
   spec_sha256: 63ad3ff3b1ffc69912dd5945ea14103dbdd45ca16e1e211920c28da069db4318
-  independent_review: not-performed
+  independent_review: passed
+  reviewer: Qoder
+  reviewed_at: '2026-12-04'
+  review_report: workitems/9-e2b-create-idempotency/records/design-review.md
+  source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
+  next_action: await-implementation-authorization
 development: {status: not-started}
 acceptance: {status: not-performed}
 delivery: {status: not-started}

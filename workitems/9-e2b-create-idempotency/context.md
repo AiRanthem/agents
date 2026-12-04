@@ -1,6 +1,6 @@
 # 工作项 9 上下文
 
-2026-12-04，用户批准[正式设计 v1](spec.md)，审批依据见[决定](decision.md)。工作项处于待独立设计评审阶段，尚无源码工作树、实现、集群验证或人工验收。
+2026-12-04，用户批准[正式设计 v1](spec.md)，审批依据见[决定](decision.md)。Qoder 在独立只读会话中完成设计评审，结论为 pass，未发现阻塞问题；用户随后授权登记为可实现状态并提交推送。[评审报告](records/design-review.md)记录实际对象、独立性、核查范围和实现约束。设计正文与版本未变，尚无本项源码工作树、实现、集群验证或人工验收；下一步等待源码实施授权。
 
 ## 设计依据
 
@@ -9,4 +9,4 @@
 - 现有 Claim 写入绑定后仍有后处理，API 还可能在网络策略创建失败时返回错误。响应转换能读出 Sandbox 的当前属性与 envd token；Gateway JWT 是本次签发的临时值。Clone 对结果不明的 Kubernetes Create 会停止本轮重试。[Claim 绑定](https://github.com/openkruise/agents/blob/e607a483c021fbb2ae4249743f13c07065a0a10f/pkg/lifecycle/claim/engine.go#L324-L357) · [网络策略处理](https://github.com/openkruise/agents/blob/e607a483c021fbb2ae4249743f13c07065a0a10f/pkg/servers/e2b/create.go#L217-L234) · [流量令牌](https://github.com/openkruise/agents/blob/e607a483c021fbb2ae4249743f13c07065a0a10f/pkg/sandbox-manager/infra/interface.go#L264-L275) · [Clone 回归用例](https://github.com/openkruise/agents/blob/e607a483c021fbb2ae4249743f13c07065a0a10f/pkg/sandbox-manager/infra/sandboxcr/clone_test.go#L1352-L1364)
 - 单集群内的记录数取决于保护窗口内新增的不同 key 数与清理积压。每轮正常产生一次记录创建和一次删除。1 万条是讨论时的容量算例，项目尚未验证吞吐上限或承诺默认最大记录数。[ACK 单集群容量限制](https://help.aliyun.com/zh/ack/product-overview/limits)
 
-后续审查应以批准的正文和上述源码基线为准。旧稿可从项目提交 `af39c2a` 恢复。
+本轮评审以批准的正文和上述源码基线为准；未运行实现或集群测试。源码基线变化时须核对设计适用性并复核受影响范围。旧稿可从项目提交 `af39c2a` 恢复。
