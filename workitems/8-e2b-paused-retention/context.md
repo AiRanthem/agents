@@ -1,5 +1,36 @@
 # 工作项上下文
 
+## 2026-12-04 v25 定向复核后的补正
+
+从 80 文件快照 `4cb2e9a844c52f7f222c151390db35a859091c8ee9a41f4f72f5eeab59bbc928` 继续修复三项定向发现。源码分支为 `feat/e2b-paused-retention-261202`，HEAD 仍为 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`。最终 81 个变更文件的内容指纹为 `95357401141da83e0a2df08c230bb483d812049903a8cdcffb9ed7594effae92`。
+
+- `gateway_fix` 在运行中流量续期的独立客户端也装配了发送前检查。客户端因连接等待或 HTTP/2 流被拒绝而重发时，仍以本次流量的时刻计算候选截止，并按原版本检查当时的运行和独立删除期限。任一截止已到，就不会再发送有效写入。真实 HTTP/2 和延迟建立连接的测试覆盖了合格重发及过期拒绝。
+- 新格式的流量唤醒按最终实际发送的时刻计算首个运行窗口。正暂停时长与删除动作均保有 300 秒下限；零暂停时长、无计时策略和旧格式沿用各自规则。显式恢复或 connect 继续以原请求到达时刻为起点。移除两处保护的对照重现了跨期续期及重发削短首窗。共享传输层、Gateway 和 Infra 的最终定向竞态输出为 `/private/tmp/wi8-r7-final-gateway-race.log`。
+- `upgrade_fix` 处理了取消升级时可见终态、Pending 多容器 Pod 和已记录恢复后 Pod 消失三类情况。Controller 使用已记录的 Sandbox 恢复、Pod 就绪或成功终止、业务容器实际运行或终止记录判断上一轮暂停是否已结束；系统 sidecar 单独启动仍保留原暂停。协调者又按 Kubernetes 定义纠正了可选时间戳的处理：业务容器已经报告 Running 或明确成功完成时，即使省略 `startedAt` 也能证明曾运行。补正前的两个回归失败，最终的 Controller 及 core 三轮竞态通过。原始输出为 `/private/tmp/wi8-r7-optional-before.log` 和 `/private/tmp/wi8-r7-final-controller-race.log`。
+
+如果临时 Pod 在 Controller 保存任何运行证据前消失，剩余记录与从未运行相同。当前实现沿用原暂停截止。此情形已单独提交用户决定。
+
+综合回归通过 26 个 Go 包和 Controller 命令编译。Python、JavaScript SDK 2.66.0 经两种路由的四组本机 HTTP 回放通过，48 次老对象请求返回 409 且 CR 和资源版本保持一致。最后仅调整 Controller 对成功退出码的判断及对应测试，又在最终指纹上运行 Controller、core、SandboxUpdateOps 整包、命令编译和两包三轮定向竞态，全部通过。综合及 SDK 原始输出为 `/private/tmp/wi8-r7-final-integrated.log`、`/private/tmp/wi8-r7-final-sdk.log`，最终 Controller 输出为 `/private/tmp/wi8-r7-exitcode-controller.log`、`/private/tmp/wi8-r7-exitcode-controller-race.log`。工作树仍保留原来的 4 个暂存文件，源码未提交，真实集群、Envoy 长连接以及人工验收待完成。
+
+## 2026-12-04 v25 续修及受影响路径复核
+
+第四轮完整复审后，用户选定「继续修复新发现，并复核受影响路径」。此轮起始快照为 `3869a2535018aba4a7f4cf309254fc3440e65717ff31a5e9910ae2e229178974`，基线和 HEAD 仍为 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`。三项原发现及其后的两项新发现见[第四轮完整复审](records/implementation-review.md#2026-12-04-第四轮修复后的完整复审)。
+
+- **实际发出写入时的资格和时间。** `infra_fix` 将发送前检查提取到中立的 `pkg/lifecycle/sandboxwrite`，Manager 和 Gateway 在各自的生产客户端装配。恢复、连接、手动暂停、运行调期和保留期修改都在相应的带版本写入上检查。已经过有效删除期限时阻止发送，仍合格的请求保留原有请求锚点。旧交付保留原有语义。协调者将同一传输层装到独立 Controller。定时唤醒以任务时刻和实际发送时刻的较晚者起算，自动暂停和升级唤醒也遵守它们在当前版本观察到的绝对删除截止。定时唤醒的本机真实 HTTP 对照中，去掉传输层后，已过期的 429 重发仍成功，另一对象成功恢复后的运行窗口提前约 2.47 秒；启用传输层后，两种场景及原有的计划任务提前唤醒均通过。Controller 的 Go 依赖闭包没有引入 Manager 或 API 包。输出为 `/private/tmp/wi8-r6-schedule-race.log`、`/private/tmp/wi8-r6-schedule-control.log`、`/private/tmp/wi8-r5-lifecycle-writes-check.log` 和 `/private/tmp/wi8-r6-controller-deps.log`。
+- **取消升级时识别真实唤醒。** `upgrade_fix` 调整了新格式沙箱的顺序。Controller 先有条件地持久化 Upgrading 阶段，再启动临时 Pod。取消时，尚未唤醒的对象沿用原暂停截止；对已观察到运行的临时 Pod，原截止失效，随后按新一次暂停完成时间计算。取消与 Pending Pod 就绪同时发生时，Pod 的 UID 和资源版本保护删除。独立绝对删除时间继续优先。定向回归覆盖临时 Pod 就绪、Sandbox 状态连续写入失败、旧截止已过、取消、重新读取以及回到暂停后的实际截止。Controller 和 core 的回归经三轮竞态检查通过，输出为 `/private/tmp/oka-wi8-cancel-ready-go.log` 和 `/private/tmp/oka-wi8-cancel-ready-race.log`。
+
+此轮 80 个变更文件的内容指纹为 `4cb2e9a844c52f7f222c151390db35a859091c8ee9a41f4f72f5eeab59bbc928`。中央验证通过 26 个 Go 包、Controller 命令编译和固定 SDK 的四组回放。48 次老对象 PUT 均返回 409 且 CR 与资源版本保持一致。原始输出为 `/private/tmp/wi8-r6-integrated.log` 及 `/private/tmp/wi8-r6-sdk.log`。独立定向复核确认原两个具体场景已修好，要求继续处理 Gateway 两种写入和取消升级时的其他可观察运行证据。[定向复核详情](records/implementation-review.md#2026-12-04-受影响路径第一次复核)
+
+## 2026-12-04 v25 第四轮修复
+
+用户授权继续处理第三轮复审的三项问题。起始源码位于 `worktrees/issue-1299-paused-retention-v18` 的 `feat/e2b-paused-retention-261202`，HEAD 为 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`，72 个文件内容指纹为 `8eb9a37342cf916a402e3c863121f27431bc135cf260c3ead66f8c27fd426fbb`。本轮开始时已有 4 个文件暂存，暂存差异指纹为 `9d4a1a6c825f2839447fe059ad8817198abf92a14495c953c04c1a9e1b964402`。
+
+- **升级任务交接。** 清理旧 SandboxUpdateOps 时，Controller 以列表里观察到的沙箱资源版本为条件，删除该任务的归属标签、唤醒标志和已完成的升级策略。如果新任务已经接管，旧写入收到版本冲突。下次调谐重新按归属列举沙箱，旧任务可以正常完成清理。回归在旧任务读完列表后用生产升级入口转交沙箱，确认新任务的归属、唤醒标志和资源版本均保留，即使经过原暂停截止也不会因此触发删除。修前对照失败，修后三轮定向竞态测试通过。本机日志为 `/private/tmp/wi8-r5-ops-before.log` 和 `/private/tmp/wi8-r5-ops-race.log`。
+- **暂停保留期 PUT。** Infra 将临写资格检查绑定到本次带资源版本前置条件的快照。真实 Kubernetes 客户端在限流、429 退避或等待建立连接后会在发送时再次检查到期条件。已过期的写入返回与既有语义相同的 NotFound，仍合格的重发保留原请求的计时起点。原有四参 `claim.RetryPatch` 调用方式保留。四个本机 HTTP 场景分别断言发送次数、错误类别或成功写入的实际截止及资源版本，均只读一次。定向及三轮竞态验证通过。输出为 `/private/tmp/wi8-r4-retention-after.log` 和 `/private/tmp/wi8-r4-retention-race.log`。
+- **恢复中到期暂停。** 已到运行截止而 Controller 仍看到上一轮 Paused 时，先持久化 Resuming。定时器随后可在新 Pod 就绪前提交暂停；进入新暂停阶段时清除上一轮完成条件。只有本轮 Pod 删除完成后才重新计算保留截止。新格式沙箱接受到期暂停后，后到的恢复请求会收到已有的「正在暂停」结果。定向回归覆盖尚未创建 Pod、Pod 持续 Pending、状态写入失败、独立删除先到、再次恢复挂回原 PVC，以及已有 Checkpoint 的 ID 和状态。普通测试通过，相关竞态测试重复三次通过。输出为 `/private/tmp/oka-wi8-pending-timer-before.log`、`/private/tmp/oka-wi8-pending-timer-go.log`、`/private/tmp/oka-wi8-pending-timer-race.log`。
+
+三项修复分别由 Codex 协调者、`infra_fix` 和 `upgrade_fix` 实现。修后完整源码共 75 个变更文件，冻结内容指纹为 `3869a2535018aba4a7f4cf309254fc3440e65717ff31a5e9910ae2e229178974`。该快照通过 25 个相关 Go 包的 `go test -count=1`，以及固定 Python 和 JavaScript SDK 2.66.0 经原生与 Kruise 路由的四组本机 HTTP 回放。48 次老对象 PUT 均返回 409，完整 CR 及资源版本保持一致。整包及 SDK 输出为 `/private/tmp/wi8-r5-integrated.log`、`/private/tmp/wi8-r5-sdk.log`。真实集群、Envoy 长连接及人工验收仍待完成。
+
 ## 2026-12-04 v25 第三轮修复
 
 用户授权再修改一轮。Codex 协调者修复失败交付清理，`infra_fix` 修复认领和克隆的写入计时。源码仍位于 `worktrees/issue-1299-paused-retention-v18` 的 `feat/e2b-paused-retention-261202`；基线与 HEAD 均为 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`。修前 68 个文件的内容指纹为 `fc5f90e45bfa42ab52062a5079ca949521d53f645001eef634d906d718de7965`，修后 72 个文件为 `8eb9a37342cf916a402e3c863121f27431bc135cf260c3ead66f8c27fd426fbb`。本轮开始时源码暂存差异 SHA-256 为 `1b7cbdba1b3324000c587fc073fe63e8b56623a817a84d8a86756f5ce1fc9ee4`，复审期间观察到暂存区变为空。HEAD 与全部文件内容指纹复核一致，保留观察到的 Git 状态。

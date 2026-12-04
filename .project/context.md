@@ -18,5 +18,5 @@
 | [5-sandbox-manager-cancel-source](../workitems/5-sandbox-manager-cancel-source/context.md) | 变基后的未提交实现保留在本地，已登记当前基线和内容指纹。待核对当前快照的验证结果、独立复审和人工验收。 |
 | [6-e2b-metadata-filter](../workitems/6-e2b-metadata-filter/context.md) | [PR #1291](https://github.com/openkruise/agents/pull/1291) 开放，GitHub 检查通过，Tide 待合并。工作树保留供跟进，独立实现审查和人工验收待完成。 |
 | [7-checkpoint-retry-and-auto-pause](../workitems/7-checkpoint-retry-and-auto-pause/context.md) | 用户确认 v9 热修审查通过，定向测试通过，已创建内部合并请求，待合入及人工验收。 |
-| [8-e2b-paused-retention](../workitems/8-e2b-paused-retention/context.md) | v25 已修复同名新对象误删和首次交付计时，24 个 Go 包、定向竞态与固定 SDK 回放通过。完整复审仍要求修复过期后续期、旧升级任务清理触发误删，以及恢复 Pod 长期 Pending 时到期暂停不执行三项问题。真实集群验收待完成。 |
+| [8-e2b-paused-retention](../workitems/8-e2b-paused-retention/context.md) | v25 已修复写入重发跨期、恢复中到期暂停及升级取消的期限问题。最终三项受影响路径定向复核通过，26 个包、定向竞态和固定 SDK 回放通过。临时 Pod 消失且未留下运行证据时的保留期取舍待用户确认。真实集群和人工验收待完成。 |
 | [9-e2b-create-idempotency](../workitems/9-e2b-create-idempotency/context.md) | Issue #1129 设计 v4 对已成功创建、随后确认删除的 Sandbox 提议返回 404，保护期内继续去重。 |
