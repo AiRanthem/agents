@@ -10,3 +10,7 @@
 - 单集群内的记录数取决于保护窗口内新增的不同 key 数与清理积压。每轮正常产生一次记录创建和一次删除。1 万条是讨论时的容量算例，项目尚未验证吞吐上限或承诺默认最大记录数。[ACK 单集群容量限制](https://help.aliyun.com/zh/ack/product-overview/limits)
 
 本轮评审以批准的正文和上述源码基线为准；未运行实现或集群测试。源码基线变化时须核对设计适用性并复核受影响范围。旧稿可从项目提交 `af39c2a` 恢复。
+
+## 子需求
+
+[91-e2b-create-idempotency-proposal（单独提交 proposal 评审）](../91-e2b-create-idempotency-proposal/requirement.md) 承接正式设计 v1 的上游文档交付。用 `explain-design` 编写英文 proposal，通过独立内容审阅后，在实现 PR 之前向 OpenKruise Agents 单独提交文档 PR，关联 Issue #1129。
