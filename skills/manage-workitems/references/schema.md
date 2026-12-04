@@ -23,7 +23,9 @@ Write complete current content and remove superseded statements during an update
 
 ## Identity and relationships
 
-New IDs use `<code>-<phrase>`, such as `123-quota-lock`. Each code character identifies a hierarchy level; siblings use `1`–`9`, then `A`–`Z`. Phrases use lowercase ASCII words separated by hyphens. Choose an unused code among existing siblings and keep published IDs stable, including archived or cancelled items. Preserve existing IDs and references during maintenance.
+New IDs use `<code>-<phrase>`, such as `123-quota-lock`. Each code character identifies a hierarchy level. Siblings use `1`–`9`, then `A`–`Z`. Phrases use lowercase ASCII words separated by hyphens.
+
+A sibling code is free when no current item or descendant occupies it and the project has no explicit reservation for it. Prefer the first free code in the sibling sequence, including gaps left by removed items. Archived and cancelled records still occupy their codes while present. Give each new item a distinct full ID, even when reusing a code. Preserve the full IDs and references of existing items during maintenance. Use the original full ID and Git revision to cite a removed item.
 
 Hierarchy and `split_from` describe decomposition. `depends_on` lists prerequisite items; `fixes` links a new defect item to the original delivered item. Cancellation does not establish delivery. Use full stable IDs without self references or dependency cycles.
 
