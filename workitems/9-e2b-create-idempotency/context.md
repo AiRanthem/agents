@@ -11,4 +11,4 @@
 
 - 两条模板领取路径复用同一领取引擎。Claim 已支持库存不足时创建、动态卷、运行时初始化和就绪等待。其公共字段不提供 API key 配额，控制器自行生成 envd token，领取后只消费返回实例作统计和日志。仅把直接领取换为建 Claim 无法交付原有的 API 凭据和配额行为。[Claim 执行](https://github.com/openkruise/agents/blob/e9db9bf4c7028f79ce83bec2f246d733a9141dee/pkg/controller/sandboxclaim/core/common_control.go#L278-L298) · [Claim 参数转换](https://github.com/openkruise/agents/blob/e9db9bf4c7028f79ce83bec2f246d733a9141dee/pkg/controller/sandboxclaim/core/common_control.go#L426-L471)
 
-v2 按[用户决定](decision.md)采用 SandboxClaim。下一项待决问题是首次响应的重放精度；另须补齐 Clone 范围、期限及 Controller 交付差异。尚未开始实现或独立评审。
+v3 按[用户决定](decision.md)采用 SandboxClaim。上游删除 Sandbox 时保留创建幂等记录，匹配的重试直接返回已保存的状态码和响应体。后续设计需确定响应保存方式、Clone 范围、期限及 Controller 交付差异。尚未开始实现或独立评审。[删除处理](https://github.com/e2b-dev/infra/blob/6820fbe2cb7a22bc1f44b0cc1743d71828431191/packages/api/internal/handlers/sandbox_kill.go#L44-L116) · [响应重放](https://github.com/e2b-dev/infra/blob/6820fbe2cb7a22bc1f44b0cc1743d71828431191/packages/api/internal/middleware/idempotency/executor.go#L168-L177)
