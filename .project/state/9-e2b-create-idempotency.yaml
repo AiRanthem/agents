@@ -1,6 +1,12 @@
 id: 9-e2b-create-idempotency
 status: designing
-design: {version: 4, state: draft, independent_review: not-performed}
+design:
+  version: 1
+  state: awaiting-review
+  user_approved: true
+  approval_source: workitems/9-e2b-create-idempotency/decision.md
+  spec_sha256: 63ad3ff3b1ffc69912dd5945ea14103dbdd45ca16e1e211920c28da069db4318
+  independent_review: not-performed
 development: {status: not-started}
 acceptance: {status: not-performed}
 delivery: {status: not-started}

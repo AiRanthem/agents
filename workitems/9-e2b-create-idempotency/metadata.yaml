@@ -16,8 +16,9 @@ documents:
   decision: decision.md
 design:
   file: spec.md
-  version: 4
-  state: draft
+  version: 1
+  state: awaiting-review
   authors: [用户, Codex]
-  user_approval: {status: pending}
+  spec_sha256: 63ad3ff3b1ffc69912dd5945ea14103dbdd45ca16e1e211920c28da069db4318
+  user_approval: {status: approved, source: decision.md, approved_at: '2026-12-04'}
   review: {status: not-performed}
