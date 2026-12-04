@@ -1,5 +1,21 @@
 # 工作项上下文
 
+## 2026-12-04 本地实现 v25
+
+Codex 按已批准的 v25 在 `worktrees/issue-1299-paused-retention-v18` 续接 v22。分支为 `feat/e2b-paused-retention-261202`，HEAD 与比较基线均为 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`。开始时 53 个文件的指纹为 `382be74e831228f5281901c38edf7acbeca9f455296f4152a5653241060efdb0`。完成后 65 个已修改或新增文件的指纹为 `a6254f60391561592626180565a17ceb472743ed6da4b7f86b1d7dffbf670a94`，可用下文 v22 的指纹命令复核。源码保留在原有暂存、未暂存及未跟踪状态。
+
+v1/v2 创建路由接收百分比阈值，认领与克隆在写入本次交付策略时清除或覆盖源对象的选择。Gateway 按公开 Sandbox ID 准入，将流绑定到交付与实际服务的 Pod。新请求和双向非空数据可以触发续期。上游响应通过 Envoy 的 `via_upstream` 识别。后台按 UID 合并，独立写入额度为每秒 5 次、突发 5 次，同时最多处理 4 个任务。每个任务有 2 秒预算，冲突重试保持同一流量起点，以当前版本和时钟复核。只延长到期动作对应的一个运行字段。老格式默认 `forever` 的 SDK 读回已修正。
+
+在源码工作树执行了以下检查。
+
+- `go test -count=1 ./pkg/lifecycle/claim ./pkg/lifecycle/policy ./pkg/servers/e2b/... ./pkg/sandbox-manager/infra/sandboxcr ./pkg/sandboxroute/... ./pkg/sandbox-gateway/... ./pkg/controller/sandbox` 整包回归全部通过。
+- `go test -race -count=3 ./pkg/sandbox-gateway/renewal ./pkg/sandbox-gateway/filter ./pkg/controller/sandbox -run '^(TestTrafficRenewal.*|TestSandboxTraffic.*|TestDestroyedSandbox.*|TestWakeAndContinueSuccess|TestSandboxReconciler_ExpiredRunAfterTrafficRenewal)$'` 通过。覆盖精确身份、拒绝陈旧工作、条件写、退出取消及 Controller 看到旧截止后的重判。策略和创建路由的定向用例另覆盖 31 秒 × 12.5% 的严格边界，以及非法值在分配前拒绝。
+- `make generate manifests` 与 `make build-sandbox-gateway` 通过。生成器提示已有 UpgradeAction 别名与 LifecycleAction 的注释不同，客户端及 CRD 没有生成差异。相对 HEAD 的 diff 检查和变更 Go 文件的 gofmt 检查通过。
+- 通过本机 HTTP 和 Kubernetes fake client 回放 E2B 固定源版本 `4811446c` 的 Python、JavaScript SDK 2.66.0。两种 SDK 分别走原生和 Kruise 路由，四组通过。默认百年返回两个 null，显式百年返回 3153600000 秒及实际截止，时长未知但独立截止已知时仍返回该截止。48 次对老对象的 PUT 均返回 409，完整 CR 和资源版本保持一致。执行入口 `bash /private/tmp/oka-item8-v22-sdk.a9zaIc7n/replay.sh`，该临时目录内的夹具和 replay.log 已更新为 v25。最终回放前后源码清单一致，清单的 SHA-256 为 `d08d484fc15fcc61c9fad5637ba0f231305f8952a8743beed27e76bcebfba3c7`。
+- 六个真实 Gateway 用例已通过 pytest 收集。测试服务端的 SSE、WebSocket 上行、下行、空闲、应用 503、响应头前断开六种行为已通过本机回环连接验证。本机缺少 Envoy 和容器运行时，真实代理、集群竞争及混合版本仍待验收。隔离的 Linux 测试集群安装本版组件后，入口为 `bash hack/run-e2b-e2e-test.sh --with-gateway --test-file test/e2b/test_wake_on_traffic.py -k running_traffic_renewal`。
+
+独立实现审查与人工验收尚待进行。完整源码 diff 保留在本地，供后续切片和交付。
+
 ## 2026-12-04 完整 v25 设计可实施
 
 用户已批准 `e4e975f`，独立设计主审 `v25_review` 通过完整 v25。当前源码工作树对应本地 v22，v25 新增的 Gateway 流量续期待实现。主审核查时发现老格式沙箱默认百年截止可能经 v22 的详情及列表返回；实现阶段应核对默认、显式百年和独立截止三种情况。[独立结论与源码依据](records/design-review.md#工作项-8-设计-v25-独立评审)

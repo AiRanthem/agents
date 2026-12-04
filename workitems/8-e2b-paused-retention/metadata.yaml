@@ -55,7 +55,7 @@ design:
     report: records/design-review.md
 development:
   status: implemented
-  design_version: 22
+  design_version: 25
   author: Codex
   implementation_commit: null
   independent_review: not-performed
