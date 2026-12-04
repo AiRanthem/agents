@@ -1,5 +1,17 @@
 # 工作项 8 · v25 独立实现审查
 
+## 2026-12-04 第三轮修复后的完整复审
+
+**结论为 Changes required。** 同名替换对象得到保护，认领与克隆在最终发出写入时计算首次运行截止。独立主审核对完整 v25 后确认还有三项高优先级问题。对比基线与源码 HEAD 均为 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`，72 个变更文件的最终内容指纹为 `8eb9a37342cf916a402e3c863121f27431bc135cf260c3ead66f8c27fd426fbb`。以下源码位置相对于 `worktrees/issue-1299-paused-retention-v18`。
+
+1. **高 · 已过期的暂停沙箱仍可被续期。** 标准 PUT 首次通过资格检查后，Kubernetes 可以明确拒绝 PATCH 并要求稍后重试。client-go 重发时没有再次检查时间，如果对象版本仍相同，已过截止的请求也会成功。临时测试通过生产 `Sandbox.UpdatePausedRetention` 和真实 REST 客户端调用本机 HTTP 服务。第一次 PATCH 在截止前 1.195 秒收到 429，第二次携带完全相同的请求体，在过期后 807 毫秒成功，又取得近两小时保留期。需要确保每次重新发出的写入都符合当时的到期条件，继续以原请求到达时间计算截止。现有 409 写冲突回归走的是另一条重试路径。依据见 `pkg/sandbox-manager/infra/sandboxcr/lifecycle.go:172`、`pkg/lifecycle/claim/sandbox.go:280`。本机复现输出为 `/private/tmp/wi8-r4-retention-replay.log`。
+2. **高 · 旧升级任务的清理可能触发对新任务目标的误删。** 配置两个 SandboxUpdateOps worker 时，已完成的 A 与待执行的 B 可以同时通过命名空间的 Updating 检查。A 的删除清理先按标签读到仍归 A 的暂停沙箱，随后 B 在截止前接管并写入自己的归属和唤醒标志。A 按名称清理时仍会抹掉 B 的标志。若此时旧暂停截止已过且状态仍为 Paused，Controller 可以删除 B 正在唤醒的沙箱。清理代码在基线中已存在，本次新增的期限仲裁依赖该标志，产生了误删后果。清理写入应核对仍归原任务所有。现有测试覆盖取消任务自身，缺少接管顺序。依据见 `pkg/controller/sandboxupdateops/sandboxupdateops_controller.go:116`、同文件第 395 与 614 行、`pkg/lifecycle/policy/policy.go:184`。
+3. **高 · 恢复 Pod 长期 Pending 时，到期暂停不会发起。** 新格式沙箱恢复时已写入本轮 `pauseTime`。Controller 遇到 Resuming 会跳过该定时器，如果 Pod 始终无法启动，运行窗口用完仍不会发起暂停。已有用例主动把 Pod 推进到 Running 后才检查暂停。需要同时覆盖 Pod 始终 Pending 时的到期动作，以及上一轮 `Paused=True` 无法提前完成新一轮暂停。依据见 `pkg/controller/sandbox/sandbox_controller.go:1222`、`pkg/controller/sandbox/sandbox_controller_test.go:3021` 及[唤醒后的运行窗口](../spec.md#唤醒后的运行时长单独验收)。
+
+协调审查者 `v25_fourth` 在查看并发名额时接触到旧结论，把主审交给干净上下文的 `v25_fourth/independent`。该主审亲自核查交付、协议与鉴权、Manager、Controller、升级、Gateway、代码质量和测试断言，另由 `controller`、`creation`、`gateway`、`manager` 四个只读专项分别核查。第一项有独立 HTTP 实证，后两项由生产调用链和现有测试断言确认。完整源码差异另含既有的根 `AGENTS.md` Secret 热更新约束缩写，早于本轮两项修复，项目中未查到单独授权。
+
+24 个相关 Go 包、两组定向竞态及固定 Python、JavaScript SDK 经两种路由的四组 HTTP 回放通过。实际集群、Envoy 长连接和人工验收待完成。[本轮修复及验证记录](../context.md#2026-12-04-v25-第三轮修复)
+
 ## 2026-12-04 第二轮修复后的完整复审
 
 **结论为 Changes required。** 上一轮提出的延迟恢复后提前删除、普通调期后 Gateway 漏续期、v2 创建字段被大小写变体覆盖三项已修复。本轮检查的是基线 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de` 及其上的完整未提交工作树，68 个变更文件的最终内容指纹为 `fc5f90e45bfa42ab52062a5079ca949521d53f645001eef634d906d718de7965`。源码位置相对于 `worktrees/issue-1299-paused-retention-v18`。

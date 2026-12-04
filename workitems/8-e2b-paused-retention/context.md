@@ -1,5 +1,16 @@
 # 工作项上下文
 
+## 2026-12-04 v25 第三轮修复
+
+用户授权再修改一轮。Codex 协调者修复失败交付清理，`infra_fix` 修复认领和克隆的写入计时。源码仍位于 `worktrees/issue-1299-paused-retention-v18` 的 `feat/e2b-paused-retention-261202`；基线与 HEAD 均为 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`。修前 68 个文件的内容指纹为 `fc5f90e45bfa42ab52062a5079ca949521d53f645001eef634d906d718de7965`，修后 72 个文件为 `8eb9a37342cf916a402e3c863121f27431bc135cf260c3ead66f8c27fd426fbb`。本轮开始时源码暂存差异 SHA-256 为 `1b7cbdba1b3324000c587fc073fe63e8b56623a817a84d8a86756f5ce1fc9ee4`，复审期间观察到暂存区变为空。HEAD 与全部文件内容指纹复核一致，保留观察到的 Git 状态。
+
+- **同名新沙箱的保护。** 交付后的刷新核对最新对象的 UID。删除请求携带原 UID 前置条件，删除前的追踪注解使用原资源版本作条件写入。发生删除冲突时，只有缓存中更新版本的不同 UID 能证明旧交付已经消失，才释放旧请求的配额。回归用例先复现了旧代码对立即删除、限期保留、永久保留三种模式的误删，再验证替换对象的内容和版本保持一致，以及陈旧观察不能提前释放配额。Kubernetes fake client 的 DELETE 不实现 UID 前置条件，测试拦截器模拟了该服务端行为。
+- **首次交付计时。** 计时对象在成功发出的认领或克隆写入中携带本次期限。共享 Kubernetes 客户端在实际读取请求体时刷新对应的 `pauseTime` 或 `shutdownTime`；客户端限流、429 退避以及请求体重读后都使用当前尝试的时刻。同一次写入继续提交对象和交付策略。真实客户端经本机 HTTP 服务验证了冷认领 POST 限流、热认领 PUT 重发和生产 Manager 装配后的克隆 POST 重发。测试还检查了请求体重读后的期限、其他字段和大整数。
+
+本轮在源码工作树运行 24 个相关 Go 包的 `go test -count=1`、两组定向 `-race -count=3` 和固定 Python、JavaScript SDK 2.66.0 的原生/Kruise 四组 HTTP 回放，均通过，48 次旧 PUT 均返回 409 且 CR 没有变化。使用临时 overlay 移除客户端的发送时计时，以相同回归用例对照，冷认领、热认领和克隆成功写入的截止均提前约 2 至 3 秒。本机输出为 `/private/tmp/wi8-r4-integrated.log`、`/private/tmp/wi8-r4-cleanup-race.log`、`/private/tmp/oka-wi8-v25-delivery-race.log`、`/private/tmp/wi8-r4-sdk.log` 及 `/private/tmp/wi8-r4-original-writer.log`。实际集群、Envoy 长连接与人工验收待完成。
+
+完整 v25 复审仍要求修改。暂停续期的底层 PATCH 跨截止重发已通过本机 HTTP 实验复现。另两项涉及旧升级任务的清理，以及恢复 Pod 长期 Pending 时的到期暂停。三项的证据和触发条件见[本轮独立复审](records/implementation-review.md#2026-12-04-第三轮修复后的完整复审)。
+
 ## 2026-12-04 v25 第二轮修复
 
 用户授权继续处理上一轮完整复审提出的三项问题。Codex 协调者及 `upgrade_fix`、`gateway_fix` 在 `feat/e2b-paused-retention-261202` 上完成修改。基线与 HEAD 仍为 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`。本轮开始时 66 个文件的指纹为 `805746a457164fbddceb25dd2621b44e50d50c0478971ace3ac8433ee92d4e6a`，修订后 68 个文件的指纹为 `fc5f90e45bfa42ab52062a5079ca949521d53f645001eef634d906d718de7965`。源码留在原工作树，原暂存内容保留。
