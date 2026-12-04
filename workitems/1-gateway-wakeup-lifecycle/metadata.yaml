@@ -1,12 +1,12 @@
 id: 1-gateway-wakeup-lifecycle
 title: 优化 sandbox-gateway 流量自动唤醒后的 shutdownTime/pauseTime 调整
 kind: development
-status: awaiting_delivery
+status: done
 repository: agents
 delivery:
   required:
   - merged
-  status: pending
+  status: superseded
 documents:
   requirement: requirement.md
   context: context.md
