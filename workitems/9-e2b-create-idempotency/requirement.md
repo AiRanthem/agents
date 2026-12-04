@@ -1,0 +1,7 @@
+# E2B Sandbox 创建幂等
+
+调用方发送创建请求后可能收不到响应。即使第一次已经建好 Sandbox，现有接口仍会在重试时再次建箱。用户要求解决 [Issue #1129](https://github.com/openkruise/agents/issues/1129)，实现 SDK 已经可以发送的可选 `Idempotency-Key`。
+
+覆盖 `POST /v2/sandboxes`、`POST /sandboxes` 及其 Kruise 创建入口。未传 key 的调用保留原有行为。Issue 要求团队范围去重，在保留期内对匹配请求重放首次状态码及响应体，包括错误；参数冲突和执行中返回不同的 409，结果未知返回 422。重试不延长保留期，到期后允许重新创建。跨 API 凭据重放涉及本仓库的 Sandbox 所有权，见[设计草案](spec.md)。
+
+本次交付为需求登记与设计探讨。源码交付、独立评审和人工验收尚未发生。

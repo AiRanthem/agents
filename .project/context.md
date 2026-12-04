@@ -19,3 +19,4 @@
 | [6-e2b-metadata-filter](../workitems/6-e2b-metadata-filter/context.md) | [PR #1291](https://github.com/openkruise/agents/pull/1291) 开放，GitHub 检查通过，Tide 待合并。工作树保留供跟进，独立实现审查和人工验收待完成。 |
 | [7-checkpoint-retry-and-auto-pause](../workitems/7-checkpoint-retry-and-auto-pause/context.md) | 用户确认 v9 热修审查通过，定向测试通过，已创建内部合并请求，待合入及人工验收。 |
 | [8-e2b-paused-retention](../workitems/8-e2b-paused-retention/context.md) | 完整 v25 设计已获用户批准并通过独立评审，可实施。现有工作树为本地 v22；Gateway 运行中流量续期、老对象默认百年截止的读回修正、独立实现审查、集群验收与源码交付待完成。 |
+| [9-e2b-create-idempotency](../workitems/9-e2b-create-idempotency/context.md) | Issue #1129 的创建幂等设计 v1 讨论中，待确定团队内跨 API key 的重放权限。 |

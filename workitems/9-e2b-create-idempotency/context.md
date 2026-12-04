@@ -1,0 +1,9 @@
+# 调研依据
+
+- 开源基线为 2026-12-04 核对的 `openkruise/agents master` 提交 `e9db9bf4c7028f79ce83bec2f246d733a9141dee`。四个创建路径都先检查服务就绪与 API key，再进入同一处理函数。模板走 Claim，检查点走 Clone，两条路径都传入 API key ID 作为 Sandbox owner，也都可能在建箱后处理网络策略。[路由和鉴权](https://github.com/openkruise/agents/blob/e9db9bf4c7028f79ce83bec2f246d733a9141dee/pkg/servers/e2b/routes.go) · [创建处理](https://github.com/openkruise/agents/blob/e9db9bf4c7028f79ce83bec2f246d733a9141dee/pkg/servers/e2b/create.go)
+- 团队名决定命名空间；关闭鉴权时使用规范匿名管理员。按 ID 查询 Sandbox 时检查具体 API key 的所有权。创建响应可能含 envd 和流量访问令牌、流量令牌到期时间、首次域名以及生命周期时间。[身份约束](https://github.com/openkruise/agents/blob/e9db9bf4c7028f79ce83bec2f246d733a9141dee/pkg/servers/e2b/AGENTS.md) · [响应转换](https://github.com/openkruise/agents/blob/e9db9bf4c7028f79ce83bec2f246d733a9141dee/pkg/servers/e2b/sandbox.go)
+- 现有 Redis 用于可选配额，连接失败可放行；创建操作没有统一的 HTTP 执行期限。Web 框架在编码错误响应时填入本次 request_id。[Redis 配置](https://github.com/openkruise/agents/blob/e9db9bf4c7028f79ce83bec2f246d733a9141dee/pkg/sandbox-manager/core.go) · [Web 响应编码](https://github.com/openkruise/agents/blob/e9db9bf4c7028f79ce83bec2f246d733a9141dee/pkg/servers/web/framework.go)
+- Issue 引用的协议要求重放已完成错误。后续 OpenAPI 允许对服务端明确标为可安全重试、无副作用的创建失败再次执行。草案以 Issue 指定的行为为准，当前创建路径没有此类重试分类。[Issue 对应 OpenAPI](https://github.com/e2b-dev/E2B/blob/ee355b765ac0e884fbeaa69e4b44f4c7c58ed6b1/spec/openapi.yml#L3592-L3608) · [后续 OpenAPI](https://github.com/e2b-dev/E2B/blob/0f14e0a25d372b5a99bfb1095e8d26d65f415ef3/spec/openapi.yml)
+- 上游服务以 Redis 跨副本协调，默认保留 86400 秒，根据请求期限和写回预算判断进行中或结果未知，只允许占用该次记录的执行者写回结果。Issue 中对存储、时间和令牌的评论来自社区贡献者。[官方存储实现](https://github.com/e2b-dev/infra/blob/6820fbe2cb7a22bc1f44b0cc1743d71828431191/packages/api/internal/middleware/idempotency/store.go) · [官方默认值](https://github.com/e2b-dev/infra/blob/6820fbe2cb7a22bc1f44b0cc1743d71828431191/packages/shared/pkg/featureflags/flags.go#L752-L753) · [社区原文](https://github.com/openkruise/agents/issues/1129#issuecomment-6710286556)
+
+下一步由用户确定跨 API key 的凭据边界，再定稿共享存储的部署条件和预期响应窗口。当前仅做源码与协议核查。
