@@ -1,0 +1,25 @@
+# 工作项 8 · v25 独立实现审查
+
+2026-12-04，结论为 **Changes required（需要修改）**。审查对象是 [v25 设计](../spec.md)及[原始需求](../requirement.md)对应的完整本地实现。源码基线和 HEAD 均为 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`。源码分支为 `feat/e2b-paused-retention-261202`，工作树为 `worktrees/issue-1299-paused-retention-v18`。65 个变更路径含已暂存、未暂存及未跟踪文件，按工作项清单计算的 SHA-256 为 `02a720de75639026f3d5f2a6b2fe6d5f94777e5acecd2d20a39c50cf9be0d267`。下文源码路径和行号均相对此工作树。
+
+## 需要修改的问题
+
+1. **高 · 升级取消后，已续期的暂停沙箱可能提前回收。** 假设 12:00 暂停完成，保留一小时，12:50 成功 PUT 后截止为 13:50。13:00 前发起升级，`pkg/controller/sandboxupdateops/patch.go:269` 在写入唤醒意图时清除显式截止。如果在 Controller 实际解除本轮暂停前删除升级任务，清理逻辑只移除触发标记和任务标签。原暂停完成时间仍为 12:00，`policy.PauseDeadline` 回退到 13:00；Controller 此时可以提前删除。修复应在这一轮暂停真正结束前保住已接受的截止。回归需要经过真实的任务取消处理，保留原条件时间。现有用例直接构造了下一次暂停完成。依据见 `pkg/controller/sandboxupdateops/sandboxupdateops_controller.go:608`、`pkg/lifecycle/policy/policy.go:192`、`pkg/controller/sandboxupdateops/patch_test.go:438`。
+2. **高 · 旧的手动暂停请求可能暂停新一轮运行。** Manager 取得运行中的沙箱后，如果另一 Manager 先完成一次暂停和恢复，原请求在 Infra 首次重读时只核对交付身份。同一交付的新 Pod 可以通过这项检查，后续又以新快照为比较起点，最终暂停新 Pod 并撤销新运行期限。应从原始观察贯穿首次重读和冲突重试，拒绝已经换轮的写入。现有测试覆盖首次写冲突后策略变化，还需覆盖首次重读时运行轮次已经改变。依据见 `pkg/sandbox-manager/infra/sandboxcr/sandbox.go:327`、`sandbox.go:352`、`sandbox.go:373`。
+3. **中 · 进入暂停会丢失独立删除时间。** 普通 E2B 创建只写一条运行期限。对同时有两条期限且到期动作是暂停的交付，`pauseTime` 是本轮运行截止，独立的 `shutdownTime` 仍应参与删除仲裁。手动、运行超时和空闲探针暂停都经 `pkg/lifecycle/policy/policy.go:123` 清空两个字段。应只撤销属于本轮运行的定时器。现有定时唤醒测试要求保留独立截止，定时暂停测试却要求清空它。可在同一场景继续暂停并验证原截止仍能触发删除。依据见 `pkg/controller/sandbox/auto_pause_test.go:2249`、`pkg/controller/sandbox/sandbox_controller_test.go:2907`。
+4. **中 · 已提交运行中升级时，保留期 PUT 仍可能返回 204。** 升级任务已经更新模板、Controller 还没写回新状态的窗口内，当前 CR 可以同时带新 spec 和旧的 Running、Ready=True。`pkg/sandbox-manager/infra/sandboxcr/lifecycle.go:101` 只识别暂停沙箱专用的升级触发标记和当前 phase/condition。如果请求开始时看到的就是这个版本，两次读取的 generation 相同，PUT 便可成功。应对确有升级意图的过渡对象返回 409，并验证保留策略不变。依据见 `pkg/controller/sandboxupdateops/patch.go:275` 和 `pkg/controller/sandbox/sandbox_controller.go:934`。
+5. **中 · PUT 接受字段名大小写错误的请求，并可能清除保留期。** 接口要求 JSON 对象含精确字段 `pausedRetentionSeconds`。`pkg/servers/e2b/paused_retention.go:53` 使用 Go 结构体解码，大小写变体同样匹配。仅提供大写变体且值为 null 时，已获授权的请求可移除保留期并得到 204。应验证缺少协议字段时返回 400，并覆盖合法字段与大小写变体同时出现时合法值的处理。
+6. **中 · Gateway 在转发回调中重复解析同一长小数阈值。** 每次准入和双向非空数据都同步校验小数、转换成任意精度有理数并比较。一个合法的长小数阈值可以在整条连接上重复产生这项工作。即使尚未达到续期条件，这条路径也会执行，此时写入限流不会消耗令牌。应保留严格比较的精度，同时让相同策略的后续回调复用计算结果。现有测试验证数值边界，未测相同策略的重复转换成本。本轮未量化转发延迟。依据见 `pkg/sandbox-gateway/renewal/renewal.go:152`、`pkg/lifecycle/policy/traffic_renewal.go:69`。
+
+同一暂停轮次的两个 PUT 都在途时，先到请求可能在冲突重试后最后提交。其计算起点仍是首次到达时间，时长相同时，最终截止可能早于另一个请求已经写入的截止。v25 已明确删除、恢复和续期之间的裁决，对两个同时在途的 PUT 谁优先仍留有解释空间。本项单独记录，未计入六项缺陷。依据见 `pkg/sandbox-manager/infra/sandboxcr/lifecycle.go:156`、`pkg/sandbox-manager/infra/sandboxcr/pause_resume_test.go:768`。
+
+## 审查范围和独立性
+
+Codex 独立主审 `lead` 及三个专项审查者均使用 GPT-6.2 Astra / high，从干净上下文读取当前需求、设计和源码，未参与本次实现或修复。主审完整审查功能、分层、权限、数据安全、并发、实现质量与测试断言。`api` 另查 E2B 与 SDK、新旧交付、Infra 写入和实现质量；`controller` 另查回收、升级及自动暂停恢复；`gateway` 另查准入、身份、长连接、写入并发和转发成本。协调者核对发现并统一运行测试。六项发现均经源码与测试断言追踪，未逐项在集群复现。
+
+## 本轮验证
+
+- 对当前源码运行 `go test -count=1`，24 个包通过。范围包括 claim、policy、E2B 及子包、Manager、sandboxcr、sandboxroute、Gateway 及子包、Sandbox Controller 及 core、SandboxUpdateOps、utils 与 timeout。本机原始输出为 `/private/tmp/oka-wi8-v25-review-20261204-go.log`。
+- Gateway renewal、filter、wake、Sandbox Controller 和 sandboxcr 的定向用例经 `-race -count=3` 通过。wake 在首次筛选中未命中，随后单跑 `TestWake` 与 `TestWakeRejectsReplacementAfterPassingInformerUIDCheck`。本机输出为 `/private/tmp/oka-wi8-v25-review-20261204-race.log` 和 `/private/tmp/oka-wi8-v25-review-20261204-wake-race.log`。
+- 以 Go overlay 运行 `TestPinnedSDKPausedRetentionAgainstHTTP`，E2B `4811446c` 的 Python 与 JavaScript SDK 2.66.0 各走原生及 Kruise 路由，四组通过。48 次针对老交付的 PUT 返回 409，完整 CR 及 resourceVersion 保持一致。该回放走本机 HTTP 与 Kubernetes fake client。本机输出为 `/private/tmp/oka-wi8-v25-review-20261204-sdk.log`。
+- 变更 Go 文件的 `gofmt -l` 及 `git diff --check HEAD` 均通过。真实 Envoy 的 SSE、WebSocket 双向数据、空闲连接、本地与应用 503，以及真实集群竞争和混合版本仍待验收。

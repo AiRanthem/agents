@@ -18,5 +18,5 @@
 | [5-sandbox-manager-cancel-source](../workitems/5-sandbox-manager-cancel-source/context.md) | 变基后的未提交实现保留在本地，已登记当前基线和内容指纹。待核对当前快照的验证结果、独立复审和人工验收。 |
 | [6-e2b-metadata-filter](../workitems/6-e2b-metadata-filter/context.md) | [PR #1291](https://github.com/openkruise/agents/pull/1291) 开放，GitHub 检查通过，Tide 待合并。工作树保留供跟进，独立实现审查和人工验收待完成。 |
 | [7-checkpoint-retry-and-auto-pause](../workitems/7-checkpoint-retry-and-auto-pause/context.md) | 用户确认 v9 热修审查通过，定向测试通过，已创建内部合并请求，待合入及人工验收。 |
-| [8-e2b-paused-retention](../workitems/8-e2b-paused-retention/context.md) | 本地工作树已实现 v25 的 Gateway 运行中流量续期，并修正老对象默认百年的读回。Go 定向测试、竞态检查和固定 SDK 回放通过。真实 Gateway 集群验收、独立实现审查、人工验收及源码交付待完成。 |
+| [8-e2b-paused-retention](../workitems/8-e2b-paused-retention/context.md) | v25 独立实现审查要求修改，发现 2 项高、4 项中等问题。Go 包测试、定向竞态检查和固定 SDK 回放通过。待修复、复审及真实 Gateway 集群验收。 |
 | [9-e2b-create-idempotency](../workitems/9-e2b-create-idempotency/context.md) | Issue #1129 设计 v4 对已成功创建、随后确认删除的 Sandbox 提议返回 404，保护期内继续去重。 |
