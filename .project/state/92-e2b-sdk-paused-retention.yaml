@@ -11,4 +11,12 @@ development:
   independent_review: not-performed
   evidence: workitems/92-e2b-sdk-paused-retention/context.md
 acceptance: {status: not-performed}
-delivery: {status: pending, source_pushed: false}
+delivery:
+  status: pr-open
+  source_pushed: true
+  source_remote: airanthem
+  source_commit: 5eff011b5283608dfaeca104dc468307af2bed36
+  pull_request: https://github.com/openkruise/agents/pull/1330
+  draft: false
+  merged: false
+  checked_at: '2026-12-07'

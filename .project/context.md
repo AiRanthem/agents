@@ -17,4 +17,4 @@
 | [8-e2b-paused-retention](../workitems/8-e2b-paused-retention/context.md) | 首片已扩大至 1572 行，包含 E2B 新旧格式读回与 Controller 暂停期限仲裁，在本地工作树待阅读。整包回归、定向竞态及固定 SDK 回放通过。完整 v25 的最终三项受影响路径定向复核通过。临时 Pod 消失且未留下运行证据时的保留期取舍待用户确认，真实集群和人工验收待完成。 |
 | [9-e2b-create-idempotency](../workitems/9-e2b-create-idempotency/context.md) | Issue #1129 正式设计 v1 已获用户批准，Qoder 独立设计评审 pass，用户授权登记为可实现状态。Manager 单次写入独立 Record CR，Infra 关联实例，E2B 动态重建响应。待源码实施授权。 |
 | [91-e2b-create-idempotency-proposal](../workitems/91-e2b-create-idempotency-proposal/context.md) | 英文 proposal 独立内容审阅通过，仅含该文档的 [PR #1322](https://github.com/openkruise/agents/pull/1322) 已开放，待上游维护者评审。 |
-| [92-e2b-sdk-paused-retention](../workitems/92-e2b-sdk-paused-retention/context.md) | 本地最小修复使 E2B 沙箱响应带两个必需的 JSON 空值。定向 Go 测试及 CI 同版本 Python SDK 回放已通过，源码待提交评审。 |
+| [92-e2b-sdk-paused-retention](../workitems/92-e2b-sdk-paused-retention/context.md) | 最小兼容修复已提交 [PR #1330](https://github.com/openkruise/agents/pull/1330)。定向 Go 测试及 CI 同版本 Python SDK 回放已通过，待上游评审和 GitHub 检查。 |

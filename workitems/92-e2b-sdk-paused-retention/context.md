@@ -8,8 +8,8 @@
 
 ## 验证
 
-- 本地代码差异仅在 `pkg/servers/e2b/models/sandbox.go`，新增 3 行。`git diff` 的 SHA-256 为 `c3580926890e417cbe1f4fd5a2eb5c79d91a9b69bfa427f2062801d131cca0d8`。
+- 源码差异仅在 `pkg/servers/e2b/models/sandbox.go`，新增 3 行。`git diff upstream/master...HEAD` 的 SHA-256 为 `c3580926890e417cbe1f4fd5a2eb5c79d91a9b69bfa427f2062801d131cca0d8`，与本地验证时一致。
 - 在源码工作树运行 `go test ./pkg/servers/e2b -run '^(TestDescribeSandbox.*|TestListSandboxes|TestConvertToE2BSandbox.*|TestCreateSandboxRetentionSemantics)$' -count=1`，通过。
 - 用 Go 的 `encoding/json` 序列化实际响应模型，再由 CI 同版本 Python SDK `e2b==2.67.1` 的 `SandboxDetail` 和 `ListedSandbox` 解析。两个模型均成功读取显式 `null`。分别移除任一字段时，两个模型都抛出对应的 `KeyError`。
 
-源码修改留在隔离工作树，待评审和提交。独立评审、人工验收和 GitHub E2E 尚待完成。
+2026-12-07，用户要求创建 PR。已签署并推送源码提交 `5eff011b5283608dfaeca104dc468307af2bed36` 至 `AiRanthem/agents:fix/e2b-sdk-paused-retention-261207`，并核对 [PR #1330](https://github.com/openkruise/agents/pull/1330) 的提交、文件和目标分支 `openkruise/agents:master`。PR 已开放，GitHub 检查排队或运行中。独立评审、人工验收和合并尚待完成。
