@@ -11,3 +11,13 @@
 这是首次整案批准。旧记录的 v1～v4 是先前发布的讨论稿，可从 Git 历史追溯（最后一稿 `af39c2a`）。
 
 2026-12-04，Qoder 在本轮独立只读会话中对正式设计 v1 的评审结论为 pass，未修改设计正文。用户随后要求“把评审结果写回需求9的记录，更新为可实现状态并提交推送。”，授权登记[本轮评审](records/design-review.md)及可实现状态，不构成源码实施、发布或人工验收授权。
+
+## Lease 与 Redis 选型取舍
+
+2026-12-07，用户在 Lease 方案讨论中决定接受 informer 的同步窗口。Lease 候选方案使用缓存处理已命中的 key，省去每次重试额外调用 Kubernetes `Create` 或 `Get` 的开销。
+
+旧 Lease 到期或被容量淘汰后，其他副本可能已用同一个 key 创建同名的新 Lease，而接收重试的副本还未处理到删除和新建事件。如果旧 Sandbox 仍可见，重试可能沿用旧 Lease 的 UID，返回上一轮的 Sandbox。该情况须同时遇到同名重建和副本缓存滞后，实际发生率尚未测量。[v1 评审记录里的同类场景](records/design-review.md)
+
+后续 Redis 方案若在请求路径直接读写负责该 key 的主节点，就没有 Manager 本地 informer 的这一同步窗口。将这个一致性差异与 API Server 请求成本一起作为选型依据，采用 Lease 时在对外文档中说明此限制。[Redis 复制机制](https://redis.io/docs/latest/operate/oss_and_stack/management/replication/)
+
+本节记录 Lease 候选方案中已确认的单项取舍。[正式设计 v1](spec.md)及其独立评审仍以原验收口径为准，Lease 修订待整体确认。
