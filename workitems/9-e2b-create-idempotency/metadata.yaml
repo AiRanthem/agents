@@ -1,7 +1,7 @@
 id: 9-e2b-create-idempotency
 title: E2B Sandbox 创建幂等
 kind: enhancement
-status: awaiting_review
+status: ready
 repository: agents
 created_at: '2026-12-04'
 recorded_by: Qoder
@@ -17,13 +17,23 @@ documents:
 design:
   file: spec.md
   version: 3
-  state: review-pending
+  state: implementable
   authors: [用户, Codex]
   spec_sha256: 37035f2c7b0350060bda552ddffe3d9ab4820220236da3b3cf9b6e258cf97ff1
   requirement_sha256: fb16c9a811132d84cf54d9a50b73a156bd9f4e6cf536ae5ae80641b562ae4ef5
   source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
   user_approval: {status: approved, source: decision.md, approved_at: '2026-12-07'}
-  review: {status: pending, version: 3}
+  review:
+    status: passed
+    version: 3
+    reviewer: Qoder
+    independent: true
+    reviewed_at: '2026-12-07'
+    project_candidate: 4a949da56ecbb1338688fb775f18417215baeded
+    spec_sha256: 37035f2c7b0350060bda552ddffe3d9ab4820220236da3b3cf9b6e258cf97ff1
+    requirement_sha256: fb16c9a811132d84cf54d9a50b73a156bd9f4e6cf536ae5ae80641b562ae4ef5
+    source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
+    report: records/design-review-v3.md
   previous_review:
     status: changes-required
     version: 2
@@ -37,4 +47,4 @@ design:
     requirement_sha256: 9b5f7016cc7193a6b50d638be9aab57bdfc01d8973be143cb294f3401896d03f
     source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
     report: records/design-review-v2.md
-  next_action: independent-design-review
+  next_action: await-implementation-authorization

@@ -12,6 +12,8 @@
 
 ## 历史批准与评审
 
+2026-12-07，Qoder 在本轮独立只读会话中对正式设计 v3 的评审结论为 pass，未修改设计正文。用户随后要求“登记 implementable”，授权登记[本轮评审](records/design-review-v3.md)及可实现状态；该登记不构成源码实施、发布或人工验收授权。
+
 2026-12-07，用户在确认改用 Lease、撞名策略、旧缓存窗口和紧急删除后回复“接受”，对应[正式设计 v2](https://github.com/AiRanthem/agents/blob/9e8029e8fa57b621b97c880cbcb79dd779e913ff/workitems/9-e2b-create-idempotency/spec.md)。独立 Astra 审查结论为 changes-required，见 [v2 审查报告](records/design-review-v2.md)。当时有效的完整决定保留在 [v2 批准记录](https://github.com/AiRanthem/agents/blob/9e8029e8fa57b621b97c880cbcb79dd779e913ff/workitems/9-e2b-create-idempotency/decision.md)。
 
 2026-12-04，用户批准[正式设计 v1](https://github.com/AiRanthem/agents/blob/9037fa77c8fe1add7bb547fc88f6ecadac081abe/workitems/9-e2b-create-idempotency/spec.md)。Qoder 在独立只读会话评审 v1 并给出 pass，用户随后授权登记和推送该结果。[v1 评审报告](records/design-review.md)对应独立 Record CR 设计。

@@ -15,6 +15,6 @@
 | [6-e2b-metadata-filter](../workitems/6-e2b-metadata-filter/context.md) | [PR #1291](https://github.com/openkruise/agents/pull/1291) 开放，GitHub 检查通过，Tide 待合并。工作树保留供跟进，独立实现审查和人工验收待完成。 |
 | [7-checkpoint-retry-and-auto-pause](../workitems/7-checkpoint-retry-and-auto-pause/context.md) | 用户确认 v9 热修审查通过，定向测试通过，已创建内部合并请求，待合入及人工验收。 |
 | [8-e2b-paused-retention](../workitems/8-e2b-paused-retention/context.md) | 首片已扩大至 1572 行，包含 E2B 新旧格式读回与 Controller 暂停期限仲裁，在本地工作树待阅读。整包回归、定向竞态及固定 SDK 回放通过。完整 v25 的最终三项受影响路径定向复核通过。临时 Pod 消失且未留下运行证据时的保留期取舍待用户确认，真实集群和人工验收待完成。 |
-| [9-e2b-create-idempotency](../workitems/9-e2b-create-idempotency/context.md) | Issue #1129 的 Lease 设计 v3 已获用户批准。新交付增加一次 Sandbox 完成写入，未交付实例默认 30 分钟回收。待独立复审，启用交付规则前需完成 Manager 网络策略编排。 |
-| [91-e2b-create-idempotency-proposal](../workitems/91-e2b-create-idempotency-proposal/context.md) | 基于 v1 的英文 proposal 独立内容审阅通过，已提交 [PR #1322](https://github.com/openkruise/agents/pull/1322)。待父项现行设计复审后同步上游文档。 |
+| [9-e2b-create-idempotency](../workitems/9-e2b-create-idempotency/context.md) | Issue #1129 的 Lease 设计 v3 已获用户批准，Qoder 独立设计评审 pass，用户授权登记为可实现状态。新交付增加一次 Sandbox 完成写入，未交付实例默认 30 分钟回收。启用交付规则前需完成 Manager 网络策略编排。待源码实施授权。 |
+| [91-e2b-create-idempotency-proposal](../workitems/91-e2b-create-idempotency-proposal/context.md) | 基于 v1 的英文 proposal 独立内容审阅通过，已提交 [PR #1322](https://github.com/openkruise/agents/pull/1322)。父项 v3 已通过独立设计评审，待同步上游文档。 |
 | [92-e2b-sdk-paused-retention](../workitems/92-e2b-sdk-paused-retention/context.md) | 最小兼容修复已提交 [PR #1330](https://github.com/openkruise/agents/pull/1330)。定向 Go 测试及 CI 同版本 Python SDK 回放已通过，待上游评审和 GitHub 检查。 |

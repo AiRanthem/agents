@@ -1,6 +1,6 @@
 # 工作项 9 上下文
 
-2026-12-07，用户批准[正式设计 v3](spec.md)。Manager 继续以 Lease 裁决创建占用，所有新交付增加一次 Sandbox 完成写入，默认 30 分钟回收待交付实例。[决定](decision.md)记录批准来源。v3 待独立复审，网络策略编排下沉是启用交付规则的前置条件。源码实现、集群验证和人工验收均尚未开始。
+2026-12-07，用户批准[正式设计 v3](spec.md)。Manager 继续以 Lease 裁决创建占用，所有新交付增加一次 Sandbox 完成写入，默认 30 分钟回收待交付实例。[决定](decision.md)记录批准来源。Qoder 在同日独立只读会话中完成 v3 评审，结论为 pass，见 [v3 审查报告](records/design-review-v3.md)；用户随后授权登记为可实现状态。网络策略编排下沉仍是启用交付规则的前置条件。源码实现、集群验证和人工验收均尚未开始，下一步等待源码实施授权。
 
 ## 设计依据
 
@@ -10,7 +10,7 @@
 - 单集群内的 Lease 记录数取决于保护窗口内新增的不同 key 数与清理积压。每轮正常产生一次 Lease 创建和一次删除。每个成功的新交付另有一次 Sandbox 完成写入。1 万条是讨论时的容量算例，吞吐上限、实际时钟偏差及现网待交付耗时分布尚待验证。[ACK 单集群容量限制](https://help.aliyun.com/zh/ack/product-overview/limits)
 - 新增完成标记的 List 和 Connect 收益由 `completion_benefits` 子代理作只读源码核查。现有 List 和 Describe 会将 `Provisioning` 映射成 `running`，Connect 已按底层状态拒绝 `Provisioning`。进入 Running 后，创建后处理仍可能在执行。完成标记可统一管理面的初次交付边界，实际连接仍取决于当时的路由和鉴权。该核查用于设计探索，独立评审另行记录。[状态映射](https://github.com/openkruise/agents/blob/e607a483c021fbb2ae4249743f13c07065a0a10f/pkg/servers/e2b/sandbox.go#L170-L178) · [Connect 测试](https://github.com/openkruise/agents/blob/e607a483c021fbb2ae4249743f13c07065a0a10f/pkg/servers/e2b/services_test.go#L2583-L2607)
 
-Qoder 的 pass 对应 [v1 审查对象](https://github.com/AiRanthem/agents/blob/9037fa77c8fe1add7bb547fc88f6ecadac081abe/workitems/9-e2b-create-idempotency/spec.md)，见 [v1 审查报告](records/design-review.md)。用户指定的 `gpt-6.2-astra / xhigh` 子代理独立审查 [v2](https://github.com/AiRanthem/agents/blob/9e8029e8fa57b621b97c880cbcb79dd779e913ff/workitems/9-e2b-create-idempotency/spec.md)，结论为 changes-required，见 [v2 审查报告](records/design-review-v2.md)。v3 采用待交付完成记录和 409／422 规则处理两项发现，并调整缓存到期与清理流程，复审按新设计证据判断。创建源码工作树时按项目约定刷新上游，核对设计和网络策略前置条件的适用性。
+Qoder 的 pass 对应 [v1 审查对象](https://github.com/AiRanthem/agents/blob/9037fa77c8fe1add7bb547fc88f6ecadac081abe/workitems/9-e2b-create-idempotency/spec.md)，见 [v1 审查报告](records/design-review.md)。用户指定的 `gpt-6.2-astra / xhigh` 子代理独立审查 [v2](https://github.com/AiRanthem/agents/blob/9e8029e8fa57b621b97c880cbcb79dd779e913ff/workitems/9-e2b-create-idempotency/spec.md)，结论为 changes-required，见 [v2 审查报告](records/design-review-v2.md)。v3 采用待交付完成记录和 409／422 规则处理两项发现，并调整缓存到期与清理流程；Qoder 于 2026-12-07 独立复审通过，见 [v3 审查报告](records/design-review-v3.md)。创建源码工作树时按项目约定刷新上游，核对设计和网络策略前置条件的适用性。
 
 ## 子需求
 
