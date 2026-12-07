@@ -1,0 +1,14 @@
+id: 92-e2b-sdk-paused-retention
+status: awaiting_review
+development:
+  status: implemented
+  repository: agents
+  branch: fix/e2b-sdk-paused-retention-261207
+  worktree: worktrees/92-e2b-sdk-paused-retention
+  baseline_commit: a513de8c965b316ffa28cb5786894996abdcfec5
+  diff_sha256: c3580926890e417cbe1f4fd5a2eb5c79d91a9b69bfa427f2062801d131cca0d8
+  verification: passed-targeted-tests-and-sdk-replay
+  independent_review: not-performed
+  evidence: workitems/92-e2b-sdk-paused-retention/context.md
+acceptance: {status: not-performed}
+delivery: {status: pending, source_pushed: false}

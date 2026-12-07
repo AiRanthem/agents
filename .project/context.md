@@ -6,7 +6,7 @@
 
 原工作项 `1-gateway-wakeup-lifecycle` 于 2026-11-03 迁入“IM 自动唤醒”项目。用户于 2026-12-04 确认由本项目工作项 8 承接其需求，原项结项，旧工作树及未提交改动已清理。本项目继续保留原编号 1。[原工作项结项记录](https://github.com/AiRanthem/agents/commit/18bd407ad35c28b3a4fe703d19151540874a093d)
 
-## 工作项状态（最近更新于 2026-12-04）
+## 工作项状态（最近更新于 2026-12-07）
 
 | 工作项 | 当前进展 |
 | --- | --- |
@@ -17,3 +17,4 @@
 | [8-e2b-paused-retention](../workitems/8-e2b-paused-retention/context.md) | 首片已扩大至 1572 行，包含 E2B 新旧格式读回与 Controller 暂停期限仲裁，在本地工作树待阅读。整包回归、定向竞态及固定 SDK 回放通过。完整 v25 的最终三项受影响路径定向复核通过。临时 Pod 消失且未留下运行证据时的保留期取舍待用户确认，真实集群和人工验收待完成。 |
 | [9-e2b-create-idempotency](../workitems/9-e2b-create-idempotency/context.md) | Issue #1129 正式设计 v1 已获用户批准，Qoder 独立设计评审 pass，用户授权登记为可实现状态。Manager 单次写入独立 Record CR，Infra 关联实例，E2B 动态重建响应。待源码实施授权。 |
 | [91-e2b-create-idempotency-proposal](../workitems/91-e2b-create-idempotency-proposal/context.md) | 英文 proposal 独立内容审阅通过，仅含该文档的 [PR #1322](https://github.com/openkruise/agents/pull/1322) 已开放，待上游维护者评审。 |
+| [92-e2b-sdk-paused-retention](../workitems/92-e2b-sdk-paused-retention/context.md) | 本地最小修复使 E2B 沙箱响应带两个必需的 JSON 空值。定向 Go 测试及 CI 同版本 Python SDK 回放已通过，源码待提交评审。 |

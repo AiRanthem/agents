@@ -1,0 +1,14 @@
+id: 92-e2b-sdk-paused-retention
+title: E2B SDK 暂停保留期响应兼容
+kind: fix
+status: awaiting_review
+repository: agents
+created_at: '2026-12-07'
+recorded_by: Codex
+depends_on: []
+fixes: []
+split_from: null
+archived: false
+documents:
+  requirement: requirement.md
+  context: context.md
