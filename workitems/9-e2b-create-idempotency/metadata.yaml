@@ -24,8 +24,15 @@ design:
   source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
   user_approval: {status: approved, source: decision.md, approved_at: '2026-12-07'}
   review:
-    status: not-performed
+    status: changes-required
     version: 2
+    reviewer: lease_v2_review
+    model: gpt-6.2-astra
+    reasoning_effort: xhigh
+    independent: true
+    reviewed_at: '2026-12-07'
+    project_candidate: 9e8029e8fa57b621b97c880cbcb79dd779e913ff
+    report: records/design-review-v2.md
   previous_review:
     status: passed
     reviewer: Qoder
@@ -36,4 +43,4 @@ design:
     requirement_sha256: 27f48e7d33b3c3b5bf37c0a48f746f438f1d41987b43b6fc9d6934ba19def3cb
     source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
     report: records/design-review.md
-  next_action: await-independent-design-review
+  next_action: address-design-review-findings

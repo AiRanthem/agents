@@ -7,7 +7,16 @@ design:
   approval_source: workitems/9-e2b-create-idempotency/decision.md
   spec_sha256: 26260325474cf3366ba2e8c832a2f8da1010af30630453b5d63770226c91da4b
   requirement_sha256: 9b5f7016cc7193a6b50d638be9aab57bdfc01d8973be143cb294f3401896d03f
-  independent_review: {version: 2, status: not-performed}
+  independent_review:
+    version: 2
+    status: changes-required
+    reviewer: lease_v2_review
+    model: gpt-6.2-astra
+    reasoning_effort: xhigh
+    independent: true
+    reviewed_at: '2026-12-07'
+    project_candidate: 9e8029e8fa57b621b97c880cbcb79dd779e913ff
+    report: workitems/9-e2b-create-idempotency/records/design-review-v2.md
   previous_independent_review:
     version: 1
     status: passed
@@ -18,7 +27,7 @@ design:
     source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
     report: workitems/9-e2b-create-idempotency/records/design-review.md
   source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
-  next_action: await-independent-design-review
+  next_action: address-design-review-findings
 development: {status: not-started}
 acceptance: {status: not-performed}
 delivery: {status: not-started}
