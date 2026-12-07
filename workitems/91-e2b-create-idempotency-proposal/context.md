@@ -2,7 +2,7 @@
 
 2026-12-04，用户要求给需求 9 新建子需求，用 `explain-design` 将已经完成的设计写成 proposal，先单独提交 PR 评审。
 
-文档依据为父项[正式设计 v1](https://github.com/AiRanthem/agents/blob/9037fa77c8fe1add7bb547fc88f6ecadac081abe/workitems/9-e2b-create-idempotency/spec.md)、[v1 用户批准记录](https://github.com/AiRanthem/agents/blob/9037fa77c8fe1add7bb547fc88f6ecadac081abe/workitems/9-e2b-create-idempotency/decision.md)和 [Qoder 独立设计评审](../9-e2b-create-idempotency/records/design-review.md)。[父项现行设计](../9-e2b-create-idempotency/spec.md)已修订为 v3，本子项的现有 proposal 对应 v1。
+文档依据为父项[正式设计 v1](https://github.com/AiRanthem/agents/blob/9037fa77c8fe1add7bb547fc88f6ecadac081abe/workitems/9-e2b-create-idempotency/spec.md)、[v1 用户批准记录](https://github.com/AiRanthem/agents/blob/9037fa77c8fe1add7bb547fc88f6ecadac081abe/workitems/9-e2b-create-idempotency/decision.md)和 [Qoder 独立设计评审](../9-e2b-create-idempotency/records/design-review.md)。[父项现行设计](../9-e2b-create-idempotency/spec.md)已修订为 v3；本子项的 proposal 已于 2026-12-07 更新为 v3。
 
 ## 文档与审查
 
@@ -15,3 +15,9 @@ Codex 用 `explain-design` 编写英文 proposal `docs/proposals/20261204-e2b-cr
 工作树 `worktrees/91-e2b-create-idempotency-proposal` 从当日刷新并核验的 `upstream/master` 创建。分支 `doc/e2b-create-idempotency-proposal-261204` 已推送到 `AiRanthem/agents` 并设置跟踪，远端分支与上述审查提交一致。
 
 [PR #1322](https://github.com/openkruise/agents/pull/1322) 已提交至 `openkruise/agents:master`，仅包含该英文 proposal，关联 Issue #1129。截至 2026-12-04，PR 开放并等待上游维护者评审。保留工作树供跟进。
+
+## v3 更新
+
+2026-12-07，按[父项正式设计 v3](../9-e2b-create-idempotency/spec.md)更新英文 proposal，并把 PR 描述改写为当前设计。分支从 `e607a483c021fbb2ae4249743f13c07065a0a10f` 变基到刷新并核验的 `upstream/master` 提交 `0ab2c8a0a655234f11726cd31822458964da2bd4`；变基后原提交为 `25d801650`，更新提交为 `4eb6e8c5d573a9ee1c9e08b4607342b4d3009021`。上游 `e607a483..0ab2c8a0a` 对创建、交付和可见性路径只有 Clone 指标与错误处理归一化、响应字段新增等改动，未改变 proposal 的假设。
+
+proposal 现在描述 Lease 占用、Sandbox 交付完成写入、409／422 结果、24 小时保留与 30 分钟待交付回收，并新增 "The cost and benefit of the delivery-completion write" 一节：说明一次 PATCH 的写入量（带 key 冷启动或 Clone 9→10，热领取 11→12）、为何 Ready、绑定标记和 Lease 都不能替代完成记录，以及替代方案的成本比较。PR #1322 已更新到该提交，描述同步改写。v1 的独立内容审阅仍对应旧版本；当前 revision 尚未独立评审。
