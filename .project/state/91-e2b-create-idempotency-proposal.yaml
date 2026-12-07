@@ -7,16 +7,16 @@ development:
   worktree: worktrees/91-e2b-create-idempotency-proposal
   baseline_commit: 0ab2c8a0a655234f11726cd31822458964da2bd4
   proposal_path: docs/proposals/20261204-e2b-create-idempotency.md
-  proposal_sha256: 6a8b236b94150da08f2eee29d546ba087e91b86162b939046c38595c93ab8583
+  proposal_sha256: 836dfc179f93c251266fb3f4f356ff00590acdeb51d334b36a41f39f713180d9
   verification: passed-document-checks
-  independent_review: not-performed-for-v3
+  independent_review: passed-content-review-v3
   evidence: workitems/91-e2b-create-idempotency-proposal/context.md
 acceptance: {status: not-performed}
 delivery:
   status: pr-open
   source_pushed: true
   source_remote: airanthem
-  source_commit: 4eb6e8c5d573a9ee1c9e08b4607342b4d3009021
+  source_commit: cbad3fd466338ad3b5e0be2f19697914ea7be1d5
   pull_request: https://github.com/openkruise/agents/pull/1322
   draft: false
   merged: false

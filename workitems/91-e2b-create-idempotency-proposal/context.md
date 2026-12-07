@@ -20,4 +20,6 @@ Codex 用 `explain-design` 编写英文 proposal `docs/proposals/20261204-e2b-cr
 
 2026-12-07，按[父项正式设计 v3](../9-e2b-create-idempotency/spec.md)更新英文 proposal，并把 PR 描述改写为当前设计。分支从 `e607a483c021fbb2ae4249743f13c07065a0a10f` 变基到刷新并核验的 `upstream/master` 提交 `0ab2c8a0a655234f11726cd31822458964da2bd4`；变基后原提交为 `25d801650`，更新提交为 `4eb6e8c5d573a9ee1c9e08b4607342b4d3009021`。上游 `e607a483..0ab2c8a0a` 对创建、交付和可见性路径只有 Clone 指标与错误处理归一化、响应字段新增等改动，未改变 proposal 的假设。
 
-proposal 现在描述 Lease 占用、Sandbox 交付完成写入、409／422 结果、24 小时保留与 30 分钟待交付回收，并新增 "The cost and benefit of the delivery-completion write" 一节：说明一次 PATCH 的写入量（带 key 冷启动或 Clone 9→10，热领取 11→12）、为何 Ready、绑定标记和 Lease 都不能替代完成记录，以及替代方案的成本比较。PR #1322 已更新到该提交，描述同步改写。v1 的独立内容审阅仍对应旧版本；当前 revision 尚未独立评审。
+proposal 现在描述 Lease 占用、Sandbox 交付完成写入、409／422 结果、24 小时保留与 30 分钟待交付回收，并新增 "The cost and benefit of the delivery-completion write" 一节：说明一次 PATCH 的写入量（带 key 冷启动或 Clone 9→10，热领取 11→12）、为何 Ready、绑定标记和 Lease 都不能替代完成记录，以及替代方案的成本比较。PR #1322 已更新到该提交，描述同步改写。v1 的独立内容审阅仍对应旧版本。
+
+2026-12-07 补充：按 `explain-design` 技能重写 proposal，使其成为面向不熟悉仓库读者的自包含说明，保留 v3 设计契约与成本收益论证。独立子代理先独立阅读草稿，再对照 v3 设计、决定与基线 `e607a483` 源码核对，发现 5 项 material（网络策略前置的角色表述、完成标记与 Lease 的因果归属、后续轮次绝对化、Issue #1129 许可无据、SHA‑256 概率条件）和 2 项 stylistic；修订后复核全部解决，未发现新 material 问题。英文文档更新提交为 `cbad3fd466338ad3b5e0be2f19697914ea7be1d5`，PR #1322 描述同步修正。该内容评审针对说明文的可读性与忠实性，不等于独立设计评审。
