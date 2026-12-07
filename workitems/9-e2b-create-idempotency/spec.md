@@ -1,77 +1,76 @@
 ---
-design_version: 2
+design_version: 3
 design_status: review-pending
 ---
 
-# E2B Sandbox 创建幂等 · 正式设计 v2
+# E2B Sandbox 创建幂等 · 正式设计 v3
 
-## 摘要
+## 目标
 
-- Manager 用一条内置 Kubernetes Lease 占用一个 `(team, key)`。每轮只有确认创建 Lease 成功的请求才能启动建箱。
-- 同 key 的常见重试从 informer 找占用记录，按 Lease UID 查询关联 Sandbox 并重建响应。Lease 同名重建后，缓存滞后的副本可能短时间返回上一轮的结果。
-- Lease 默认保留 24 小时，容量压力下可提前回收。紧急删除同样结束这一轮保护，运维须先核对原文，再带 UID 和资源版本前提删除。
+当客户端收不到创建响应时，同一身份可以用原 key 继续查询，在一轮占用期间最多启动一轮同步 Claim 或 Clone。新交付的 Sandbox 在初始化、挂载和请求要求的网络策略资源创建等必要步骤成功后统一发布。幂等重试、List 和 Connect 使用同一份交付完成记录。
 
-## 背景
+## 入口与分层
 
-客户端可能在服务端已经开始创建 Sandbox 后丢失响应。普通团队可以用 `Sandbox.create(template="base", idempotency_key="order-42")` 发起创建，再用同一个 key 安全重试。一次占用至多启动一轮现有同步创建流程，覆盖模板 Claim 和检查点 Clone，并沿用各自的分配尝试、配额准入、网络配置和失败清理。
-
-Lease 已提供同名创建裁决、对象 UID 和创建时间，足以承载一次写入的占用记录。Manager 在普通重试中用 informer 降低 API Server 请求量，代价是接受回收后的同步窗口。[Kubernetes Lease API](https://kubernetes.io/docs/reference/kubernetes-api/coordination/lease-v1/)
-
-## 设计终态
-
-### 入口与职责
-
-`POST /v2/sandboxes`、`POST /sandboxes` 及其 `/kruise/api` 别名共用同一 key 空间。省略 Header 的请求沿用普通创建。携带 `Idempotency-Key` 时，E2B 沿用服务就绪检查和鉴权。Header 只能有一个值，由 1～255 个小写 ASCII 字母、数字或连字符组成。空值、多值或非法格式返回 400。普通团队可以使用该功能，admin 使用时返回 403，关闭鉴权时的匿名身份和按现有规则归入 admin 的旧凭据也适用此限制。
+`POST /v2/sandboxes`、`POST /sandboxes` 及其 `/kruise/api` 别名共用创建 key 空间。E2B 沿用就绪检查和鉴权。可选的 `Idempotency-Key` Header 必须只有一个值，由 1～255 个小写 ASCII 字母、数字或连字符组成。空值、多值或非法格式返回 400。普通团队可以使用该 Header。admin、归入 admin 的旧凭据及关闭鉴权时的匿名身份携带该 Header 返回 403。省略 Header 时直接走同一套交付流程。
 
 | 边界 | 职责 |
 | --- | --- |
-| E2B API | 解析 Header 和请求参数，确定调用方与参数匹配语义，映射 Manager 的结果和重试提示。 |
-| Manager | 按规范团队名和 key 原子占用 Lease，核对原文、首次 API key ID 和参数摘要，管理保护期与回收。 |
-| Infra | 在 Claim、Clone 原有的绑定或创建写入中关联可选的 `recordID`，并提供按该标识查询 `infra.Sandbox` 的能力。具体 Infra 将观察结果映射为中立状态。 |
+| E2B API | 解释 Header、调用方和创建参数，将规范团队名作为 `group`，映射 Manager 结果及重试提示。 |
+| Manager | 以协议无关的 `group` 和 key 裁决占用，编排创建及交付，管理 Lease 和待交付实例的回收。 |
+| Infra | 在原有绑定或创建写入中登记待交付信息，按指定的 Sandbox 身份记录完成、读取关联结果并执行有删除前提的回收。对上暴露协议无关的结果。 |
+| Sandbox Controller | 按 Sandbox 生命周期契约调谐 Pod 和生命周期状态。 |
 
-### 存储、占用与关联
+Manager 的创建成功边界包含请求要求的网络策略资源创建。现有 E2B 路径在 Manager 返回后还会创建 `TrafficPolicy`，失败时清理 Sandbox。将这段编排移到 Manager 单独交付，并作为启用本设计交付标记和可见性规则的前置条件。完成记录以策略资源成功创建为准，网关及网络控制面仍按各自的同步机制处理实际流量。 [现有网络策略后处理](https://github.com/openkruise/agents/blob/e607a483c021fbb2ae4249743f13c07065a0a10f/pkg/servers/e2b/create.go#L217-L234) · [策略资源写入](https://github.com/openkruise/agents/blob/e607a483c021fbb2ae4249743f13c07065a0a10f/pkg/sandbox-manager/infra/sandboxcr/network.go#L169-L199)
 
-每个 `(team, key)` 对应一条 `coordination.k8s.io/v1` Lease。承接同一部署创建流量的 Manager 副本使用同一个 Kubernetes 集群和专用命名空间。对幂等 Lease 新增的删除权限限定在该命名空间，Lease 使用专用名称前缀和用途标签供回收筛选。跨副本保护要求所有承接创建请求的 Manager 都识别该 Header 并共享此占用范围。
+## Lease 占用
 
-Lease 名称由规范团队名和 key 的无歧义编码计算完整 SHA‑256 后得出。Annotations 只保存团队名、key 原文、首次 API key ID 和参数摘要。`metadata.uid` 是本轮 `recordID`，`metadata.creationTimestamp` 是占用时间。占用记录每轮一次 Create、一次 Delete。对外错误和日志使用脱敏信息，完整 key 由具备专用命名空间读取权限的主体核对。
+承接同一部署创建流量的 Manager 副本都执行这套占用规则，并共享一个 Kubernetes 集群及专用命名空间。每个 `(group, key)` 对应一条内置 `coordination.k8s.io/v1` Lease，名称由无歧义编码后的二元组计算完整 SHA‑256 得出。Annotations 保存 group、key 原文、原调用方的 API key ID、参数摘要和创建时生效的保留时长。`metadata.uid` 是本轮标识，`metadata.creationTimestamp` 是占用时间。Lease 使用专用名称前缀及用途标签，新增删除权限限定在该命名空间。运维以专用命名空间的读取权限核对原文，对外响应和 API、代理日志对幂等记录信息脱敏。正常情况下每轮一次 Create，回收时一次 Delete。 [Kubernetes Lease API](https://kubernetes.io/docs/reference/kubernetes-api/coordination/lease-v1/)
 
-Manager 先查 informer。命中且团队与 key 原文相符时直接处理该记录，无需为此次重试读写 API Server 上的 Lease。未命中或缓存中的原文不同，尝试一次同名 `Create`。只有确认 `Create` 成功的一方取得建箱执行权。写入结果不明时，本次请求返回服务错误，已写入的 Lease 按正常规则保留和回收。
+Manager 先查 informer。缓存中的原文相符且记录有效时，处理该记录。未命中、已到期或原文不同则尝试一次同名 Create。只有确认 Create 成功的一方可以启动建箱。写入结果不明时返回服务错误，若 Lease 已写入则按正常期限保留。
 
-只有 `Create` 返回 `AlreadyExists` 时，Manager 才通过 `APIReader.Get` 按名读取当前 Lease。读取失败、对象已回收或记录缺少必要字段时返回普通 503。只有确认当前同名 Lease 保存的团队名或 key 原文不同时，返回碰撞专用的 503 和 `Should-Retry: false`，提示本次请求未启动建箱，请用另一个 `Idempotency-Key`。原 Lease 继续受保护。按均匀分布估算，同时保留 1 万个不同 `(team, key)` 时，任意两组完整 SHA‑256 摘要撞名的概率约为 4.3 × 10⁻⁷⁰。对外文档说明该概率假设和恢复方式。
+仅在 Create 返回 `AlreadyExists` 时，才通过 `APIReader.Get` 按名读取当前 Lease。读取失败、对象已回收或必要字段缺失时返回普通 503。当前对象已到期并等待回收时，返回可重试的 503。确认当前有效的同名 Lease 保存了不同的 group 或 key 原文时，返回碰撞专用的 503 和 `Should-Retry: false`，提示本次请求尚未启动建箱，可以换另一个 key。原 Lease 继续保护其对应请求。假定摘要均匀分布，同时持有 1 万个不同二元组时，任意两组完整 SHA‑256 撞名的概率约为 4.3 × 10⁻⁷⁰。对外文档说明该估算及恢复方式。
 
-原文相符时先检查首次 API key ID，再比较摘要。摘要涵盖创建接口识别且影响创建的参数，包括来源 ID 和创建扩展。等价 JSON 对象的字段顺序、路由别名、追踪 ID 以及服务端本次生成的值均不影响匹配。两项校验通过后查询 Infra，来源模板或检查点后来是否存在不影响此查询。
+原文相符时，先检查原调用方，再比较参数摘要。摘要涵盖创建接口识别且影响创建的参数，包括来源和创建扩展。路由别名、等价 JSON 的字段顺序、追踪 ID 和本次生成的服务端值按同一请求处理。校验通过后按当前轮次查询结果，首次所用模板或检查点后来消失时仍可查询。
 
-在 sandboxcr 中，`recordID` 随原有的 Sandbox 绑定或创建写入建立关联。重试按索引查询对应实例，继续遵守现有的资源身份、owner 和可见性规则。其他 Infra 可在各自后端建立并查询同样的联系，Lease 的读写由 Manager 负责。
+## Sandbox 交付完成
 
-### 匹配重试的响应
+Manager 发起新交付时计算本次创建的待交付截止时间，同时遵守调用方取消及更短的显式创建超时。现有绑定或创建写入一并标记待交付并保存截止时间，带 key 时附上本轮 Lease UID。所有新 Claim 和 Clone 都用这个边界，包括不带 key 的请求。已交付的存量实例沿用原有识别规则。Sandbox Controller 的生命周期状态仍用于判断当前运行健康。
+
+同一轮沿用现有的分配、配额准入、内部重试和失败清理。只有最终成功交付的 Sandbox 才写完成记录。Manager 等所有必要步骤成功后，由 sandboxcr 在同一个 Sandbox 上追加一次有身份前提的写入，将待交付改为已交付，并保留原 Lease UID。该写入须匹配同一个 Sandbox UID 和本次待交付状态，且对象尚未进入删除。只有确认完成记录已提交，首次请求才能返回 201。失败的内部尝试 A 即使已就绪或保留作诊断，也缺少完成记录。成功交付 B 后，同 key 重试才能按 B 重建结果。 [Claim 后处理](https://github.com/openkruise/agents/blob/e607a483c021fbb2ae4249743f13c07065a0a10f/pkg/lifecycle/claim/engine.go#L415-L519) · [内部重试用例](https://github.com/openkruise/agents/blob/e607a483c021fbb2ae4249743f13c07065a0a10f/pkg/sandbox-manager/infra/sandboxcr/claim_test.go#L2474-L2496)
+
+这次写入让其他副本在重启后或首次响应丢失时仍可判断哪一台 Sandbox 已交付。打开流量鉴权时，重试还要按现有签发条件成功取得 Gateway JWT 才能返回完整的 201。标记提交后，两个 HTTP 响应各自发送，因此客户端可能先收到重试的 201。两个成功响应都晚于创建步骤完成并指向同一实例。 [JWT 签发条件](https://github.com/openkruise/agents/blob/e607a483c021fbb2ae4249743f13c07065a0a10f/pkg/sandbox-manager/traffic_token.go#L258-L273) · [HTTP 写响应](https://github.com/openkruise/agents/blob/e607a483c021fbb2ae4249743f13c07065a0a10f/pkg/servers/web/framework.go#L162-L172)
+
+E2B 对新交付的 Sandbox 使用完成标记作为 List、Describe 和 Connect 的交付门槛。待交付的实例从 List 中过滤，Describe 和 Connect 按现有不可见实例口径处理，Connect 此时也不会修改其超时。只有已交付且当前确实处于 Running 的新实例才在 List 中呈现为 `running`。这消掉原先把 Provisioning 呈现为 `running`、以及运行时仍在初始化或挂载的窗口。连接仍按实例的当前生命周期、路由和鉴权来判断。原有 Delete 和内部清理路径可匹配待交付资源。 [当前 List 过滤](https://github.com/openkruise/agents/blob/e607a483c021fbb2ae4249743f13c07065a0a10f/pkg/servers/e2b/list.go#L184-L205) · [当前 Connect](https://github.com/openkruise/agents/blob/e607a483c021fbb2ae4249743f13c07065a0a10f/pkg/servers/e2b/pause_resume.go#L303-L351)
+
+每个成功的新交付增加一次 Sandbox PATCH 和一次在首次成功响应前的 API Server 往返。同 key 重试按缓存查询。按单 Pod、自然到期的业务对象写入算例，计入 Sandbox Controller、Pod 回收和 Lease 的创建及回收，带 key 的冷启动或 Clone 从 9 次增至 10 次，增幅 11.1%。热领取计入池内预热，从 11 次增至 12 次，增幅 9.1%。无 key 的新交付同样增加 1 次，分母各少 2 次 Lease 写入。实际状态更新、watch 扇出、事件和 Pod 生命周期写入随部署和用法而变，百分比是源码场景估算。 [Sandbox 哈希和状态写入](https://github.com/openkruise/agents/blob/e607a483c021fbb2ae4249743f13c07065a0a10f/pkg/controller/sandbox/sandbox_controller.go#L713-L739) · [Pod 创建](https://github.com/openkruise/agents/blob/e607a483c021fbb2ae4249743f13c07065a0a10f/pkg/controller/sandbox/core/common_control.go#L127-L158) · [Kubernetes watch 扇出](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/#execution-time-tweaks-for-watch-requests)
+
+## 匹配重试的响应
 
 | 观察到的事实 | 调用方得到的结果 |
 | --- | --- |
-| 同团队其他 API key ID 命中 | 403，响应保护原请求参数、实例和令牌。 |
+| 同 group 其他 API key ID 命中 | 403，保护原请求参数、实例和令牌。 |
 | 原调用方使用不同参数 | 409，`idempotency_request_mismatch`，`Should-Retry: false`。 |
-| Infra 找到按现有规则可返回的关联 Sandbox | 201，根据当前信息重建响应。envd token 沿用已有读取方式。流量鉴权开启时按既有策略重签 Gateway JWT，返回相应到期时间，旧 JWT 保留原有效期。 |
-| Infra 明确报告仍在创建 | 409，`idempotency_in_progress`，`Should-Retry: true`。 |
-| Infra 报告创建结果未知 | 从 Lease 创建起，不足 75 秒返回上述进行中 409，达到或超过 75 秒返回 422，`idempotency_outcome_unknown`，`Should-Retry: false`。 |
-| 能确认关联 Sandbox 已删除 | 404，`Should-Retry: false`。消息说明，在这轮 key 保护仍有效时，应使用新 key 发起独立创建。 |
-| 查询后端暂不可用 | 503，保留占用，本次重试结束。 |
+| 找到本轮已交付且当前可返回的 Sandbox | 201，按当前信息重建响应。按现有方式读取 envd token；需要流量鉴权时先按现有规则签发 JWT。 |
+| 可以确认原请求仍在创建，或正在等待可确认的就绪条件 | 409，`idempotency_in_progress`，`Should-Retry: true`。 |
+| 查不到本轮可交付结果，包括关联 Sandbox 已删除 | 自 Lease 创建起不足 75 秒，返回上述进行中 409。达到或超过 75 秒且结果仍未知，返回 422，`idempotency_outcome_unknown`，`Should-Retry: false`。若后来查到有效的已交付结果，可以返回 201。 |
+| 查询后端暂不可用 | 503，保留占用。 |
 
-75 秒只用于重试时解释未知结果。首次请求仍返回现有创建流程的实际业务结果。仅持有 Lease 或查不到 Sandbox 时，只有获得明确的删除证据才能返回 404。重试沿用现有 Sandbox 可见性判断，因而可能在部分后处理完成前看到实例。
+75 秒用于解释重试时的未知结果。无论查不到实例还是确认已删除，相同 key 在保留期内都只查询该轮结果。首次请求仍按实际业务结果返回。完成记录写入失败或提交结果不明时，首次请求返回服务错误，带 key 的创建保留原占用。若写入实际已提交，其他副本观察到后可以返回 201。
 
-本设计提供同一轮的请求去重和当前状态查询。E2B 上游另要求重放首次已完成的状态码和响应体，并允许明确可安全重试的失败在保留期内用原 key 再尝试一次。这两项属于对外需说明的兼容性差异。[E2B OpenAPI](https://github.com/e2b-dev/E2B/blob/main/spec/openapi.yml#L5084-L5098)
+本设计提供请求去重和基于已交付实例当前状态的响应。上游同时要求原始状态码和响应体的重放，以及安全失败后用原 key 再尝试，这两项列为兼容性差异。 [E2B OpenAPI](https://github.com/e2b-dev/E2B/blob/main/spec/openapi.yml#L5084-L5098)
 
-### 回收、紧急删除与选型取舍
+## 到期与回收
 
-保护期和 `maxRecords` 由部署全局配置。默认自 Lease 创建起保护 24 小时，重试不续期。主副本按 informer 中 Lease 的创建时间处理到期记录。超过容量软上限时仍接收新 key，从最老的记录开始回收。已成功提交但缓存尚未观察到的删除计入回收结果，避免重复按同一批已删除记录计算积压。自动删除使用 UID 和 `resourceVersion` 前提。
+Manager 复用现有主副本选举运行回收循环。失去主身份时停止发起回收。Config Secret 热加载 Lease 保留时长和待交付期限，使用创建时记录的值判断各对象，热更新后的值应用于新轮次及新交付。配置变更期间，同一个对象始终按其记录的截止时间处理。 [Manager 选主](https://github.com/openkruise/agents/blob/e607a483c021fbb2ae4249743f13c07065a0a10f/pkg/sandbox-manager/leader.go#L124-L164) · [Config Secret 热加载](https://github.com/openkruise/agents/blob/e607a483c021fbb2ae4249743f13c07065a0a10f/pkg/servers/e2b/core.go#L200-L225)
 
-紧急删除一个 key 时，运维使用已知的规范团队名和 key 计算 Lease 名称，读取对象并核对 annotations 中的两项原文，再带上读取到的 UID 和 `resourceVersion` 删除。如果同名对象已经换成新一轮，删除前提会失败，需以当前对象重新核对。自动回收或紧急删除都只结束该轮幂等保护，原 Sandbox 和进行中的创建继续按各自生命周期运行。之后相同 key 可以取得新一轮占用。[Kubernetes 删除前提](https://kubernetes.io/docs/reference/kubernetes-api/definitions/preconditions-v1-meta/)
+- **Lease 保留期默认 24 小时。** 重试使用原期限。各副本从缓存中的创建时间和保留时长判断是否到期。主副本在到期后留出覆盖正常副本间时钟偏差的缓冲，再用 UID 和 `resourceVersion` 前提删除。逻辑到期到物理删除之间，若 API Server 确认旧 Lease 仍在，返回可重试的 503。物理删除后，只有确认同名 Create 成功的请求可以启动新一轮。容量压力按集群容量规划处理，自动回收按自然到期执行。
+- **待交付期限默认 30 分钟。** 从 Manager 开始本次创建流程起算，所有内部尝试共用该截止时间。到期后，未完成的原请求按创建超时处理。主副本回收同一个 UID 下仍待交付的实例，删除带 UID 和 `resourceVersion` 前提，并沿用 Sandbox 的路由与配额清理语义。完成标记与删除发生竞态时，只对当前对象有效的操作可生效。原本按明确失败保留诊断实例的路径沿用既有保留约定。待交付期限覆盖进程退出遗留的实例，包括请求指定 `neverTimeout` 的情况。已交付实例按自身生命周期管理。
+- **紧急删除 key。** 运维按规范 group 和 key 计算 Lease 名称，核对 annotations 中的两项原文，再使用读到的 UID 和 `resourceVersion` 作删除前提。人工提前删除时，缓存滞后的副本仍可能暂时返回上一轮已交付结果。这个路径只有查询权限。自然到期防御依赖部署的时钟偏差处于删除缓冲内。实际发生率尚未测量。Lease 回收结束该轮占用，Sandbox 的交付和删除由自身生命周期决定。未来直接读写 Redis 主节点时，本地 informer 的这类窗口可作为后端选型比较项。 [Kubernetes 删除前提](https://kubernetes.io/docs/reference/kubernetes-api/definitions/preconditions-v1-meta/)
 
-旧 Lease 到期、容量淘汰或被人工删除后，其他副本可能已建立同名新 Lease，而处理请求的副本仍看到旧缓存。用户接受这段窗口内按旧 Lease 查询的结果，旧 Sandbox 仍可返回时可能拿到上一轮的实例。这个缓存命中路径只有查询权限，即使缓存滞后也不会授予建箱执行权。对外和运维文档说明这一限制，实际发生率尚未测量。后续 Redis 方案若直接读写负责该 key 的主节点，可避开 Manager 本地 informer 的这类窗口。将这个差异和 API Server 请求成本一起作为选型依据。[Redis 复制机制](https://redis.io/docs/latest/operate/oss_and_stack/management/replication/)
+## 验收场景
 
-### 验收场景
-
-- 两个副本同时收到同团队、同 key 的创建，只启动一次创建流程。重试途经路由别名可查到已占用记录，其他团队可以独立使用相同 key。
-- 原调用方将来源模板改成检查点时得到参数冲突，换同团队其他凭据则得到 403。从检查点首次创建也适用同样的去重规则。
-- 已占用但结果未知时，第 5 秒重试得到 409，第 75 秒仍未知得到 422。若 Infra 明确知道仍在创建，则继续返回 409。后来可见时可以返回 201。
-- 同名 Lease 的原文确实不同，新的请求得到要求换 key 的专用 503，已占用的请求仍能查询自己的 Sandbox。缓存里的原文差异本身不足以判定碰撞。
-- 回收旧 Lease 后同名重建，使用旧 UID 和版本的删除提交失败。若重试命中缓存中尚未移除的旧 Lease，可返回上一轮结果，且该重试不启动建箱。缓存观察到新 Lease 后，重试按新 UID 查询。
-- 容量软上限假设为 10,000 时，Manager 可以接受第 10,001 个新 key，后台回收最老记录。人工删除同样只结束目标占用，之后同一个 key 可以取得新一轮占用。
+- 两个副本同时收到同 group、同 key 的请求，只启动一轮创建。重试经过别名仍能查到同一轮。不同 group 可独立使用相同 key；同 group 换 API key ID 得到 403，原调用方换创建参数得到 409。
+- 暂停首次请求的初始化、挂载或网络策略创建。同 key 重试在 75 秒内得到 409，过界仍未知时得到 422。List 尚无这台新 Sandbox，已知 ID 的 Connect 尚未成功且未更改超时。放行后两次请求返回同一个已交付 Sandbox。首个 HTTP 响应延迟时，重试可先收到这一成功结果。
+- A 清理或保留时，B 尚未完成，重试得到 409 或 422。B 完成且取得所需凭据后应得到完整 201。B 随后被删除时，再次用原 key 查询仍得到 409 或 422。
+- 对无 key 创建模拟 Manager 在标记完成前退出，待交付对象到期后可被回收。完成写入已提交但响应丢失时，删除前提保护已交付对象，后续查询可认出完成结果。
+- 模拟同名 Lease 撞名及旧缓存。只有确认当前有效对象的原文不同才返回撞名专用 503。自然到期后，即使旧缓存尚未收到删除事件，也停止用旧结果。使用旧 UID 或版本的删除提交失败。热改保留时长或待交付期限后，已写入对象仍按自身记录判断。

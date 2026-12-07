@@ -16,14 +16,15 @@ documents:
   decision: decision.md
 design:
   file: spec.md
-  version: 2
+  version: 3
   state: review-pending
   authors: [用户, Codex]
-  spec_sha256: 26260325474cf3366ba2e8c832a2f8da1010af30630453b5d63770226c91da4b
-  requirement_sha256: 9b5f7016cc7193a6b50d638be9aab57bdfc01d8973be143cb294f3401896d03f
+  spec_sha256: 37035f2c7b0350060bda552ddffe3d9ab4820220236da3b3cf9b6e258cf97ff1
+  requirement_sha256: fb16c9a811132d84cf54d9a50b73a156bd9f4e6cf536ae5ae80641b562ae4ef5
   source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
   user_approval: {status: approved, source: decision.md, approved_at: '2026-12-07'}
-  review:
+  review: {status: pending, version: 3}
+  previous_review:
     status: changes-required
     version: 2
     reviewer: lease_v2_review
@@ -32,15 +33,8 @@ design:
     independent: true
     reviewed_at: '2026-12-07'
     project_candidate: 9e8029e8fa57b621b97c880cbcb79dd779e913ff
-    report: records/design-review-v2.md
-  previous_review:
-    status: passed
-    reviewer: Qoder
-    independent: true
-    reviewed_at: '2026-12-04'
-    version: 1
-    spec_sha256: 63ad3ff3b1ffc69912dd5945ea14103dbdd45ca16e1e211920c28da069db4318
-    requirement_sha256: 27f48e7d33b3c3b5bf37c0a48f746f438f1d41987b43b6fc9d6934ba19def3cb
+    spec_sha256: 26260325474cf3366ba2e8c832a2f8da1010af30630453b5d63770226c91da4b
+    requirement_sha256: 9b5f7016cc7193a6b50d638be9aab57bdfc01d8973be143cb294f3401896d03f
     source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
-    report: records/design-review.md
-  next_action: address-design-review-findings
+    report: records/design-review-v2.md
+  next_action: independent-design-review
