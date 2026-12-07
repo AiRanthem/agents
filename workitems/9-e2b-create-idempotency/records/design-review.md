@@ -4,12 +4,12 @@
 
 2026-12-04，Qoder 在本轮独立只读会话中完成评审，结论为 **pass**：在所核查范围内未发现阻塞问题。设计作者为用户与 Codex；本轮评审会话未参与任何版本的实质设计或修改。Explore 子代理仅定位源码，评审判断由主会话完成，不构成另一份独立评审。不声称跨模型评审。
 
-用户已批准正式设计 v1，依据见[设计决定](../decision.md)。用户随后明确要求将本轮结果写回记录、更新为可实现状态并提交推送。此次登记保持设计正文、版本及作者不变。
+用户已批准正式设计 v1，依据见[v1 设计决定](https://github.com/AiRanthem/agents/blob/9037fa77c8fe1add7bb547fc88f6ecadac081abe/workitems/9-e2b-create-idempotency/decision.md)。用户随后明确要求将本轮结果写回记录、更新为可实现状态并提交推送。此次登记保持设计正文、版本及作者不变。
 
 ## 评审对象
 
-- [原始需求](../requirement.md)：SHA-256 `27f48e7d33b3c3b5bf37c0a48f746f438f1d41987b43b6fc9d6934ba19def3cb`。
-- [正式设计 v1](../spec.md)：SHA-256 `63ad3ff3b1ffc69912dd5945ea14103dbdd45ca16e1e211920c28da069db4318`。
+- [原始需求](https://github.com/AiRanthem/agents/blob/9037fa77c8fe1add7bb547fc88f6ecadac081abe/workitems/9-e2b-create-idempotency/requirement.md)：SHA-256 `27f48e7d33b3c3b5bf37c0a48f746f438f1d41987b43b6fc9d6934ba19def3cb`。
+- [正式设计 v1](https://github.com/AiRanthem/agents/blob/9037fa77c8fe1add7bb547fc88f6ecadac081abe/workitems/9-e2b-create-idempotency/spec.md)：SHA-256 `63ad3ff3b1ffc69912dd5945ea14103dbdd45ca16e1e211920c28da069db4318`。
 - 批准决定：评审时 `decision.md` 的 SHA-256 为 `703b6f4a58b8eaa34388c3486535a9115d7b8f96e8483a1b5cfac0b623410c52`；本次仅追加评审登记事实，不改变设计决定。
 - 原始来源：[Issue #1129](https://github.com/openkruise/agents/issues/1129)，已读取正文；核对 E2B OpenAPI 提交 `ee355b765ac0e884fbeaa69e4b44f4c7c58ed6b1` 的 Header 和错误协议。
 - OpenKruise Agents 源码基线：`e607a483c021fbb2ae4249743f13c07065a0a10f`。读取基线工作树 `worktrees/issue-1299-retention-readback`；评审期间出现其他任务的暂停保留期修改，已用 `git diff` 和该提交的 `git show` 核对，未纳入本次判断。

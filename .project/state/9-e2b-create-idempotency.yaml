@@ -1,17 +1,24 @@
 id: 9-e2b-create-idempotency
-status: ready
+status: awaiting_review
 design:
-  version: 1
-  state: implementable
+  version: 2
+  state: review-pending
   user_approved: true
   approval_source: workitems/9-e2b-create-idempotency/decision.md
-  spec_sha256: 63ad3ff3b1ffc69912dd5945ea14103dbdd45ca16e1e211920c28da069db4318
-  independent_review: passed
-  reviewer: Qoder
-  reviewed_at: '2026-12-04'
-  review_report: workitems/9-e2b-create-idempotency/records/design-review.md
+  spec_sha256: 26260325474cf3366ba2e8c832a2f8da1010af30630453b5d63770226c91da4b
+  requirement_sha256: 9b5f7016cc7193a6b50d638be9aab57bdfc01d8973be143cb294f3401896d03f
+  independent_review: {version: 2, status: not-performed}
+  previous_independent_review:
+    version: 1
+    status: passed
+    reviewer: Qoder
+    reviewed_at: '2026-12-04'
+    spec_sha256: 63ad3ff3b1ffc69912dd5945ea14103dbdd45ca16e1e211920c28da069db4318
+    requirement_sha256: 27f48e7d33b3c3b5bf37c0a48f746f438f1d41987b43b6fc9d6934ba19def3cb
+    source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
+    report: workitems/9-e2b-create-idempotency/records/design-review.md
   source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
-  next_action: await-implementation-authorization
+  next_action: await-independent-design-review
 development: {status: not-started}
 acceptance: {status: not-performed}
 delivery: {status: not-started}

@@ -1,23 +1,12 @@
 # 工作项 9 的设计决定
 
-2026-12-04，用户对会话中“是否批准这份整体设计？”答复“批准。”。审批对象为[正式设计 v1](spec.md)，由用户与 Codex 共同设计。
+2026-12-07，用户明确决定把占用存储改用 Lease。在收到整案修订并确认紧急删除操作后，用户回复“接受”。本次批准对应[正式设计 v2](spec.md)，作者为用户与 Codex。
 
-- 采用 Manager 独立 Record CR 协调 E2B 请求，保留现有同步 Claim、Clone、配额准入及后处理路径。此前讨论过的 SandboxClaim 扩展和提交前预留配额随架构调整退出本项设计。[为什么不使用 SandboxClaim](records/why-not-sandboxclaim.md)
-- Record 每轮只创建一次。Manager 管占用和回收，具体 Infra 管关联与查询，E2B API 管鉴权、响应和 75 秒错误映射。保护期内同团队原 owner 可以重试，admin 不支持此功能。
-- 成功时从关联 Sandbox 重建响应。启用流量鉴权时重签 JWT；已确认删除返回 404，暂时缺少证据按结果未知处理。
-- 用户确认“后台按照容量删除 Record 是一个兜底操作，只是为了保护集群”。24 小时默认保护期和最大记录数采用控制器全局配置。超限允许继续创建，控制器可提前删除任意最老记录，去重保证随该轮保护结束。
-- 用户明确后处理完成前的资源可见性“与现在的功能对齐即可。这个问题后续单独解决”。本工作项不增加完成标记或额外 Sandbox Patch。
+- Manager 用一条内置 Lease 占用一个 `(team, key)`，首次成功才执行原有同步 Claim 或 Clone。保留按关联 Sandbox 当前状态重建响应、75 秒未知结果判断和既有后处理可见性，完整响应重放与安全失败后用原 key 再发起创建属于对外兼容性差异。
+- 用户确认实际哈希碰撞时返回 503，提示更换幂等 key，并用概率估算说明取舍。缓存只用于快速处理原文相同的命中。`APIReader.Get` 仅用于同名创建返回 `AlreadyExists` 后按名确认。
+- 用户接受旧 Lease 回收、同名新 Lease 创建后的 informer 同步窗口。缓存滞后的副本可能返回上一轮结果，以换取常见重试无需额外读写 API Server。后续直接读写 Redis 主节点的方案可避开此类窗口，作为选型依据。实际发生率尚未测量。
+- 继续使用 24 小时默认保护期和容量软上限。用户接受按完整团队名和 key 重新定位 Lease、核对原文，并用 UID 与版本前提紧急删除。删除结束该轮占用，进行中的创建和现有 Sandbox 保持独立。
 
-这是首次整案批准。旧记录的 v1～v4 是先前发布的讨论稿，可从 Git 历史追溯（最后一稿 `af39c2a`）。
+## 历史批准与评审
 
-2026-12-04，Qoder 在本轮独立只读会话中对正式设计 v1 的评审结论为 pass，未修改设计正文。用户随后要求“把评审结果写回需求9的记录，更新为可实现状态并提交推送。”，授权登记[本轮评审](records/design-review.md)及可实现状态，不构成源码实施、发布或人工验收授权。
-
-## Lease 与 Redis 选型取舍
-
-2026-12-07，用户在 Lease 方案讨论中决定接受 informer 的同步窗口。Lease 候选方案使用缓存处理已命中的 key，省去每次重试额外调用 Kubernetes `Create` 或 `Get` 的开销。
-
-旧 Lease 到期或被容量淘汰后，其他副本可能已用同一个 key 创建同名的新 Lease，而接收重试的副本还未处理到删除和新建事件。如果旧 Sandbox 仍可见，重试可能沿用旧 Lease 的 UID，返回上一轮的 Sandbox。该情况须同时遇到同名重建和副本缓存滞后，实际发生率尚未测量。[v1 评审记录里的同类场景](records/design-review.md)
-
-后续 Redis 方案若在请求路径直接读写负责该 key 的主节点，就没有 Manager 本地 informer 的这一同步窗口。将这个一致性差异与 API Server 请求成本一起作为选型依据，采用 Lease 时在对外文档中说明此限制。[Redis 复制机制](https://redis.io/docs/latest/operate/oss_and_stack/management/replication/)
-
-本节记录 Lease 候选方案中已确认的单项取舍。[正式设计 v1](spec.md)及其独立评审仍以原验收口径为准，Lease 修订待整体确认。
+2026-12-04，用户批准[正式设计 v1](https://github.com/AiRanthem/agents/blob/9037fa77c8fe1add7bb547fc88f6ecadac081abe/workitems/9-e2b-create-idempotency/spec.md)。Qoder 在独立只读会话评审 v1 并给出 pass，用户随后授权登记和推送该结果。[v1 评审报告](records/design-review.md)对应独立 Record CR 设计。v2 的 Lease 存储、碰撞响应、缓存窗口和紧急删除由本轮独立评审判断。

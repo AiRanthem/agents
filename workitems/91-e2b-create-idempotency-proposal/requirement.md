@@ -1,6 +1,6 @@
 # 单独提交 proposal 评审
 
-把需求 9 已获用户批准并通过独立设计评审的[正式设计 v1](../9-e2b-create-idempotency/spec.md)写成英文 proposal，让 OpenKruise Agents 的维护者在审查实现之前先评审设计。
+把需求 9 已获用户批准并通过独立设计评审的[正式设计 v1](https://github.com/AiRanthem/agents/blob/9037fa77c8fe1add7bb547fc88f6ecadac081abe/workitems/9-e2b-create-idempotency/spec.md)写成英文 proposal，让 OpenKruise Agents 的维护者在审查实现之前先评审设计。
 
 ## 范围与验收
 
