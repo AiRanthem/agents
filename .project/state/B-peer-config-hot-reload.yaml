@@ -9,10 +9,18 @@ design:
   spec_sha256: 24f90016dc50859bda2d31629ae16ac6505a831eecca8253a8aa2da1b2df4d7d
   requirement_sha256: dee8d5488e94b76b7b585dd608d1146c276243291db845211875ae5ac40e1e2e
   independent_review:
-    status: pending
+    status: changes-required
     version: 1
+    reviewer: Qoder 独立评审子代理（general-purpose，2026-12-08 独立评审会话）
+    independent: true
+    reviewed_at: '2026-12-08'
+    project_candidate: 3beaa55
+    spec_sha256: 24f90016dc50859bda2d31629ae16ac6505a831eecca8253a8aa2da1b2df4d7d
+    requirement_sha256: dee8d5488e94b76b7b585dd608d1146c276243291db845211875ae5ac40e1e2e
+    source_baseline: 8f3a338d25aedc7ab8fe362ad15e5086328234b6
+    report: workitems/B-peer-config-hot-reload/records/design-review-v1.md
   source_baseline: 8f3a338d25aedc7ab8fe362ad15e5086328234b6
-  next_action: independent-design-review
+  next_action: revise-design
 development:
   status: not-started
 acceptance: {status: not-performed}
