@@ -1,0 +1,21 @@
+id: A-e2b-provisioning-status
+status: design-pending-review
+design:
+  version: 1
+  state: review-pending
+  user_approved: true
+  approval_source: workitems/A-e2b-provisioning-status/decision.md
+  spec_sha256: 2606a3629a9c8e5b39e229e2620daf847e3de0526daff90a1c6c316b73ebcb43
+  requirement_sha256: 80e42130ec20c9e73c64f6594bcca943e64a64e892c03c91c57b12fff784cbc6
+  independent_review:
+    status: not-performed
+  source_baseline: 3008a6bf83a25f255930c85fe49e0641a8ee5295
+  next_action: await-design-review-authorization
+development: {status: not-started}
+acceptance: {status: not-performed}
+delivery: {status: not-started}
+upstream_issue:
+  url: https://github.com/openkruise/agents/issues/296
+  state: open
+  assignee: AiRanthem
+  checked_at: '2026-12-08'
