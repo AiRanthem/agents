@@ -1,3 +1,13 @@
+# 工作项 8 设计 v26 独立评审
+
+2026-12-08，**独立设计评审通过，无阻塞项**。主审为 OpenCode 旗舰（Ultra），未参与任何版本的设计编写；独立的只读专项会话核对了临时升级路径。评审对象为项目提交 `573889bd3bd4f69026cc9de38d62094e7f38db3b`：[设计](../spec.md) SHA-256 为 `9a74d855d6a9a924f9d4b5d388de7e4ab327f261a585cbd86b8b3185aedb4f51`，[需求](../requirement.md) SHA-256 为 `14b844fb43616dd630c46c683de1899419632557f249a15bdb45a478f84b208a`。设计与[用户批准的版本](../decision.md#v26-设计批准)一致。老格式兼容和 Gateway 流量续期等未变部分沿用下文 v25 的独立评审结论。
+
+- **临时升级。** 原暂停完成时间推算的截止和 PUT 显式写入的截止，在升级进行、成功、取消或临时 Pod 消失后都继续有效。详情、列表和 Controller 应使用同一个有效截止。实现验收需分别覆盖这两种截止：若升级成功后删除临时 Pod，Sandbox 状态写回失败，重试不能因 Pod 消失而把业务沙箱误判为 `Failed`，导致没有 `shutdownTime` 的对象错过原回收时间。这是从[升级成功的状态转换](https://github.com/AiRanthem/agents/blob/351e7b7b7f0c114909f4ed267ee4c783a1b96727/pkg/controller/sandbox/core/upgrade_control.go#L291-L305)及[终态判断](https://github.com/AiRanthem/agents/blob/351e7b7b7f0c114909f4ed267ee4c783a1b96727/pkg/controller/sandbox/sandbox_controller.go#L922-L952)确认的实现风险，不改变真正终态的清理规则。
+- **普通恢复。** 解除业务暂停时原保留截止失效。独立 `ShutdownTime` 到期仍可删除；已到期的 `PauseTime` 等进入 `Running` 后才执行。[首片](https://github.com/openkruise/agents/pull/1341)已覆盖这条规则，完整 v25 开发树仍在 Pod 为 `Pending` 时再次暂停。
+- **并发保留期 PUT。** [E2B 接口](https://github.com/e2b-dev/E2B/blob/4811446c551f7d6f860043a3a079d70adb5a0301/spec/openapi.yml#L6060-L6068)替换保留策略。每个请求保留 Infra 首次收到它的时刻，冲突重读后重新检查交付、暂停周期和到期资格。最后成功写入的请求生效，即使它的截止较早。恢复或删除已胜出时，旧请求不能覆盖结果。
+
+源码对照为上游 `dab55402`、首片 `351e7b7` 和基线 `c75ce7df` 上的完整开发树快照 `15f016c`。首片的 `TestSandboxReconciler_ResumeBeforeNextPause`、`TestSandboxReconciler_ShutdownUsesObservedSandboxVersion` 及完整树的 `TestSandbox_UpdatePausedRetentionAfterConflict` 均通过。双 PUT 逆序提交和升级收尾故障按源码时序核对，未在真实集群复现。本结论只覆盖设计，不是 v26 实现审查或人工验收。
+
 # 工作项 8 设计 v25 独立评审
 
 2026-12-04，**独立设计评审通过，可实施**。主审为独立 Codex 会话 `v25_review`，以干净上下文评审，未参与历次设计编写或修订。用户批准并授权送审的项目提交为 `e4e975f93da76de46b5fa262e53fb7ed59c40383`，设计 SHA-256 为 `be9f7815a5959279d7e37b317510edfb74ecdce63c315c909b02892de7b177ed`，需求 SHA-256 为 `df9dedae9b5cb17f296e2005ae1b2729d775612a0c5d5f8388463953b619816c`。审查对照源码基线 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de` 及本地 v22 实现，重算其内容指纹为 `382be74e831228f5281901c38edf7acbeca9f455296f4152a5653241060efdb0`。[批准记录](../decision.md#v25-完整设计批准)

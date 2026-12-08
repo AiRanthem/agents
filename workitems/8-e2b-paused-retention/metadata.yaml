@@ -19,7 +19,7 @@ documents:
 design:
   file: spec.md
   version: 26
-  state: review-pending
+  state: implementable
   requirement_sha256: 14b844fb43616dd630c46c683de1899419632557f249a15bdb45a478f84b208a
   authors:
   - Codex（v1 至 v4 设计会话）
@@ -36,7 +36,17 @@ design:
   - Codex（v26 暂停保留期边界修订）
   user_approval: {status: approved, version: 26, date: '2026-12-08', source: decision.md, basis: 用户对三项完整设计修订答复「批准」, spec_sha256: 9a74d855d6a9a924f9d4b5d388de7e4ab327f261a585cbd86b8b3185aedb4f51}
   previous_user_approval: {status: approved, version: 25, date: '2026-12-04', source: decision.md, basis: 用户批准 e4e975f 的完整 v25 设计并授权独立设计评审, spec_sha256: be9f7815a5959279d7e37b317510edfb74ecdce63c315c909b02892de7b177ed}
-  review: {status: not-performed, version: 26}
+  review:
+    status: pass
+    version: 26
+    reviewer: OpenCode 旗舰（Ultra）
+    independent: true
+    input_project_commit: 573889bd3bd4f69026cc9de38d62094e7f38db3b
+    spec_sha256: 9a74d855d6a9a924f9d4b5d388de7e4ab327f261a585cbd86b8b3185aedb4f51
+    requirement_sha256: 14b844fb43616dd630c46c683de1899419632557f249a15bdb45a478f84b208a
+    source_baseline: c75ce7dfc2a50ac56198213d93bf5acdcfff34de
+    reviewed_at: '2026-12-08'
+    report: records/design-review.md
   previous_review:
     status: pass
     version: 25

@@ -1,12 +1,19 @@
 id: 8-e2b-paused-retention
 status: developing
 design:
-  state: review-pending
+  state: implementable
   version: 26
   spec_sha256: 9a74d855d6a9a924f9d4b5d388de7e4ab327f261a585cbd86b8b3185aedb4f51
   requirement_sha256: 14b844fb43616dd630c46c683de1899419632557f249a15bdb45a478f84b208a
   approval_source: workitems/8-e2b-paused-retention/decision.md#v26-设计批准
-  independent_review: {status: not-performed, version: 26}
+  independent_review:
+    status: pass
+    version: 26
+    reviewer: OpenCode 旗舰（Ultra）
+    independent: true
+    reviewed_at: '2026-12-08'
+    input_project_commit: 573889bd3bd4f69026cc9de38d62094e7f38db3b
+    report: workitems/8-e2b-paused-retention/records/design-review.md
   previous_independent_review:
     status: pass
     version: 25
