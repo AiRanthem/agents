@@ -59,9 +59,9 @@ acceptance: {status: not-performed}
 delivery:
   status: partial-pr-open
   slice_plan:
-    design_version: 26
-    slices: 9
-    record: workitems/8-e2b-paused-retention/context.md#2026-12-08-v26-切片计划
+    design_version: 27
+    slices: 7
+    record: workitems/8-e2b-paused-retention/context.md#2026-12-08-v27-切片计划
   first_slice:
     worktree: worktrees/issue-1299-retention-readback
     branch: fix/e2b-paused-retention-readback-261204
@@ -82,6 +82,22 @@ delivery:
       snapshot: 15f016c4babd5242147b9822fdfd54b648ed8725
       ref: refs/pr-slices/issue-1299-retention-readback/backwrite-20261208
       alignment: v26 完整开发树已对齐首片的普通恢复行为
+  second_slice:
+    status: ready-for-user-review
+    design_version: 27
+    worktree: worktrees/issue-1299-scheduled-resume
+    branch: fix/e2b-scheduled-resume-deadline-261208
+    base_commit: 3008a6bf83a25f255930c85fe49e0641a8ee5295
+    prerequisite_pr: https://github.com/openkruise/agents/pull/1341
+    prerequisite_head: 351e7b7b7f0c114909f4ed267ee4c783a1b96727
+    prerequisite_snapshot: bdebb3c282a96a4b7220e7ca2740316006e99e34
+    source_snapshot: f79aab5432d8acf504545d5c07753159cd21797f
+    initial_snapshot: 91fd27896281018a3680946c58c4bff356601a28
+    snapshot_refs: refs/pr-slices/issue-1299-scheduled-resume
+    review_diff: {files: 8, insertions: 549, deletions: 7}
+    verification: go-regression-targeted-race-and-controller-build-passed
+    source_pushed: false
+    record: workitems/8-e2b-paused-retention/context.md#2026-12-08-第-2-片--controller-定时唤醒与发送前期限检查
 upstream_issue:
   url: https://github.com/openkruise/agents/issues/1299
   state: open

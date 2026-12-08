@@ -36,35 +36,43 @@ go build ./cmd/agent-sandbox-controller ./cmd/sandbox-manager
 
 用户批准将 Gateway 流量续期与 E2B 暂停保留期留在工作项 8，并简化新运行窗口的起点。认领、克隆和自动唤醒在准备提交 Sandbox 写入时计算新运行截止。Kubernetes 客户端的等待及重发计入运行窗口。发送与重发仍检查原有有效期限。[v27 设计](spec.md) · [批准记录](decision.md#v27-设计批准)
 
-v27 已通过独立设计评审，并按[用户授权](decision.md#v27-设计批准)登记为 `implementable`。下方保留 v26 切片计划及其开发树验证记录。[PR #1341](https://github.com/openkruise/agents/pull/1341) 为已向上游提交的首片。后续片的范围、估算和运行起算验收以 v27 实现和实际提取结果为准。
+v27 已通过独立设计评审，并按[用户授权](decision.md#v27-设计批准)登记为 `implementable`。[PR #1341](https://github.com/openkruise/agents/pull/1341) 为已向上游提交的首片。后续按 v27 的七片计划提取并验收。
 
 ## 2026-12-08 v27 设计可实现
 
 用户批准的 v27（`0523e14`）已通过独立设计评审，主审为 Qoder（Ultimate）独立评审会话，未发现阻塞项。评审确认准备提交时取时、同版本重发沿用截止、到期重发被拒绝以及其余契约与批准版本一致。用户随后要求登记评审结果并将设计状态更新为 `implementable`。评审时本地完整开发树对应 v26，交付写入在每次发送时刷新截止。见[评审记录](records/design-review.md#工作项-8-设计-v27-独立评审)。
 
-## 2026-12-08 v26 切片计划
+## 2026-12-08 v27 切片计划
 
-该版计划分九个 PR 交付。流量续期排在第 3 片，先在已处于 Running 的新格式沙箱上验收。第 4 片交付冷唤醒，并把唤醒完成后的流量接入续期。[v26 设计](https://github.com/AiRanthem/agents/blob/573889bd3bd4f69026cc9de38d62094e7f38db3b/workitems/8-e2b-paused-retention/spec.md) · [切片特别要求](requirement.md#切片特别要求)
+用户要求按 v27 更新规划并创建第 2 片。计划从九片收缩为七片，合并原第 6＋7 片、原第 8＋9 片。规划依据为完整开发树 `worktrees/issue-1299-paused-retention-v18`、基线 `c75ce7df`、内容指纹 `522534ad86abd3d1c7d769cfb63bd108d21f4cd02a17c07318dca30df50a726f`。相对基线的 8,795 行包含首片及未跟踪文件。各片规模按实际提取后的增删行数核验。[v27 设计](spec.md) · [切片特别要求](requirement.md#切片特别要求) · [原九片方案](https://github.com/AiRanthem/agents/blob/7799d681d4c442f0b552c3c206df8a4000d41ef1/workitems/8-e2b-paused-retention/context.md#2026-12-08-v26-切片计划)
 
-计划基于完整开发树 `worktrees/issue-1299-paused-retention-v18`、HEAD `c75ce7df` 和内容指纹 `420fbaec00c671ecea2d6b9c3c3072e10dd7541063fada465234cf73591f642b`。相对该 HEAD 的完整差异为 84 个文件、新增 7,562 行、删除 1,649 行，共 9,211 行，含 16 个未跟踪文件及首片对应改动。制定计划时上游 `master` 为 `3008a6b`。表中规模按新增与删除之和计算，后续片在实际提取时按最新上游重算。
-
-| 片 | 范围与规模 | 前置 | 单片验收 |
+| 片 | 范围 | 前置 | 单片验收 |
 | --- | --- | --- | --- |
-| 1 | **E2B 读回与 Controller 到期仲裁**。已提交 [PR #1341](https://github.com/openkruise/agents/pull/1341)，开放，提交 `351e7b7`。实际 1,698 行。 | 已合入的 [#1330](https://github.com/openkruise/agents/pull/1330) | 详情和列表逐字段读回。删除校验 UID 和资源版本。Pending 恢复继续，进入 Running 后才执行已到期的 `PauseTime`。 |
-| 2 | **Controller 定时唤醒与发送前期限检查**。共享 `sandboxwrite` 随首个实际调用方交付。约 950～1,150 行。 | 1 | 预热唤醒按任务时刻补足运行窗口。限流或重试跨过回收截止时，旧唤醒写入失效。 |
-| 3 | **Gateway 运行中流量续期**。路由交付身份、阈值计算、Envoy 流量回调和有界续期 worker。约 1,150～1,500 行。 | 2 | 预置 Running 沙箱验证阈值边界、SSE、WebSocket 双向数据、空闲连接和本地回复。续期与暂停或删除并发时，以胜出的写入为准。 |
-| 4 | **Gateway 冷唤醒**。覆盖 `Waker`、`sandboxcr.ResumeOnTraffic` 及共享条件写入，恢复后将获准请求接入第 3 片。约 1,100～1,500 行。 | 2、3 | 预置暂停沙箱。删除动作的首窗用创建时长，暂停动作用流量规则的 `pauseTimeout`。拒绝到期或已换交付的唤醒请求。 |
-| 5 | **v26 临时升级保留原暂停截止**。Controller、SandboxUpdateOps 交接和 E2B 读回。约 450～700 行。 | 2 | 同时覆盖原暂停时间推算的截止和 PUT 写入的显式截止，验证升级中到期、取消以及删除临时 Pod 后状态写回失败。 |
-| 6 | **手动暂停与 Kruise 请求头**。在 sandboxcr 原子提交暂停和保留策略。约 500～750 行。 | 4 的共享写入逻辑 | 新格式在同次写入撤销运行期限，冲突后按当前策略重试。旧格式保留请求头优先级和幂等语义。 |
-| 7 | **显式 resume、connect 和 set-timeout**。运行期限计算及新旧 SDK 兼容路径一起交付。约 1,000～1,300 行。 | 4、6 | connect 只延长，set-timeout 可缩短。新版恢复同次清除上一轮回收截止，旧版保留就绪后的补时。 |
-| 8 | **Manager 开始交付新格式**。Claim、Clone、标准创建保留期与流量续期阈值。约 650～900 行。 | 2～7 | 运行窗口从成功写入发出前起算。新交付覆盖温池、克隆源的旧策略。非法参数在分配前返回 400。用真实创建验收第 3、4 片联动。 |
-| 9 | **标准保留期 PUT**。原生和 Kruise 路由、资格检查及条件更新。约 700～950 行。 | 8 | 运行中更新下轮策略，暂停中以请求时刻重算。双 PUT 逆序时最后成功提交者生效。旧格式稳定对象返回 409，旧请求无法覆盖已胜出的恢复或删除。 |
+| 1 | **E2B 读回与 Controller 到期仲裁**。[PR #1341](https://github.com/openkruise/agents/pull/1341) 开放，提交 `351e7b7`，实际 1,698 行。 | 已合入的 [#1330](https://github.com/openkruise/agents/pull/1330) | 详情与列表读回，删除校验 UID 和资源版本，普通恢复到 Running 后才执行已到期的暂停。首片审阅时核对 v27 的字段边界，两个保留字段用于详情和列表，`lifecycle` 用于详情。 |
+| 2 | **Controller 定时唤醒与发送前期限检查**。共享 `sandboxwrite` 随 Controller 的生产接线交付。 | 1 | 提前唤醒从任务时刻起算，迟到唤醒从准备写入时起算。同版本重发沿用截止，旧暂停期限已到则拒绝重发。 |
+| 3 | **Gateway 运行中流量续期**。路由绑定交付与 Pod，按阈值和实际流量续期。 | 2 | 预置 Running 沙箱验证阈值、SSE、双向 WebSocket、空闲连接、本地回复和并发到期。 |
+| 4 | **Gateway 冷唤醒**。按交付策略设置唤醒窗口，并把恢复后的流量接入续期。 | 2、3 | 预置已暂停沙箱，验证两类运行期限、到期拒绝、交付身份及恢复后的续期。 |
+| 5 | **临时升级保留原暂停截止**。包含 Controller、SandboxUpdateOps 和对应 E2B 读回。 | 2 | 验证升级中到期、取消、无模板变化及临时 Pod 消失后继续使用原截止。 |
+| 6 | **手动暂停、显式恢复、Connect 和超时调整**。合并原第 6＋7 片，共用条件写入和新旧格式分支。 | 4 | 验证手动暂停、恢复与运行期限调整的完整转换，新格式原子写入、旧请求头、旧 SDK 和既有幂等行为均有独立用例。 |
+| 7 | **新格式交付与标准保留期 PUT**。合并原第 8＋9 片。 | 2～6 | 由真实 Claim 或 Clone 创建新格式沙箱，在准备提交时计算运行截止。验收运行中设置、暂停后续期、移除和读回。逆序 PUT 以最后成功提交为准，稳定的旧格式对象返回 409。 |
 
-优先推进 1 → 2 → 3 → 4。第 5 片在第 2 片后可与第 3、4 片并行，第 6、7 片沿共享写入逻辑接续。每次提取固定完整树来源快照，按最新上游和开放 PR 检查实际改动块，交接时提供切片工作树、完整 diff 和单片验证证据。升级片重点复核与 [#1167](https://github.com/openkruise/agents/pull/1167)、[#1266](https://github.com/openkruise/agents/pull/1266) 的交集。交付片重点复核与 [#1251](https://github.com/openkruise/agents/pull/1251)、[#1291](https://github.com/openkruise/agents/pull/1291) 的交集。
+优先推进 1 → 2 → 3 → 4，第 5 片在第 2 片后可与第 3、4 片并行。第 6 片若提取后难以一次审清，按手动暂停与显式恢复及超时调整拆回两片，全计划回到八片。第 5 片核对 [#1167](https://github.com/openkruise/agents/pull/1167)、[#1266](https://github.com/openkruise/agents/pull/1266) 的重叠，第 7 片核对 [#1251](https://github.com/openkruise/agents/pull/1251)、[#1291](https://github.com/openkruise/agents/pull/1291) 的重叠。
 
-上线先由新版 Controller 接管，再升级所有承载相关流量的 Gateway，最后部署同时包含第 8、9 片的 Manager 版本，开始交付新格式。整体验收覆盖真实 Envoy 的 SSE、WebSocket 和空闲连接对照，以及 Python、JavaScript SDK 的创建、更新与读回。[滚动升级约定](spec.md#存量与升级)
+上线先由新版 Controller 接管，再升级所有承载相关流量的 Gateway，最后部署包含第 7 片的 Manager 开始交付新格式。整体通过真实 Envoy 流量和固定 Python、JavaScript SDK 验收。[滚动升级约定](spec.md#存量与升级)
 
-第 2～9 片为计划范围。实际提取、审阅和发布结果逐片登记。
+## 2026-12-08 第 2 片 · Controller 定时唤醒与发送前期限检查
+
+第 2 片已提取至 `worktrees/issue-1299-scheduled-resume`，分支 `fix/e2b-scheduled-resume-deadline-261208`。核验刷新后的官方 `upstream/master` 与该分支初始 HEAD 均为 `3008a6bf83a25f255930c85fe49e0641a8ee5295`。首片 [PR #1341](https://github.com/openkruise/agents/pull/1341) 仍开放，已将其头 `351e7b7` 干净地合入本地组合快照 `bdebb3c282a96a4b7220e7ca2740316006e99e34`。审阅树以未提交内容包含该前置，单独合入第 2 片仍依赖首片进入上游。
+
+提取源快照为 `f79aab5432d8acf504545d5c07753159cd21797f`，审阅快照为 `91fd27896281018a3680946c58c4bff356601a28`。三份快照保存在 `refs/pr-slices/issue-1299-scheduled-resume/` 下。第 2 片相对组合基线为 8 个文件、增加 549 行、删除 7 行。工作树相对官方基线含首片，共 20 个文件、增加 1,935 行、删除 311 行。
+
+```sh
+git diff refs/pr-slices/issue-1299-scheduled-resume/prerequisite refs/pr-slices/issue-1299-scheduled-resume/initial
+```
+
+本片让 Controller 定时唤醒在准备写入时固定运行截止。预热仍从任务时刻计时，迟到从准备写入时计时。同版本重发保留最初计算的截止，旧暂停期限到达后拒绝重发。共享传输检查也保护 Controller 发起的新版自动暂停，避免原删除截止已到时再改写。为保持首片和现有上游入口可用，切片保留旧格式的 pause 写法、旧版最小恢复时长辅助函数，以及首片已用的测试。共享运行窗口函数本片仅接受定时唤醒所需输入。
+
+以 `GOCACHE=/private/tmp/oka-v25-gocache` 运行 Controller、生命周期策略、发送守卫和超时包的 Go 回归通过。定向 `-race -count=3` 验证首发限流计入窗口、同版本和相同内容重发、跨原暂停期限拒绝重发、自动暂停跨过删除时刻后拒绝重发，以及旧格式唤醒保持两个原截止。Controller 构建及依赖边界检查通过。日志为 `/private/tmp/wi8-slice2-go.log`、`/private/tmp/wi8-slice2-race.log` 和 `/private/tmp/wi8-slice2-controller-deps.log`。切片待用户审阅。
 
 ## 2026-12-08 v26 开发树实现与验证
 
