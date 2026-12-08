@@ -19,7 +19,7 @@ documents:
 design:
   file: spec.md
   version: 27
-  state: review-pending
+  state: implementable
   spec_sha256: 536575195ce72abcabd8725d12dc68f31e186785e4a1b078b427084f89c34760
   requirement_sha256: 14b844fb43616dd630c46c683de1899419632557f249a15bdb45a478f84b208a
   authors:
@@ -39,8 +39,16 @@ design:
   user_approval: {status: approved, version: 27, date: '2026-12-08', source: decision.md, basis: 用户对保留两项需求及简化运行起算的完整修订答复「批准」, spec_sha256: 536575195ce72abcabd8725d12dc68f31e186785e4a1b078b427084f89c34760}
   previous_user_approval: {status: approved, version: 26, date: '2026-12-08', source: decision.md, basis: 用户对三项完整设计修订答复「批准」, spec_sha256: 9a74d855d6a9a924f9d4b5d388de7e4ab327f261a585cbd86b8b3185aedb4f51}
   review:
-    status: not-performed
+    status: pass
     version: 27
+    reviewer: Qoder（Ultimate 独立评审会话）
+    independent: true
+    input_project_commit: 0523e14e4abb8d1ac0a0596cdc3b19db50e11fdc
+    spec_sha256: 536575195ce72abcabd8725d12dc68f31e186785e4a1b078b427084f89c34760
+    requirement_sha256: 14b844fb43616dd630c46c683de1899419632557f249a15bdb45a478f84b208a
+    source_baseline: c75ce7dfc2a50ac56198213d93bf5acdcfff34de
+    reviewed_at: '2026-12-08'
+    report: records/design-review.md
   previous_review:
     status: pass
     version: 26
