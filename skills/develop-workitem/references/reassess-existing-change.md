@@ -1,0 +1,17 @@
+# Reassess an existing change
+
+Use this flow when a change in progress is hard to review or deliver and the evidence suggests that its scope, dependencies or design need reconsideration. A large diff alone is a reason to inspect the change. When the approved outcome and boundaries still hold, use [simplify-code](../../simplify-code/SKILL.md) for requested equivalent cleanup or [manage-pr-slices](../../manage-pr-slices/SKILL.md) for delivery-only slicing.
+
+## Revisit the requirements and design
+
+Start read-only. Establish the outcome the project needs, the approved requirements and decisions, and the affected work items and delivery dependencies. Identify the current source snapshot and the target integration baseline. Inspect the complete task diff, relevant uncommitted and untracked work, actual production paths, and the scope already covered by upstream or in-flight PRs. Use these inputs to locate where the implementation diverged from the project's current needs and what it already proves.
+
+Reassess the design against the [minimum sufficient design criteria](../../review-design/references/implementable-gate.md#minimum-sufficient-design). For each disputed mechanism, identify the required behavior or protection it provides. Compare the current design with simpler ways to meet the same outcome, accounting for compatibility and the cost to callers, operators and downstream work. Recommend which behavior belongs in the current item, which belongs to a prerequisite or another item, and which valuable change can be delivered independently. State how each material change of scope affects dependencies and observable acceptance. Reuse confirmed decisions and preserve requirements unless the user changes them.
+
+If requirements, material design commitments, compatibility, guarantees, acceptance or a consequential delivery boundary need revision, use [explore-design](../../explore-design/SKILL.md) for the revised design and approval. Follow the ordinary design review workflow, reusing evidence that still applies. If the contract stands, retain the existing approval and route any requested implementation adjustment to [implement-design](../../implement-design/SKILL.md). A read-only request ends with the supported recommendation and any unresolved decisions.
+
+## Adjust the implementation and hand off
+
+Choose between editing the existing implementation, replacing affected parts, and rebuilding from a verified baseline. Explain the tradeoff in reuse, migration, verification and review cost. Before an authorized replacement, preserve the old source and user edits under [resource preservation](../../manage-workitems/references/resource-lifecycle.md). Track active PRs and adopted review changes by their actual scope and state. Use [manage-workitems](../../manage-workitems/SKILL.md) for any approved changes to project ownership or dependencies.
+
+After implementation, tie verification to the required behavior and update the existing records with the affected scope, old and new source references, and actual review evidence. Report the full remaining diff against a fixed target and identify any baseline changes when comparing sizes. When the user requests slicing, use [manage-pr-slices](../../manage-pr-slices/SKILL.md) to carry through complete, independently verifiable behavior with its necessary dependencies. Treat source publication, PR disposition and cleanup under their existing authorization boundaries.
