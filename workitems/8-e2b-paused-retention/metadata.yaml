@@ -18,8 +18,9 @@ documents:
   implementation_review: records/implementation-review.md
 design:
   file: spec.md
-  version: 26
-  state: implementable
+  version: 27
+  state: review-pending
+  spec_sha256: 536575195ce72abcabd8725d12dc68f31e186785e4a1b078b427084f89c34760
   requirement_sha256: 14b844fb43616dd630c46c683de1899419632557f249a15bdb45a478f84b208a
   authors:
   - Codex（v1 至 v4 设计会话）
@@ -34,9 +35,13 @@ design:
   - Codex（v21 独立评审主审，随后按用户决定编写 v22）
   - Codex（v23 至 v25 流量续期补充设计）
   - Codex（v26 暂停保留期边界修订）
-  user_approval: {status: approved, version: 26, date: '2026-12-08', source: decision.md, basis: 用户对三项完整设计修订答复「批准」, spec_sha256: 9a74d855d6a9a924f9d4b5d388de7e4ab327f261a585cbd86b8b3185aedb4f51}
-  previous_user_approval: {status: approved, version: 25, date: '2026-12-04', source: decision.md, basis: 用户批准 e4e975f 的完整 v25 设计并授权独立设计评审, spec_sha256: be9f7815a5959279d7e37b317510edfb74ecdce63c315c909b02892de7b177ed}
+  - Codex（v27 简化创建和自动唤醒的运行起算）
+  user_approval: {status: approved, version: 27, date: '2026-12-08', source: decision.md, basis: 用户对保留两项需求及简化运行起算的完整修订答复「批准」, spec_sha256: 536575195ce72abcabd8725d12dc68f31e186785e4a1b078b427084f89c34760}
+  previous_user_approval: {status: approved, version: 26, date: '2026-12-08', source: decision.md, basis: 用户对三项完整设计修订答复「批准」, spec_sha256: 9a74d855d6a9a924f9d4b5d388de7e4ab327f261a585cbd86b8b3185aedb4f51}
   review:
+    status: not-performed
+    version: 27
+  previous_review:
     status: pass
     version: 26
     reviewer: OpenCode 旗舰（Ultra）
@@ -46,16 +51,6 @@ design:
     requirement_sha256: 14b844fb43616dd630c46c683de1899419632557f249a15bdb45a478f84b208a
     source_baseline: c75ce7dfc2a50ac56198213d93bf5acdcfff34de
     reviewed_at: '2026-12-08'
-    report: records/design-review.md
-  previous_review:
-    status: pass
-    version: 25
-    reviewer: Codex（独立主审 v25_review）
-    input_project_commit: e4e975f93da76de46b5fa262e53fb7ed59c40383
-    spec_sha256: be9f7815a5959279d7e37b317510edfb74ecdce63c315c909b02892de7b177ed
-    requirement_sha256: df9dedae9b5cb17f296e2005ae1b2729d775612a0c5d5f8388463953b619816c
-    source_baseline: c75ce7dfc2a50ac56198213d93bf5acdcfff34de
-    reviewed_at: '2026-12-04'
     report: records/design-review.md
 development:
   status: implemented

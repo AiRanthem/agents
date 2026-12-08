@@ -1,8 +1,14 @@
 # 工作项上下文
 
+## 2026-12-08 v27 设计批准
+
+用户批准将 Gateway 流量续期与 E2B 暂停保留期留在工作项 8，并简化新运行窗口的起点。认领、克隆和自动唤醒在准备提交 Sandbox 写入时计算新运行截止。Kubernetes 客户端的等待及重发计入运行窗口。发送与重发仍检查原有有效期限。[v27 设计](spec.md) · [批准记录](decision.md#v27-设计批准)
+
+v27 待独立设计评审。下方切片计划、完整开发树和验证证据对应 v26。[PR #1341](https://github.com/openkruise/agents/pull/1341) 为已向上游提交的首片。后续片的范围、估算和运行起算验收以 v27 实现和实际提取结果为准。
+
 ## 2026-12-08 v26 切片计划
 
-本工作项计划分九个 PR 交付。流量续期排在第 3 片，先在已处于 Running 的新格式沙箱上验收。第 4 片交付冷唤醒，并把唤醒完成后的流量接入续期。[v26 设计](spec.md) · [切片特别要求](requirement.md#切片特别要求)
+该版计划分九个 PR 交付。流量续期排在第 3 片，先在已处于 Running 的新格式沙箱上验收。第 4 片交付冷唤醒，并把唤醒完成后的流量接入续期。[v26 设计](https://github.com/AiRanthem/agents/blob/573889bd3bd4f69026cc9de38d62094e7f38db3b/workitems/8-e2b-paused-retention/spec.md) · [切片特别要求](requirement.md#切片特别要求)
 
 计划基于完整开发树 `worktrees/issue-1299-paused-retention-v18`、HEAD `c75ce7df` 和内容指纹 `420fbaec00c671ecea2d6b9c3c3072e10dd7541063fada465234cf73591f642b`。相对该 HEAD 的完整差异为 84 个文件、新增 7,562 行、删除 1,649 行，共 9,211 行，含 16 个未跟踪文件及首片对应改动。制定计划时上游 `master` 为 `3008a6b`。表中规模按新增与删除之和计算，后续片在实际提取时按最新上游重算。
 

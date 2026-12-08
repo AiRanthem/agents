@@ -1,22 +1,21 @@
 id: 8-e2b-paused-retention
 status: developing
 design:
-  state: implementable
-  version: 26
-  spec_sha256: 9a74d855d6a9a924f9d4b5d388de7e4ab327f261a585cbd86b8b3185aedb4f51
+  state: review-pending
+  version: 27
+  spec_sha256: 536575195ce72abcabd8725d12dc68f31e186785e4a1b078b427084f89c34760
   requirement_sha256: 14b844fb43616dd630c46c683de1899419632557f249a15bdb45a478f84b208a
-  approval_source: workitems/8-e2b-paused-retention/decision.md#v26-设计批准
+  approval_source: workitems/8-e2b-paused-retention/decision.md#v27-设计批准
   independent_review:
+    status: not-performed
+    version: 27
+  previous_independent_review:
     status: pass
     version: 26
     reviewer: OpenCode 旗舰（Ultra）
     independent: true
     reviewed_at: '2026-12-08'
     input_project_commit: 573889bd3bd4f69026cc9de38d62094e7f38db3b
-    report: workitems/8-e2b-paused-retention/records/design-review.md
-  previous_independent_review:
-    status: pass
-    version: 25
     report: workitems/8-e2b-paused-retention/records/design-review.md
 development:
   status: implemented
@@ -84,4 +83,4 @@ upstream_issue:
   checked_at: '2026-12-01'
 cleanup:
   status: retained
-  reason: 保留完整开发树供 v26 实现审查、真实集群验证和人工验收。
+  reason: 保留 v26 完整开发树及验证证据，供 v27 独立设计评审后续接。
