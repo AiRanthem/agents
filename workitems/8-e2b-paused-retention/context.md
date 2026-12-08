@@ -1,10 +1,30 @@
 # 工作项上下文
 
+## 2026-12-08 v26 开发树实现与验证
+
+Codex 在 Agents 完整开发树 `worktrees/issue-1299-paused-retention-v18`（`feat/e2b-paused-retention-261202`）实现 v26。HEAD 和比较基线均为 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`，完整树内容指纹为 `420fbaec00c671ecea2d6b9c3c3072e10dd7541063fada465234cf73591f642b`。基于首片回写快照 `15f016c` 更新了 Controller、共享期限规则、Sandbox CR Infra、回归测试及源码提案，共 11 个文件。源码改动保留在工作树，原暂存内容已核对。
+
+- 当业务仍为暂停时，临时升级保留原 `Paused=True` 完成时刻及已有的 PUT 截止。详情、列表、Manager 资格检查和 Controller 到期回收按同一有效截止判断，较早的独立 `ShutdownTime` 照常生效。升级成功先持久化结果，再清理临时 Pod。即使清理后 Sandbox 状态写回失败，Controller 也会沿用原截止重试收尾。
+- 普通恢复已对齐 [PR #1341](https://github.com/openkruise/agents/pull/1341) 定稿，Pod 仍为 Pending 时会继续恢复，进入 Running 后再执行已到期的 `PauseTime`。恢复过程中仍检查独立的 `ShutdownTime`。
+- 并发保留期 PUT 沿用各自的 Infra 接收时刻。新增逆序提交回归验证，较早请求在冲突后最后提交时，其策略和较早的截止生效。原有的并发恢复和新暂停周期回归一并通过。[E2B 接口约定](https://raw.githubusercontent.com/e2b-dev/E2B/4811446c551f7d6f860043a3a079d70adb5a0301/spec/openapi.yml#L5861-L5869)
+
+首片远端分支复核为 `351e7b7`，PR 仍开放。普通恢复与首片保持一致。临时升级的截止保留及读回、标准 PUT 逆序提交用例随完整树保留，后续按首片定稿选片，先交付依赖的 Controller 和读回规则，再启用 Manager 的新格式写入。
+
+在完整开发树使用 `GOCACHE=/private/tmp/oka-v25-gocache` 执行以下验证。常规 Go 回归中发现 SandboxUpdateOps 的交接用例仍断言 v25 的升级截止行为，更新为 v26 后该包复跑通过。用回写快照的旧 Controller 文件做临时 overlay，`TestSandboxReconciler_ResumeBeforeNextPause` 如预期失败，开发树新实现通过。
+
+```sh
+go test -count=1 ./pkg/controller/sandbox ./pkg/controller/sandbox/core ./pkg/controller/sandboxupdateops ./pkg/lifecycle/policy ./pkg/sandbox-manager/infra/sandboxcr ./pkg/servers/e2b ./pkg/sandbox-gateway/controller ./pkg/sandbox-gateway/filter ./pkg/sandbox-gateway/renewal ./pkg/sandbox-gateway/wake ./pkg/utils ./cmd/agent-sandbox-controller
+go test -count=1 ./pkg/controller/sandboxupdateops
+go test -race -count=3 -run 'TestSandboxReconciler_(UpgradePauseRetention|ResumeBeforeNextPause|ShutdownUsesObservedSandboxVersion)$|TestPausedRetentionReadback$|TestSandbox_UpdatePausedRetention(LastSuccessfulWriteWins|AfterConflict)$' ./pkg/controller/sandbox ./pkg/sandbox-manager/infra/sandboxcr ./pkg/servers/e2b
+```
+
+日志分别为 `/private/tmp/wi8-v26-go.log`、`/private/tmp/wi8-v26-updateops.log`、`/private/tmp/wi8-v26-race.log` 和 `/private/tmp/wi8-v26-resume-control.log`。v26 独立实现审查、真实集群验证及人工验收待完成。
+
 ## 2026-12-08 v26 设计可实现
 
 用户批准的 v26（`573889b`）已通过独立设计评审，并按[用户授权](decision.md#v26-设计批准)登记为 `implementable`。临时升级沿用原暂停截止；普通恢复等到 `Running` 后才执行已到期的 `PauseTime`；并发保留期 PUT 以最后一次成功提交为准。
 
-完整开发树和实现审查仍按 v25 记录。待对齐升级期间的回收与读回，以及普通恢复时 Pod 仍为 `Pending` 的行为。升级收尾还需验证删除临时 Pod 后状态写回失败，不会让原暂停截止失效。见[评审证据与验收场景](records/design-review.md#工作项-8-设计-v26-独立评审)。
+独立设计评审要求验证升级期间的回收与读回、普通恢复时 Pod 仍为 `Pending` 的行为，以及升级收尾删除临时 Pod 后状态写回失败的重试路径。见[评审证据与验收场景](records/design-review.md#工作项-8-设计-v26-独立评审)。
 
 ## 2026-12-08 第一片发布 · PR #1341
 
@@ -18,7 +38,7 @@ Codex 独立会话 `pr_review` 依据源码仓库的 `code-review` 技能审查�
 
 已将 E2B 读回、共享期限计算和旧格式双期限仲裁的审核修改回写完整开发树。回写前快照沿用 `c7846bcb19b6bc9b711a00257fbc26b626ddb85c`，净回写保存为 `15f016c4babd5242147b9822fdfd54b648ed8725`，本地引用 `refs/pr-slices/issue-1299-retention-readback/backwrite-20261208`。原开发分支 HEAD 和原暂存文件内容已核对。回写涉及的 Go 回归及竞态通过，Controller、core、SandboxUpdateOps、Gateway、Manager 与 E2B 相关检查均有本地结果。日志为 `/private/tmp/wi8-first-slice-backwrite-go.log`、`/private/tmp/wi8-first-slice-backwrite-retry.log` 和 `/private/tmp/wi8-first-slice-backwrite-race.log`。
 
-发布首片时，完整开发树沿用此前实现，Pod 长期 Pending 时可按期暂停。该行为的回写以获批的 v26 为依据。完整树的发送前检查继续覆盖已有后续写入路径。完整工作项的集群验证和人工验收待完成。[v26 批准记录](decision.md#v26-设计批准)
+发布首片时，完整开发树还保留 v25 的 Pending 期间按期暂停行为。这一差异已在 v26 开发树实现中对齐。完整树的发送前检查继续覆盖已有后续写入路径。[v26 批准记录](decision.md#v26-设计批准)
 
 ## 2026-12-04 第一片 · E2B 暂停保留期读回与 Controller 到期仲裁
 
