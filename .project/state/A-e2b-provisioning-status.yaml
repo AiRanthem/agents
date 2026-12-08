@@ -1,10 +1,11 @@
 id: A-e2b-provisioning-status
-status: design-pending-review
+status: developing
 design:
   version: 2
-  state: review-pending
+  state: implementable
   user_approved: true
   approval_source: workitems/A-e2b-provisioning-status/decision.md
+  implementation_authorization: workitems/A-e2b-provisioning-status/decision.md#实现授权2026-12-08
   spec_sha256: 501fd0c97baef0c37a5a42f44ddb31cc7109f5d4374253da2e2713cdfc7ef53e
   requirement_sha256: 67bca1ebf00186b51410239125b762bce272f3f917f77fd74045d500028e94a3
   independent_review:
@@ -30,8 +31,21 @@ design:
     source_baseline: 3008a6bf83a25f255930c85fe49e0641a8ee5295
     report: workitems/A-e2b-provisioning-status/records/design-review-v1.md
   source_baseline: 3008a6bf83a25f255930c85fe49e0641a8ee5295
-  next_action: await-implementable-registration-authorization
-development: {status: not-started}
+  next_action: independent-implementation-review
+development:
+  status: implemented
+  design_version: 2
+  repository: agents
+  branch: fix/e2b-provisioning-status-261208
+  worktree: worktrees/A-e2b-provisioning-status
+  base_ref: upstream/master
+  baseline_commit: 3008a6bf83a25f255930c85fe49e0641a8ee5295
+  implementation_commit: null
+  source_pushed: false
+  verification: gofmt-vet-build-package-tests-and-race-passed
+  mutation_check: reserved-failed-guard-removal-detected-by-new-test
+  independent_review: authorized-pending
+  evidence: workitems/A-e2b-provisioning-status/context.md#实现2026-12-08
 acceptance: {status: not-performed}
 delivery: {status: not-started}
 upstream_issue:

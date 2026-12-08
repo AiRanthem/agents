@@ -1,6 +1,22 @@
 # 工作项 A 上下文
 
-2026-12-08，用户先批准设计 v1，随后按独立评审意见指示修订为[正式设计 v2](spec.md)。v2 只把未标记失败保留的 `provisioning` 改为 409／500；失败保留对象继续返回 404，Delete 的既有 204 转换不变，两项上游文档表述也已修正。[决定](decision.md)记录 v1 批准和 v2 修订来源。新独立只读评审者 `item_a_v2_review` 完成 [v2 复审](records/design-review-v2.md)，结论为 `passed`，未发现阻塞或新的低优先级问题；[v1 评审](records/design-review-v1.md)的 `changes-required` 仅对应 v1。复审未修改设计正文或指纹。本次用户授权不包含登记 `implementable`，设计状态保持 `review-pending`，下一步等待该状态登记授权。源码实现、集群验证和人工验收均未开始。
+2026-12-08，用户先批准设计 v1，随后按独立评审意见指示修订为[正式设计 v2](spec.md)。v2 只把未标记失败保留的 `provisioning` 改为 409／500；失败保留对象继续返回 404，Delete 的既有 204 转换不变，两项上游文档表述也已修正。[决定](decision.md)记录 v1 批准和 v2 修订来源。新独立只读评审者 `item_a_v2_review` 完成 [v2 复审](records/design-review-v2.md)，结论为 `passed`，未发现阻塞或新的低优先级问题；[v1 评审](records/design-review-v1.md)的 `changes-required` 仅对应 v1。复审未修改设计正文或指纹。
+
+2026-12-08，用户指示实现需求 A 并授权独立实现评审，设计登记为 `implementable`，源码实现已在隔离 worktree 完成（见下文「实现」）。人工验收未开始，源码未推送。
+
+## 实现（2026-12-08）
+
+基线为上游 `master` 的 `3008a6bf83a25f255930c85fe49e0641a8ee5295`，本次刷新核验后仍是最新，与设计 v2 核查基线一致，无需变基。
+
+- 仓库／分支／worktree：`agents` ／ `fix/e2b-provisioning-status-261208` ／ `worktrees/A-e2b-provisioning-status`。改动未提交，源码未推送。
+- `pkg/sandbox-manager/infra/interface.go`：`Sandbox` 接口新增中性能力 `IsReservedAfterFailure() bool`。
+- `pkg/sandbox-manager/infra/sandboxcr/sandbox.go`：用既有 `utils.IsReservedFailedSandbox` 实现该能力，标签语义留在 `sandboxcr`。
+- `pkg/sandbox-manager/api.go`：状态拒绝分支中，未保留失败且实际状态为 `provisioning` 时返回 `ErrorConflict`，其余仍返回 `ErrorBadRequest`；错误消息、归属校验顺序和期望集合放行逻辑不变。Manager 未新增 import。
+- `pkg/servers/e2b/sandbox.go`：`getSandboxErrorCode` 把 `ErrorConflict` 映射为 409，`ErrorInternal` 仍为 500，其余仍为 404，文档注释同步更新。
+- 测试：`TestConnectSandboxProvisioningClaimedSandbox` 与 `TestResumeSandbox` 的 `running not-ready sandbox` 改为期望 409；`TestSetTimeout` 新增 `ready` 字段和 `provisioning` 用例（期望 500）；新增 `TestReservedFailedProvisioningSandboxKeepsNotFound` 覆盖失败保留组合的 connect／timeout／Describe 404 与 Delete 204；`TestSandboxManager_GetSandbox` 的 `failed-pod` 改为期望 `ErrorConflict`，并新增带失败保留标签的夹具与用例期望 `ErrorBadRequest`。
+- 验证（worktree 内实际执行）：`gofmt -l` 无输出；`go vet ./pkg/sandbox-manager/... ./pkg/servers/e2b/...` 通过；`go build ./...` 通过；`go test ./pkg/sandbox-manager/... -count=1` 与 `go test ./pkg/servers/e2b/... -count=1` 全部通过；`go test -race -p 1 ./pkg/sandbox-manager/... ./pkg/servers/e2b/... -count=1` 全部通过。变异验证：临时去掉 Manager 的失败保留判定后，新增测试的 timeout 断言由 404 变为 500 并失败，随后已恢复源码。
+- 观察：API 层 `pkg/servers/e2b/sandbox.go` 中既有的失败保留标签读取（`utils.IsReservedFailedSandbox`）是先前行为，本次未改动，与新增的 Infra 能力并存。
+- 未执行：集群验证、E2B SDK 运行时回放、独立实现评审（已授权，已安排，结果待登记）、人工验收。
 
 ## 设计依据
 

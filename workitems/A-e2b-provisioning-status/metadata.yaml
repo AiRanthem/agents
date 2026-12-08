@@ -1,7 +1,7 @@
 id: A-e2b-provisioning-status
 title: E2B 已认领但未就绪沙箱的状态码
 kind: fix
-status: design-pending-review
+status: developing
 repository: agents
 created_at: '2026-12-08'
 recorded_by: Qoder
@@ -18,7 +18,7 @@ documents:
 design:
   file: spec.md
   version: 2
-  state: review-pending
+  state: implementable
   authors: [用户, Qoder（v1 设计及 v2 修订）]
   spec_sha256: 501fd0c97baef0c37a5a42f44ddb31cc7109f5d4374253da2e2713cdfc7ef53e
   requirement_sha256: 67bca1ebf00186b51410239125b762bce272f3f917f77fd74045d500028e94a3
@@ -51,4 +51,4 @@ design:
     requirement_sha256: 80e42130ec20c9e73c64f6594bcca943e64a64e892c03c91c57b12fff784cbc6
     source_baseline: 3008a6bf83a25f255930c85fe49e0641a8ee5295
     report: records/design-review-v1.md
-  next_action: await-implementable-registration-authorization
+  next_action: independent-implementation-review
