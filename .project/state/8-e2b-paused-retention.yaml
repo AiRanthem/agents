@@ -17,8 +17,8 @@ development:
   base_ref: upstream/master
   baseline_commit: c75ce7dfc2a50ac56198213d93bf5acdcfff34de
   implementation_commit: null
-  worktree_content_sha256: 95357401141da83e0a2df08c230bb483d812049903a8cdcffb9ed7594effae92
-  verification: local-go-race-and-pinned-sdk-passed
+  worktree_content_sha256: 1fa26518af8f1e36d3161ebe8a91f17e8550b202dc3ae8eab3dc24a794d5deca
+  verification: backwrite-go-regression-and-targeted-race-passed
   independent_review: not-verified
   review:
     status: changes-required
@@ -42,7 +42,28 @@ development:
     report: workitems/8-e2b-paused-retention/records/implementation-review.md
   evidence: workitems/8-e2b-paused-retention/context.md
 acceptance: {status: not-performed}
-delivery: {status: not-started}
+delivery:
+  status: partial-pr-open
+  first_slice:
+    worktree: worktrees/issue-1299-retention-readback
+    branch: fix/e2b-paused-retention-readback-261204
+    user_reviewed_at: '2026-12-08'
+    user_reviewed_commit: 88e29f15e59b99e9e98916cd37f85f1cf0f0981e
+    base_commit: dab5540213dc646aded0bcef4e3c0abc04d6442a
+    source_remote: airanthem
+    source_commit: 351e7b7b7f0c114909f4ed267ee4c783a1b96727
+    source_pushed: true
+    independent_review: pass
+    verification: go-regression-targeted-race-and-published-sdk-readback-passed
+    pull_request: https://github.com/openkruise/agents/pull/1341
+    draft: false
+    merged: false
+    checked_at: '2026-12-08'
+    backwrite:
+      status: partial
+      snapshot: 15f016c4babd5242147b9822fdfd54b648ed8725
+      ref: refs/pr-slices/issue-1299-retention-readback/backwrite-20261208
+      pending_decision: 完整开发树中的新格式沙箱在恢复未完成时到达 PauseTime，是否等恢复成功后再执行暂停
 upstream_issue:
   url: https://github.com/openkruise/agents/issues/1299
   state: open

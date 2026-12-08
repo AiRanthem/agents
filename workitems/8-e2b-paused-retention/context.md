@@ -1,5 +1,19 @@
 # 工作项上下文
 
+## 2026-12-08 第一片发布 · PR #1341
+
+用户确认首片审核完成并要求创建 PR。定稿保存在 `88e29f15e59b99e9e98916cd37f85f1cf0f0981e`，本地引用 `refs/pr-slices/issue-1299-retention-readback/reviewed-20261208`。定稿简化了暂停期限仲裁与 E2B 超时动作映射。新格式沙箱在恢复期间保留独立删除截止，恢复到 Running 后再执行已到期的 `PauseTime`。本片在暂停决策时检查独立截止，传输层检查随其使用路径交付。Manager 继续写旧格式，测试通过预置新格式 CR 验证新规则。
+
+上游最新基线 `dab5540213dc646aded0bcef4e3c0abc04d6442a` 已包含 #1330 的可空字段声明。合并时保留了上游注释以及定稿字段类型和 JSON 标签。定稿涉及的其余源码保持一致。发布提交 `351e7b7b7f0c114909f4ed267ee4c783a1b96727` 推送至 `AiRanthem/agents:fix/e2b-paused-retention-readback-261204`，上游差异为 15 文件、增加 1390 行、删除 308 行。源工作树为 `worktrees/issue-1299-retention-readback`。PR #1341 已开放，GitHub 检查已启动。Issue #1299 继续跟踪其余切片。[PR #1341](https://github.com/openkruise/agents/pull/1341) · [PR #1330](https://github.com/openkruise/agents/pull/1330)
+
+Codex 独立会话 `pr_review` 依据源码仓库的 `code-review` 技能审查了基线至发布提交的完整差异，无 Critical Issues 或 Warnings。发布提交的 11 个 Go 包回归、Controller 命令编译、Controller 与 E2B 读回定向竞态通过。审核快照对应的 Controller、sandboxcr 整包竞态通过。发布提交在独立临时目录执行 `make generate manifests` 成功，API、生成代码及 CRD 无差异。日志为 `/private/tmp/wi8-publish-upstream-go.log`、`/private/tmp/wi8-publish-upstream-race.log`、`/private/tmp/wi8-first-slice-final-race.log` 和 `/private/tmp/wi8-publish-upstream-generate.log`。
+
+在发布提交上使用 PyPI 和 npm 的官方 E2B Python、JavaScript SDK 2.66.0 重放原生及 Kruise 两套路由。四组均能解析详情和列表，HTTP JSON 的保留时长与截止也逐字段核对通过。发行包的公开对象缺少旧夹具预期的保留期访问字段，这次通过 HTTP 响应直接验证相关数值。日志为 `/private/tmp/wi8-first-slice-351e7b7-sdk-replay.log`。
+
+已将 E2B 读回、共享期限计算和旧格式双期限仲裁的审核修改回写完整开发树。回写前快照沿用 `c7846bcb19b6bc9b711a00257fbc26b626ddb85c`，净回写保存为 `15f016c4babd5242147b9822fdfd54b648ed8725`，本地引用 `refs/pr-slices/issue-1299-retention-readback/backwrite-20261208`。原开发分支 HEAD 和原暂存文件内容已核对。回写涉及的 Go 回归及竞态通过，Controller、core、SandboxUpdateOps、Gateway、Manager 与 E2B 相关检查均有本地结果。日志为 `/private/tmp/wi8-first-slice-backwrite-go.log`、`/private/tmp/wi8-first-slice-backwrite-retry.log` 和 `/private/tmp/wi8-first-slice-backwrite-race.log`。
+
+完整开发树的恢复路径继续沿用此前修复，Pod 长期 Pending 时可按期暂停。是否将完整 v25 改为首片的规则待用户决定。完整树的发送前检查继续覆盖已有后续写入路径。完整工作项的集群验证和人工验收待完成。
+
 ## 2026-12-04 第一片 · E2B 暂停保留期读回与 Controller 到期仲裁
 
 第一片交付 [Issue #1299](https://github.com/openkruise/agents/issues/1299) 的详情和列表响应兼容。原生和 Kruise 前缀的 `GET /sandboxes/{sandboxID}`、`GET /v2/sandboxes` 通过现有响应转换填充 `pausedRetentionSeconds` 与 `expiresAt`。能确认的值按字段返回，默认 `forever` 返回两个 JSON `null`。显式 100 年仍返回秒数，旧扩展的非整秒时长向上取整，旧格式已完成暂停的回收截止沿用实际 `ShutdownTime`。固定版本 SDK 可直接读取当前部署交付的旧格式沙箱。
