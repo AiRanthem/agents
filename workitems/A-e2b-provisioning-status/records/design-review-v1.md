@@ -8,7 +8,7 @@
 
 ### 高｜失败保留的 provisioning 沙箱会从 404 变成 409／500
 
-v1 约定，实际状态为 `provisioning` 且不在期望集合内时，`SandboxManager.GetSandbox` 返回 `ErrorConflict`；同时明确要求“保留失败的沙箱：404”不变。[状态分类](../spec.md#状态判定的归属) · [保持不变的结果](../spec.md#保持不变的结果)
+v1 约定，实际状态为 `provisioning` 且不在期望集合内时，`SandboxManager.GetSandbox` 返回 `ErrorConflict`；同时明确要求“保留失败的沙箱：404”不变。[状态分类](https://github.com/AiRanthem/agents/blob/e0b9280e5a4ac6447236a057239fbc455055b489/workitems/A-e2b-provisioning-status/spec.md#状态判定的归属) · [保持不变的结果](https://github.com/AiRanthem/agents/blob/e0b9280e5a4ac6447236a057239fbc455055b489/workitems/A-e2b-provisioning-status/spec.md#保持不变的结果)
 
 这两条规则在一个现有状态组合上冲突：失败保留路径只添加 `agents.kruise.io/reserved-failed-sandbox=true` 标签及可选回收期限，不把 Sandbox 改为终态。[失败保留写入](https://github.com/openkruise/agents/blob/3008a6bf83a25f255930c85fe49e0641a8ee5295/pkg/lifecycle/claim/engine.go#L526-L583) 因此，已认领对象可以同时具有该标签、`status.phase=Running` 和 `Ready=False`；状态推导会得到 `provisioning`。[状态推导](https://github.com/openkruise/agents/blob/3008a6bf83a25f255930c85fe49e0641a8ee5295/pkg/utils/utils.go#L289-L306)
 
@@ -18,8 +18,8 @@ v1 约定，实际状态为 `provisioning` 且不在期望集合内时，`Sandbo
 
 ## 非阻塞发现
 
-- **低｜409 的规范示例缺少可核验依据。** 设计称规范示例包括 `Sandbox "sandboxid" is being paused` 和 `Sandbox "sandboxid" is being killed`。本次核对的 E2B `9577e02e` 及既有固定版本 `4811446c` 均未包含这两段示例；409 的通用响应只写明 `Conflict`。五个接口声明 409 的事实仍成立，不影响所选状态码。修订时删除该例证或换成实际存在的过渡状态依据。[设计表述](../spec.md#上游契约依据) · [当前通用 409 响应](https://github.com/e2b-dev/E2B/blob/9577e02ec2bd0ef5f438a151f812a7d04bbc36e3/spec/openapi.yml#L388-L418)
-- **低｜“任何 SDK 版本都不会重试 409”表述过宽。** 当前 Python SDK 默认只重试 429、502、503、504，但收到 `Should-Retry: true` 时可重试包括 409 在内的其他状态；设计备选方案也已承认这一点。本设计不新增该响应头，因此行为结论不变。已知限制可收窄为“本设计的 409 不带 `Should-Retry`，默认重试集合不包含 409”。[已知限制](../spec.md#已知限制与复审条件) · [重试实现](https://github.com/e2b-dev/E2B/blob/9577e02ec2bd0ef5f438a151f812a7d04bbc36e3/packages/python-sdk/e2b/retry.py#L63-L83)
+- **低｜409 的规范示例缺少可核验依据。** 设计称规范示例包括 `Sandbox "sandboxid" is being paused` 和 `Sandbox "sandboxid" is being killed`。本次核对的 E2B `9577e02e` 及既有固定版本 `4811446c` 均未包含这两段示例；409 的通用响应只写明 `Conflict`。五个接口声明 409 的事实仍成立，不影响所选状态码。修订时删除该例证或换成实际存在的过渡状态依据。[设计表述](https://github.com/AiRanthem/agents/blob/e0b9280e5a4ac6447236a057239fbc455055b489/workitems/A-e2b-provisioning-status/spec.md#上游契约依据) · [当前通用 409 响应](https://github.com/e2b-dev/E2B/blob/9577e02ec2bd0ef5f438a151f812a7d04bbc36e3/spec/openapi.yml#L388-L418)
+- **低｜“任何 SDK 版本都不会重试 409”表述过宽。** 当前 Python SDK 默认只重试 429、502、503、504，但收到 `Should-Retry: true` 时可重试包括 409 在内的其他状态；设计备选方案也已承认这一点。本设计不新增该响应头，因此行为结论不变。已知限制可收窄为“本设计的 409 不带 `Should-Retry`，默认重试集合不包含 409”。[已知限制](https://github.com/AiRanthem/agents/blob/e0b9280e5a4ac6447236a057239fbc455055b489/workitems/A-e2b-provisioning-status/spec.md#已知限制与复审条件) · [重试实现](https://github.com/e2b-dev/E2B/blob/9577e02ec2bd0ef5f438a151f812a7d04bbc36e3/packages/python-sdk/e2b/retry.py#L63-L83)
 
 ## 覆盖与验证
 
