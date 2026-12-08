@@ -1,0 +1,58 @@
+# 工作项 B 上下文
+
+2026-12-08，用户以“peer 相关配置偏移导致组网失败”为由提出新需求，经设计探索后批准[正式设计 v1](spec.md)。本项尚未进行独立设计评审，尚未授权实现，未创建源码分支或 worktree，源码无改动。
+
+## 需求与决定
+
+需求：把 peer 密钥加密与 peer mTLS 加入共享 config secret，由 peers 系统实现热加载；controller 与 gateway 接入同一套热加载。范围与取舍见[决定](decision.md)。
+
+## 核查基线
+
+- 源码：`/Users/sophon/Workspace/OKAWorkspace/agents` 本地检出 `develop`，HEAD `8f3a338d25aedc7ab8fe362ad15e5086328234b6`（2026-12-02）。本地 `upstream/master` 引用为 `3008a6bf83a25f255930c85fe49e0641a8ee5295`。本次未执行 `git fetch`，未创建开发分支。
+- 依赖：`github.com/hashicorp/memberlist v0.5.4`，读取模块缓存中的源码。
+- 编排：`/Users/sophon/Workspace/OKAWorkspace/ack-components` 本地检出，HEAD `e3349f77a8f1bb9506ee178cb4520add0a2501ba`。读取 `addons/ack-sandbox-manager/main/v0.6.15-release.1` 与 `addons/ack-agent-sandbox-controller/main/v0.6.9-release.1`。
+
+## 源码证据
+
+### peers 与 memberlist
+
+- `pkg/peers/memberlist.go:134` 的 `Start` 只创建一次 memberlist，绑定地址、端口与密钥在创建时固定；`pkg/peers/peers.go:34` 的契约是 Start 恰好一次、Stop 至多一次。
+- `pkg/peers/memberlist.go:223` 的发现循环每 10 秒按 namespace 与 selector 列 Pod，一旦 join 成功即停止发现。种子地址用本机 bindPort 拼 `podIP:port`（`memberlist.go:311`）。
+- `pkg/peers/memberlist.go:113` 的 `SetSecretKey` 必须在 Start 之前调用；当前只使用 `config.SecretKey`。
+- memberlist v0.5.4：`keyring.go` 提供 `AddKey`、`UseKey`、`RemoveKey`，加解密在每个包上读取当前密钥（`net.go:873`、`net.go:1161`）；`config.go:395` 的 `EncryptionEnabled()` 要求 Keyring 非空；`keyring.go:116` 的 `RemoveKey` 不允许移除主密钥；`DefaultLANConfig` 的 `GossipVerifyIncoming` 与 `GossipVerifyOutgoing` 为 true；`memberlist.go:109` 只在 `SecretKey` 非空时初始化 Keyring。
+
+### 现有配置观察
+
+- `pkg/configreload/controller.go`：`Component` 拥有若干键并以 `Reload` 原子应用；`Dispatcher` 只在全部键确认后关闭 `Initialized()`；`NewWatcher` 的 informer 按 namespace 与 `metadata.name` 精确限定，不启用 leader election；Secret 缺失或形状无效时保持当前配置。
+- `cmd/sandbox-manager/secretconfig.go:45`：现有解析要求四个键，忽略未知键；`pkg/servers/e2b/core.go:197` 把 quota 与 api-keys 注册进同一个 Dispatcher，并在默认模式下等待初始化完成后才启动 manager。
+- `docs/proposals/20261103-config-secret-reload.md:106` 明确把 TLS、peer 与 IdP 热加载排除在外。
+
+### 三个组件的 peer 现状
+
+- sandbox-manager：`pkg/sandbox-manager/core.go:505` 的 `applyPeerSecurity` 在 `StartTransports` 中一次性加载 peer 材料；`core.go:451` 在 `Run` 中启动 memberlist，晚于配置确认。
+- agent-sandbox-controller：`cmd/agent-sandbox-controller/main.go:442` 一次性加载 peer 材料，`main.go:499` 在 `mgr.Start` 之前启动 memberlist；只使用出站客户端，忽略服务端 TLS。
+- sandbox-gateway：`pkg/sandbox-gateway/server/server.go:293` 一次性加载 peer 材料；`server.go:355` 的同一个 mux 同时服务 `/refresh`、`/health` 与 `/readyz`；`server.go:319` 从环境变量读取 namespace 与 selector。
+- `pkg/sandboxroute/refresh/outbound.go:41` 的路由同步是 10 次、每次 100 毫秒的有界重试，没有持久重试。
+
+### 编排证据
+
+- `ack-components/addons/ack-sandbox-manager/main/v0.6.15-release.1/charts/ack-sandbox-manager/values.yaml:25-26`：`peerMemberlistEnabled` 与 `peerMTLSEnabled`，注释写明由 Manager 与 Gateway 共用。
+- 同目录 `templates/_peer_security.tpl`：peer key Secret 固定为 `sandbox-system/ack-sandbox-manager-peer-key`；mTLS 引用 `ack-agent-identity` 下两个证书 Secret。
+- 同目录 `templates/peer-key-secret.yaml`：首次用 `randBytes 32` 生成，之后按 `lookup` 保留原值，注释写明轮换不在范围内。
+- 同目录 `templates/_runtime_config.tpl`：共享 Secret `sandbox-system/ack-sandbox-manager-runtime-config`，含五个现有键，带 `helm.sh/resource-policy: keep`。
+- 同目录 `templates/sandbox-manager.yaml:24`：pod 模板带 `checksum/runtime-config` 注解；`:66-74` 渲染 peer 参数与 `--secret-config`；探针全部打在 8080，envoy 容器探 7788。
+- 同目录 `templates/sandbox-gateway.yaml:94-102` 渲染 peer 环境变量；`:138` 把就绪探针 scheme 按 `peerMTLSEnabled` 在 HTTP 与 HTTPS 之间切换；`values.yaml:296` 的就绪探针打在 `system` 端口 7789。
+- 同目录 `templates/peer-rbac.yaml`：gateway 对 peer key 与证书 Secret 只有精确到 `resourceNames` 的 `get`。
+- `addons/ack-agent-sandbox-controller/main/v0.6.9-release.1/configs/default.yaml`：托管 API 默认复用 `sandbox-system/ack-sandbox-manager-runtime-config`；该组件的部署模板在 meta-cluster，本地不可见。
+- 社区 `config/sandbox-manager/deployment.yaml`：controller 容器的 readiness 与 startup 探 7789，是 E2E 测试编排。
+
+## 未核实的事实
+
+- agent-sandbox-controller 的实际部署模板及其 peer 参数取值未核实，模板不在本地仓库。
+- 未执行任何 Go 构建、测试或运行时验证；设计可行性来自源码与依赖库阅读。
+- 未核实 cert-manager 的轮换周期与现场证书字段。
+- 未刷新上游 `master`，本次证据来自本地检出。
+
+## 交付边界
+
+本项当前只有需求与设计记录。源码实现、独立设计评审、独立实现评审、人工验收与发布按各自实际进展另行记录。
