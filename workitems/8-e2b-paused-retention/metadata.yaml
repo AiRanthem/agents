@@ -62,7 +62,7 @@ design:
     report: records/design-review.md
 development:
   status: implemented
-  design_version: 26
+  design_version: 27
   author: Codex
   implementation_commit: null
   independent_review: not-verified

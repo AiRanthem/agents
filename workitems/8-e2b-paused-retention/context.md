@@ -1,14 +1,32 @@
 # 工作项上下文
 
+## 2026-12-08 v27 开发树实现与验证
+
+Codex 在 Agents 完整开发树 `worktrees/issue-1299-paused-retention-v18`（`feat/e2b-paused-retention-261202`）实现 [v27](spec.md)。HEAD 与比较基线均为 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`。按下文 v22 的命令核验，开工时完整树指纹为 `d5e63000aa8e6f02e77d9be55cb7d7afa653e606781a3450c441460ffc94d145`，与历史 v26 记录不同。本轮在现场内容上修改了 16 个文件，完成后的完整树指纹为 `a2bd8c90d0aa0278b10c082cf198116a0d0b4bbe10b7d2a9de4fb92a750f54f4`。原暂存区指纹前后一致。公开首片 [PR #1341](https://github.com/openkruise/agents/pull/1341) 仍按其交付记录追踪。
+
+- 冷认领、热认领、克隆及流量或定时唤醒在准备写入时固定运行截止。客户端限流、等待和重发消耗运行窗口。同一版本的重发沿用已计算的截止，流量唤醒遇到版本冲突时按最新对象重新准备。提前定时唤醒仍从任务时刻起算。
+- Kubernetes 传输层保留每次发送和读请求体前的资格检查，覆盖由客户端重发的请求。若重发前原暂停保留期限已到，唤醒和保留期更新均被拒绝。
+- 先用更新后的测试运行旧实现，冷、热认领、克隆、流量唤醒和定时唤醒的起算断言均如预期失败。调整后对应测试通过，并验证流量唤醒冲突后重读新版本、使用新运行策略和重新起算。
+
+在完整开发树使用 `GOCACHE=/private/tmp/oka-v25-gocache` 执行以下验证。12 个 Go 包的回归、6 个包的三轮定向竞态测试及两个二进制入口构建均通过。
+
+```sh
+go test -count=1 ./pkg/lifecycle/claim ./pkg/lifecycle/policy ./pkg/lifecycle/sandboxwrite ./pkg/controller/sandbox ./pkg/controller/sandbox/core ./pkg/controller/sandboxupdateops ./pkg/sandbox-manager/infra/sandboxcr ./pkg/servers/e2b ./pkg/sandbox-gateway/controller ./pkg/sandbox-gateway/filter ./pkg/sandbox-gateway/renewal ./pkg/sandbox-gateway/wake ./cmd/agent-sandbox-controller
+go test -race -count=3 -run 'Test(ClaimDeadlineOnKubernetesWrite|CloneDeadlineOnKubernetesWrite|ScheduledResumeRuntime|ScheduledResumeHTTPRetry|Sandbox_LifecycleWriteHTTPDeadline|TransportRejectsRewoundBodyAtDeadline|GatewayManagerChecksSandboxWrites|TrafficRenewalWriterChecksHTTP2Replay)$' ./pkg/lifecycle/claim ./pkg/lifecycle/sandboxwrite ./pkg/controller/sandbox ./pkg/sandbox-manager/infra/sandboxcr ./pkg/sandbox-gateway/controller ./pkg/sandbox-gateway/renewal
+go build ./cmd/agent-sandbox-controller ./cmd/sandbox-manager
+```
+
+日志为 `/private/tmp/wi8-v27-before.log`、`/private/tmp/wi8-v27-go.log`、`/private/tmp/wi8-v27-race.log` 和 `/private/tmp/wi8-v27-build.log`。v27 源码以本地完整开发树交接。固定 SDK 回放、真实集群及 Envoy 长连接、独立实现评审和人工验收仍待核验。
+
 ## 2026-12-08 v27 设计批准
 
 用户批准将 Gateway 流量续期与 E2B 暂停保留期留在工作项 8，并简化新运行窗口的起点。认领、克隆和自动唤醒在准备提交 Sandbox 写入时计算新运行截止。Kubernetes 客户端的等待及重发计入运行窗口。发送与重发仍检查原有有效期限。[v27 设计](spec.md) · [批准记录](decision.md#v27-设计批准)
 
-v27 已通过独立设计评审，并按[用户授权](decision.md#v27-设计批准)登记为 `implementable`；评审结论和实现交接见下节。下方切片计划、完整开发树和验证证据对应 v26。[PR #1341](https://github.com/openkruise/agents/pull/1341) 为已向上游提交的首片。后续片的范围、估算和运行起算验收以 v27 实现和实际提取结果为准。
+v27 已通过独立设计评审，并按[用户授权](decision.md#v27-设计批准)登记为 `implementable`。下方保留 v26 切片计划及其开发树验证记录。[PR #1341](https://github.com/openkruise/agents/pull/1341) 为已向上游提交的首片。后续片的范围、估算和运行起算验收以 v27 实现和实际提取结果为准。
 
 ## 2026-12-08 v27 设计可实现
 
-用户批准的 v27（`0523e14`）已通过独立设计评审，主审为 Qoder（Ultimate）独立评审会话，未发现阻塞项。评审确认准备提交时取时、同版本重发沿用截止、到期重发被拒绝以及其余契约与批准版本一致。用户随后要求登记评审结果并将设计状态更新为 `implementable`，本次授权仅用于登记设计状态。本地完整开发树仍对应 v26，交付写入在每次发送时刷新截止，实现对齐 v27 时需改为准备阶段取时。见[评审记录](records/design-review.md#工作项-8-设计-v27-独立评审)。
+用户批准的 v27（`0523e14`）已通过独立设计评审，主审为 Qoder（Ultimate）独立评审会话，未发现阻塞项。评审确认准备提交时取时、同版本重发沿用截止、到期重发被拒绝以及其余契约与批准版本一致。用户随后要求登记评审结果并将设计状态更新为 `implementable`。评审时本地完整开发树对应 v26，交付写入在每次发送时刷新截止。见[评审记录](records/design-review.md#工作项-8-设计-v27-独立评审)。
 
 ## 2026-12-08 v26 切片计划
 
