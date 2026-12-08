@@ -16,7 +16,7 @@ A PR, tests or an AI pass do not establish human acceptance. For an aggregate, a
 
 ## Cleanup
 
-Use [cleanup-worktree](../../cleanup-worktree/SKILL.md) for requested local source cleanup. Identify the actual item worktree and verify its exact authorization, cleanliness and remote recovery before removal. Preserve main-workspace roots, shared environments, repositories and sibling worktrees.
+Identify the actual item worktree for requested local source cleanup and apply the [worktree removal contract](../../../references/worktree-removal.md). Preserve main-workspace roots, shared environments, repositories and sibling worktrees.
 
 The authorized project session records the cleanup outcome and retained recovery references with the item, using the delegated executor's evidence when applicable. Preserve requirement/design documents and source history. If the user discards an unfinished implementation, record that decision and its actual source. Failed cleanup leaves completed delivery intact. Project removal and remote deletion retain their own scope.
 
