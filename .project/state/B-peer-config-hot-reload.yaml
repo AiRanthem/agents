@@ -1,14 +1,17 @@
 id: B-peer-config-hot-reload
 status: designing
 design:
-  version: 1
+  version: 2
   state: review-pending
   user_approved: true
   approval_source: workitems/B-peer-config-hot-reload/decision.md
   implementation_authorization: null
-  spec_sha256: 24f90016dc50859bda2d31629ae16ac6505a831eecca8253a8aa2da1b2df4d7d
-  requirement_sha256: dee8d5488e94b76b7b585dd608d1146c276243291db845211875ae5ac40e1e2e
+  spec_sha256: 01885a739552922507df35e935498579a4cde4048684cf1333e9053e4eb58fad
+  requirement_sha256: 2612f067db878be36fd8fb841d8390a208e754799e314f5ad7be1cc4a044bedd
   independent_review:
+    status: pending
+    version: 2
+  previous_independent_review:
     status: changes-required
     version: 1
     reviewer: Qoder 独立评审子代理（general-purpose，2026-12-08 独立评审会话）
@@ -20,7 +23,7 @@ design:
     source_baseline: 8f3a338d25aedc7ab8fe362ad15e5086328234b6
     report: workitems/B-peer-config-hot-reload/records/design-review-v1.md
   source_baseline: 8f3a338d25aedc7ab8fe362ad15e5086328234b6
-  next_action: revise-design
+  next_action: independent-design-review
 development:
   status: not-started
 acceptance: {status: not-performed}

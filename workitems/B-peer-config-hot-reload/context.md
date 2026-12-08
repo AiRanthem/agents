@@ -1,6 +1,16 @@
 # 工作项 B 上下文
 
-2026-12-08，用户以“peer 相关配置偏移导致组网失败”为由提出新需求，经设计探索后批准[正式设计 v1](spec.md)。同日完成[独立设计评审 v1](records/design-review-v1.md)，结论为 `changes-required`：两项 High（gossip 密钥切换后超过 memberlist 怀疑超时即永久分区；三态键语义在解析边界不可表达）与四项 Medium。设计待修订，修订后需重新独立评审。尚未授权实现，未创建源码分支或 worktree，源码无改动。
+2026-12-08，用户以“peer 相关配置偏移导致组网失败”为由提出新需求，经设计探索后批准[正式设计 v1](spec.md)。同日完成[独立设计评审 v1](records/design-review-v1.md)，结论为 `changes-required`：两项 High 与四项 Medium。用户随后就四项决定作出选择并批准[正式设计 v2](spec.md)，v2 状态为 `review-pending`，需要重新独立评审。尚未授权实现，未创建源码分支或 worktree，源码无改动。
+
+v2 相对 v1 的改动：
+
+- 密钥变更成功应用后，peers 重新进入发现并重新 Join（评审 F1）。
+- 解析层对三个键始终输出生效值，组件只看到生效值（评审 F2）。
+- flag 与环境变量的 peer 材料加载失败仍终止启动；config secret 提供的引用不门禁启动（评审 F3）。`requirement.md` 验收第 3 条据此改写。
+- 重建 peer 监听失败时继续服务、输出日志与指标并重试（评审 F4）。
+- 线上编排的必需改动列入本工作项（评审 F5）。`ack-components` 不在项目配置的源码仓库内，其交付需要单独授权。
+- 材料失败分类补全（评审 F6）；gateway 健康路径修正为 `/healthz`（评审 F7）。
+- 补齐 mTLS 引用在 peer 监听尚未建立时的待用状态，以及出站客户端发布的原子性要求。
 
 ## 需求与决定
 
