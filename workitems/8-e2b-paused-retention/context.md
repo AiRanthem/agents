@@ -1,5 +1,19 @@
 # 工作项上下文
 
+## 2026-12-08 v27 完整差异收缩
+
+用户要求完整开发树与 [v27 设计](spec.md) 对齐，并删除多余改动。Codex 在原开发树逐项核对相对 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de` 的生产代码、测试、提案和暂存内容。完整差异从 84 个文件、增加 7,346 行、删除 1,653 行，收缩至 82 个文件、增加 7,078 行、删除 1,717 行，含 14 个未跟踪文件。相对开工快照净少 332 行，比较基线下的增删总量少 204 行。
+
+- 按上游协议缩小 E2B 响应范围。详情和列表继续返回两个可空保留期字段，只有详情根据有效策略返回 `lifecycle`。创建和 Connect 恢复原有响应字段，旧 metadata 和暂停请求头复用保留时长解析。[上游响应结构](https://github.com/e2b-dev/E2B/blob/4811446c551f7d6f860043a3a079d70adb5a0301/spec/openapi.yml#L1061-L1304)
+- 撤回无关的诊断原因集中重构，删掉普通恢复中不可达的再次暂停路径、重复期限检查及两份仅用于转发的源码文件。老对象的 API 到期比较和旧恢复幂等行为对齐基线。新格式的无期限对象在 provisioning 阶段处理 connect 时保持无计时写入。
+- 临时升级在第二阶段没有改变模板时回到原暂停周期。流量唤醒后只为身份已确认的同一交付和新 Pod 开启续期。覆盖这些边界的回归、真实 HTTP/2 重发检查和发送前到期检查均保留。
+
+开工快照为 `a2bd8c90d0aa0278b10c082cf198116a0d0b4bbe10b7d2a9de4fb92a750f54f4`，完成快照为 `522534ad86abd3d1c7d769cfb63bd108d21f4cd02a17c07318dca30df50a726f`。本地可恢复备份为 `/private/tmp/wi8-v27-trim.viesze5Y`，保存改动补丁、原暂存补丁和原未跟踪文件归档。已有暂存提案同步至 v27，三份经用户要求写入的源码仓库 `AGENTS.md` 保留。完整开发树继续用于后续切片，已发布的 [PR #1341](https://github.com/openkruise/agents/pull/1341) 使用当时的源码快照。
+
+在完整开发树以 `GOCACHE=/private/tmp/oka-v25-gocache` 验证。17 个 Go 包的回归、Controller 和 Manager 构建均通过。Controller 的 1,258 项依赖未包含 Manager 或 E2B API 层。六个相关包的三轮定向 `-race` 通过，覆盖创建和唤醒重发、暂停保留写入冲突、升级期间的回收和流量续期。固定 E2B 提交 `4811446c` 的 Python 和 JS SDK 分别通过原生、Kruise 前缀路由四组本机 HTTP 回放，48 次旧格式保留期 PUT 返回 409，且 CR 和资源版本保持原值。HTTP 服务使用真实代码，Kubernetes 后端使用 fake client。
+
+回放命令为 `go test -overlay=/private/tmp/wi8-v27-trim.viesze5Y/overlay.json -count=1 -v -run '^TestPinnedSDKPausedRetentionAgainstHTTP$' ./pkg/servers/e2b`。本地日志为 `/private/tmp/wi8-v27-trim-go.log`、`/private/tmp/wi8-v27-trim-race.log`、`/private/tmp/wi8-v27-trim-sdk-replay.log` 和 `/private/tmp/wi8-v27-trim-controller-deps.log`。真实集群与 Envoy 长连接、独立实现评审和人工验收仍待完成。
+
 ## 2026-12-08 v27 开发树实现与验证
 
 Codex 在 Agents 完整开发树 `worktrees/issue-1299-paused-retention-v18`（`feat/e2b-paused-retention-261202`）实现 [v27](spec.md)。HEAD 与比较基线均为 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`。按下文 v22 的命令核验，开工时完整树指纹为 `d5e63000aa8e6f02e77d9be55cb7d7afa653e606781a3450c441460ffc94d145`，与历史 v26 记录不同。本轮在现场内容上修改了 16 个文件，完成后的完整树指纹为 `a2bd8c90d0aa0278b10c082cf198116a0d0b4bbe10b7d2a9de4fb92a750f54f4`。原暂存区指纹前后一致。公开首片 [PR #1341](https://github.com/openkruise/agents/pull/1341) 仍按其交付记录追踪。

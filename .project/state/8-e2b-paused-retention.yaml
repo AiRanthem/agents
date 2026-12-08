@@ -31,8 +31,8 @@ development:
   base_ref: upstream/master
   baseline_commit: c75ce7dfc2a50ac56198213d93bf5acdcfff34de
   implementation_commit: null
-  worktree_content_sha256: a2bd8c90d0aa0278b10c082cf198116a0d0b4bbe10b7d2a9de4fb92a750f54f4
-  verification: go-regression-and-targeted-race-passed
+  worktree_content_sha256: 522534ad86abd3d1c7d769cfb63bd108d21f4cd02a17c07318dca30df50a726f
+  verification: go-regression-targeted-race-and-pinned-sdk-replay-passed
   independent_review: not-verified
   previous_review:
     status: changes-required
