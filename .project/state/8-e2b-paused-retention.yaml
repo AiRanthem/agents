@@ -54,6 +54,10 @@ development:
 acceptance: {status: not-performed}
 delivery:
   status: partial-pr-open
+  slice_plan:
+    design_version: 26
+    slices: 9
+    record: workitems/8-e2b-paused-retention/context.md#2026-12-08-v26-切片计划
   first_slice:
     worktree: worktrees/issue-1299-retention-readback
     branch: fix/e2b-paused-retention-readback-261204

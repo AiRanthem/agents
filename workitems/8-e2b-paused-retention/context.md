@@ -1,5 +1,29 @@
 # 工作项上下文
 
+## 2026-12-08 v26 切片计划
+
+本工作项计划分九个 PR 交付。流量续期排在第 3 片，先在已处于 Running 的新格式沙箱上验收。第 4 片交付冷唤醒，并把唤醒完成后的流量接入续期。[v26 设计](spec.md) · [切片特别要求](requirement.md#切片特别要求)
+
+计划基于完整开发树 `worktrees/issue-1299-paused-retention-v18`、HEAD `c75ce7df` 和内容指纹 `420fbaec00c671ecea2d6b9c3c3072e10dd7541063fada465234cf73591f642b`。相对该 HEAD 的完整差异为 84 个文件、新增 7,562 行、删除 1,649 行，共 9,211 行，含 16 个未跟踪文件及首片对应改动。制定计划时上游 `master` 为 `3008a6b`。表中规模按新增与删除之和计算，后续片在实际提取时按最新上游重算。
+
+| 片 | 范围与规模 | 前置 | 单片验收 |
+| --- | --- | --- | --- |
+| 1 | **E2B 读回与 Controller 到期仲裁**。已提交 [PR #1341](https://github.com/openkruise/agents/pull/1341)，开放，提交 `351e7b7`。实际 1,698 行。 | 已合入的 [#1330](https://github.com/openkruise/agents/pull/1330) | 详情和列表逐字段读回。删除校验 UID 和资源版本。Pending 恢复继续，进入 Running 后才执行已到期的 `PauseTime`。 |
+| 2 | **Controller 定时唤醒与发送前期限检查**。共享 `sandboxwrite` 随首个实际调用方交付。约 950～1,150 行。 | 1 | 预热唤醒按任务时刻补足运行窗口。限流或重试跨过回收截止时，旧唤醒写入失效。 |
+| 3 | **Gateway 运行中流量续期**。路由交付身份、阈值计算、Envoy 流量回调和有界续期 worker。约 1,150～1,500 行。 | 2 | 预置 Running 沙箱验证阈值边界、SSE、WebSocket 双向数据、空闲连接和本地回复。续期与暂停或删除并发时，以胜出的写入为准。 |
+| 4 | **Gateway 冷唤醒**。覆盖 `Waker`、`sandboxcr.ResumeOnTraffic` 及共享条件写入，恢复后将获准请求接入第 3 片。约 1,100～1,500 行。 | 2、3 | 预置暂停沙箱。删除动作的首窗用创建时长，暂停动作用流量规则的 `pauseTimeout`。拒绝到期或已换交付的唤醒请求。 |
+| 5 | **v26 临时升级保留原暂停截止**。Controller、SandboxUpdateOps 交接和 E2B 读回。约 450～700 行。 | 2 | 同时覆盖原暂停时间推算的截止和 PUT 写入的显式截止，验证升级中到期、取消以及删除临时 Pod 后状态写回失败。 |
+| 6 | **手动暂停与 Kruise 请求头**。在 sandboxcr 原子提交暂停和保留策略。约 500～750 行。 | 4 的共享写入逻辑 | 新格式在同次写入撤销运行期限，冲突后按当前策略重试。旧格式保留请求头优先级和幂等语义。 |
+| 7 | **显式 resume、connect 和 set-timeout**。运行期限计算及新旧 SDK 兼容路径一起交付。约 1,000～1,300 行。 | 4、6 | connect 只延长，set-timeout 可缩短。新版恢复同次清除上一轮回收截止，旧版保留就绪后的补时。 |
+| 8 | **Manager 开始交付新格式**。Claim、Clone、标准创建保留期与流量续期阈值。约 650～900 行。 | 2～7 | 运行窗口从成功写入发出前起算。新交付覆盖温池、克隆源的旧策略。非法参数在分配前返回 400。用真实创建验收第 3、4 片联动。 |
+| 9 | **标准保留期 PUT**。原生和 Kruise 路由、资格检查及条件更新。约 700～950 行。 | 8 | 运行中更新下轮策略，暂停中以请求时刻重算。双 PUT 逆序时最后成功提交者生效。旧格式稳定对象返回 409，旧请求无法覆盖已胜出的恢复或删除。 |
+
+优先推进 1 → 2 → 3 → 4。第 5 片在第 2 片后可与第 3、4 片并行，第 6、7 片沿共享写入逻辑接续。每次提取固定完整树来源快照，按最新上游和开放 PR 检查实际改动块，交接时提供切片工作树、完整 diff 和单片验证证据。升级片重点复核与 [#1167](https://github.com/openkruise/agents/pull/1167)、[#1266](https://github.com/openkruise/agents/pull/1266) 的交集。交付片重点复核与 [#1251](https://github.com/openkruise/agents/pull/1251)、[#1291](https://github.com/openkruise/agents/pull/1291) 的交集。
+
+上线先由新版 Controller 接管，再升级所有承载相关流量的 Gateway，最后部署同时包含第 8、9 片的 Manager 版本，开始交付新格式。整体验收覆盖真实 Envoy 的 SSE、WebSocket 和空闲连接对照，以及 Python、JavaScript SDK 的创建、更新与读回。[滚动升级约定](spec.md#存量与升级)
+
+第 2～9 片为计划范围。实际提取、审阅和发布结果逐片登记。
+
 ## 2026-12-08 v26 开发树实现与验证
 
 Codex 在 Agents 完整开发树 `worktrees/issue-1299-paused-retention-v18`（`feat/e2b-paused-retention-261202`）实现 v26。HEAD 和比较基线均为 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de`，完整树内容指纹为 `420fbaec00c671ecea2d6b9c3c3072e10dd7541063fada465234cf73591f642b`。基于首片回写快照 `15f016c` 更新了 Controller、共享期限规则、Sandbox CR Infra、回归测试及源码提案，共 11 个文件。源码改动保留在工作树，原暂存内容已核对。
