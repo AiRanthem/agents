@@ -18,4 +18,4 @@
 | [9-e2b-create-idempotency](../workitems/9-e2b-create-idempotency/context.md) | Issue #1129 的 Lease 设计 v3 已获用户批准，Qoder 独立设计评审 pass，用户授权登记为可实现状态。新交付增加一次 Sandbox 完成写入，未交付实例默认 30 分钟回收。启用交付规则前需完成 Manager 网络策略编排。待源码实施授权。 |
 | [91-e2b-create-idempotency-proposal](../workitems/91-e2b-create-idempotency-proposal/context.md) | 英文 proposal 已按父项 v3 更新并变基到最新上游 master，并按 `explain-design` 重写为自包含说明；独立内容评审通过，[PR #1322](https://github.com/openkruise/agents/pull/1322) 已同步改写描述，待上游评审。v1 独立审阅仅对应旧版本。 |
 | [92-e2b-sdk-paused-retention](../workitems/92-e2b-sdk-paused-retention/context.md) | 最小兼容修复已提交 [PR #1330](https://github.com/openkruise/agents/pull/1330)。定向 Go 测试及 CI 同版本 Python SDK 回放已通过，待上游评审和 GitHub 检查。 |
-| [A-e2b-provisioning-status](../workitems/A-e2b-provisioning-status/context.md) | Issue #296 的设计 v1 已获用户批准，范围限定为修正错误的状态码。设计状态为 review-pending，待独立设计评审授权；源码实现未开始。 |
+| [A-e2b-provisioning-status](../workitems/A-e2b-provisioning-status/context.md) | Issue #296 的设计 v1 已获用户批准。独立评审发现失败保留且处于 provisioning 的沙箱会从约定的 404 变成 409／500，结论为 changes-required；待修订并复审，源码实现未开始。 |

@@ -8,9 +8,18 @@ design:
   spec_sha256: 2606a3629a9c8e5b39e229e2620daf847e3de0526daff90a1c6c316b73ebcb43
   requirement_sha256: 80e42130ec20c9e73c64f6594bcca943e64a64e892c03c91c57b12fff784cbc6
   independent_review:
-    status: not-performed
+    status: changes-required
+    version: 1
+    reviewer: Qoder（2026-12-08 独立评审会话）
+    independent: true
+    reviewed_at: '2026-12-08'
+    project_candidate: e0b9280e5a4ac6447236a057239fbc455055b489
+    spec_sha256: 2606a3629a9c8e5b39e229e2620daf847e3de0526daff90a1c6c316b73ebcb43
+    requirement_sha256: 80e42130ec20c9e73c64f6594bcca943e64a64e892c03c91c57b12fff784cbc6
+    source_baseline: 3008a6bf83a25f255930c85fe49e0641a8ee5295
+    report: workitems/A-e2b-provisioning-status/records/design-review-v1.md
   source_baseline: 3008a6bf83a25f255930c85fe49e0641a8ee5295
-  next_action: await-design-review-authorization
+  next_action: address-design-review-findings
 development: {status: not-started}
 acceptance: {status: not-performed}
 delivery: {status: not-started}
