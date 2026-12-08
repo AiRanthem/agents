@@ -1,14 +1,18 @@
 id: A-e2b-provisioning-status
 status: developing
 design:
-  version: 2
-  state: implementable
+  version: 3
+  state: implemented
   user_approved: true
   approval_source: workitems/A-e2b-provisioning-status/decision.md
   implementation_authorization: workitems/A-e2b-provisioning-status/decision.md#实现授权2026-12-08
-  spec_sha256: 501fd0c97baef0c37a5a42f44ddb31cc7109f5d4374253da2e2713cdfc7ef53e
+  spec_sha256: d9c16693f132b2585aa40624320726cab14f22d4b73066b5df162e73286a19c6
   requirement_sha256: 67bca1ebf00186b51410239125b762bce272f3f917f77fd74045d500028e94a3
   independent_review:
+    status: not-performed
+    version: 3
+    note: v3 按已敲定实现编写，未安排独立设计评审
+  previous_independent_review:
     status: passed
     version: 2
     reviewer: item_a_v2_review
@@ -19,7 +23,7 @@ design:
     requirement_sha256: 67bca1ebf00186b51410239125b762bce272f3f917f77fd74045d500028e94a3
     source_baseline: 3008a6bf83a25f255930c85fe49e0641a8ee5295
     report: workitems/A-e2b-provisioning-status/records/design-review-v2.md
-  previous_independent_review:
+  earlier_independent_review:
     status: changes-required
     version: 1
     reviewer: Qoder（2026-12-08 独立评审会话）
@@ -31,10 +35,10 @@ design:
     source_baseline: 3008a6bf83a25f255930c85fe49e0641a8ee5295
     report: workitems/A-e2b-provisioning-status/records/design-review-v1.md
   source_baseline: 3008a6bf83a25f255930c85fe49e0641a8ee5295
-  next_action: independent-implementation-review
+  next_action: user-acceptance-or-authorized-review-of-final-implementation
 development:
   status: implemented
-  design_version: 2
+  design_version: 3
   repository: agents
   branch: fix/e2b-provisioning-status-261208
   worktree: worktrees/A-e2b-provisioning-status
@@ -42,9 +46,17 @@ development:
   baseline_commit: 3008a6bf83a25f255930c85fe49e0641a8ee5295
   implementation_commit: null
   source_pushed: false
-  verification: gofmt-vet-build-package-tests-and-race-passed
-  mutation_check: reserved-failed-guard-removal-detected-by-new-test
-  independent_review: authorized-pending
+  diff_fingerprint: 07f0ecef340f64a832f609381bb494c6b7380c3703aafd846dd1288b42f33a72
+  diff_stat: 10 files, +204 / -26
+  verification: gofmt-vet-build-and-package-tests-passed
+  independent_review:
+    status: pass
+    reviewer: item_a_impl_review
+    independent: true
+    reviewed_at: '2026-12-08'
+    report: workitems/A-e2b-provisioning-status/records/implementation-review.md
+    reviewed_diff_fingerprints: [3c844e4dc97d4ed3057741a73b6802890015b520eec3923f415cc0eb2b9352ca, 453377cca62a086623dc144c5f2eae2220e5dab2464b186cfeb7cfaf3586edb7]
+    covers_final_implementation: false
   evidence: workitems/A-e2b-provisioning-status/context.md#实现2026-12-08
 acceptance: {status: not-performed}
 delivery: {status: not-started}
