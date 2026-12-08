@@ -14,7 +14,7 @@ documents:
   context: context.md
   spec: spec.md
   decision: decision.md
-  design_review: records/design-review-v1.md
+  design_review: records/design-review-v2.md
 design:
   file: spec.md
   version: 2
@@ -30,8 +30,16 @@ design:
     approved_at: '2026-12-08'
     basis: 用户指示按 v1 评审修订并保留失败沙箱 404；其余 v1 批准行为不变
   review:
-    status: not-performed
+    status: passed
     version: 2
+    reviewer: item_a_v2_review
+    independent: true
+    reviewed_at: '2026-12-08'
+    project_candidate: 465de5c4e52ebb86d2f03f1501bab14cd17794c4
+    spec_sha256: 501fd0c97baef0c37a5a42f44ddb31cc7109f5d4374253da2e2713cdfc7ef53e
+    requirement_sha256: 67bca1ebf00186b51410239125b762bce272f3f917f77fd74045d500028e94a3
+    source_baseline: 3008a6bf83a25f255930c85fe49e0641a8ee5295
+    report: records/design-review-v2.md
   previous_review:
     status: changes-required
     version: 1
@@ -43,4 +51,4 @@ design:
     requirement_sha256: 80e42130ec20c9e73c64f6594bcca943e64a64e892c03c91c57b12fff784cbc6
     source_baseline: 3008a6bf83a25f255930c85fe49e0641a8ee5295
     report: records/design-review-v1.md
-  next_action: await-design-review-authorization
+  next_action: await-implementable-registration-authorization

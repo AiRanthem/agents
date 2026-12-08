@@ -1,6 +1,6 @@
 # 工作项 A 上下文
 
-2026-12-08，用户先批准设计 v1，随后按独立评审意见指示修订为[正式设计 v2](spec.md)。v2 只把未标记失败保留的 `provisioning` 改为 409／500；失败保留对象继续返回 404，Delete 的既有 204 转换不变，两项上游文档表述也已修正。[决定](decision.md)记录 v1 批准和 v2 修订来源。[v1 评审](records/design-review-v1.md)的 `changes-required` 仅对应 v1；v2 尚未经过独立评审，状态为 `review-pending`。本次修订会话已成为 v2 实质作者，不能独立批准 v2。源码实现、集群验证和人工验收均未开始。
+2026-12-08，用户先批准设计 v1，随后按独立评审意见指示修订为[正式设计 v2](spec.md)。v2 只把未标记失败保留的 `provisioning` 改为 409／500；失败保留对象继续返回 404，Delete 的既有 204 转换不变，两项上游文档表述也已修正。[决定](decision.md)记录 v1 批准和 v2 修订来源。新独立只读评审者 `item_a_v2_review` 完成 [v2 复审](records/design-review-v2.md)，结论为 `passed`，未发现阻塞或新的低优先级问题；[v1 评审](records/design-review-v1.md)的 `changes-required` 仅对应 v1。复审未修改设计正文或指纹。本次用户授权不包含登记 `implementable`，设计状态保持 `review-pending`，下一步等待该状态登记授权。源码实现、集群验证和人工验收均未开始。
 
 ## 设计依据
 
