@@ -1,12 +1,15 @@
 id: 8-e2b-paused-retention
 status: developing
 design:
-  state: implementable
-  version: 25
-  independent_review: {status: pass, version: 25, report: workitems/8-e2b-paused-retention/records/design-review.md}
+  state: review-pending
+  version: 26
+  spec_sha256: 9a74d855d6a9a924f9d4b5d388de7e4ab327f261a585cbd86b8b3185aedb4f51
+  requirement_sha256: 14b844fb43616dd630c46c683de1899419632557f249a15bdb45a478f84b208a
+  approval_source: workitems/8-e2b-paused-retention/decision.md#v26-设计批准
+  independent_review: {status: not-performed, version: 26}
   previous_independent_review:
-    status: changes-required
-    version: 21
+    status: pass
+    version: 25
     report: workitems/8-e2b-paused-retention/records/design-review.md
 development:
   status: implemented
@@ -38,7 +41,7 @@ development:
     lead: Codex /root/v25_fifth
     facets: [quality, gateway, transitions]
     scope: [gateway-running-renewal, gateway-wake-window, cancelled-upgrade-with-execution-evidence]
-    pending_decision: 临时 Pod 消失且没有任何持久运行证据时的暂停截止
+    decision_resolution: v26 批准临时升级沿用原暂停截止
     report: workitems/8-e2b-paused-retention/records/implementation-review.md
   evidence: workitems/8-e2b-paused-retention/context.md
 acceptance: {status: not-performed}
@@ -63,11 +66,11 @@ delivery:
       status: partial
       snapshot: 15f016c4babd5242147b9822fdfd54b648ed8725
       ref: refs/pr-slices/issue-1299-retention-readback/backwrite-20261208
-      pending_decision: 完整开发树中的新格式沙箱在恢复未完成时到达 PauseTime，是否等恢复成功后再执行暂停
+      remaining: v26 批准普通恢复采用首片定稿，完整开发树待对齐
 upstream_issue:
   url: https://github.com/openkruise/agents/issues/1299
   state: open
   checked_at: '2026-12-01'
 cleanup:
   status: retained
-  reason: 保留定向复核通过的源码，待确认无运行证据时的期限取舍并进行真实集群与人工验收。
+  reason: 保留完整开发树供 v26 对齐、真实集群验证和人工验收。
