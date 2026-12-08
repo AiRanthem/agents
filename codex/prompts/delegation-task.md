@@ -1,6 +1,6 @@
 # Delegation and task context
 
-Delegate substantive work when added coverage or parallel benefit outweighs startup, reading, verification and integration cost. Reuse sufficient current evidence or continue with a suitable existing executor first. Keep one owner for related investigation; do not split it by tool call or file, or create tasks to fill capacity. Dispatch worthwhile independent workstreams early. Handle trivial work, tightly coupled consequential reasoning and targeted primary-source checks directly. A missing fact, permission or tool is not solved by changing models.
+Reuse sufficient current evidence or continue with a suitable existing executor first. Keep one owner for related investigation. Split work where responsibilities can be verified independently, and dispatch worthwhile independent workstreams early. Address missing facts, permissions, and tools at their source.
 
 State the expected result and acceptance criteria, the scope and target version, and the authorization and constraints. Give the executor an evidence index and identify the gap to close. Before dispatch, read the smallest set of originals that the parent and descendants are likely to use repeatedly. Include the relevant instructions, contract, stable diff and central code. Reuse current reads and leave specialist-only exploration to the executor.
 

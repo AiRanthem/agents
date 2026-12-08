@@ -21,7 +21,7 @@ The first-turn window includes follow-through of that turn after the creation cu
 
 Add `--feedback` to read the selected children's parent rollouts locally. The window still selects children by creation time. The report follows those children through the latest recorded feedback, including later assignments on the same thread. Use `--cases` to locate each assignment and its latest feedback by zero-based ordinal in the parent rollout. Reports omit conversation text.
 
-The parent can append a short mark to an existing update. Use the child's task name for its first assignment. When reusing it for distinct work, append a fresh key such as `[sample#schema 新任务]` to the reassignment update before dispatch. The next delivery to that child in the same parent turn confirms the new assignment. Marks in delivered instructions are also read when the transcript preserves their text. End a prose line with one or more unquoted marks, for example:
+The parent appends a short mark to the relevant line of a progress update or final answer. Repeating the mark in the final answer records the latest disposition for the same assignment. Use the child's task name for its first assignment. When reusing it for distinct work, append a fresh key such as `[sample#schema 新任务]` to the reassignment update before dispatch. The next delivery to that child in the same parent turn confirms the new assignment. Marks in delivered instructions are also read when the transcript preserves their text. End a prose line with one or more unquoted marks, for example:
 
     两项证据都已用于结论。 [sample 直接采用] [sample#schema 修正后采用]
 
