@@ -9,20 +9,27 @@ design:
   spec_sha256: 7dc2807a2ad166f61440a86b78f466f42e3140baa84c96ca10cb49dce4fc7f40
   requirement_sha256: 2612f067db878be36fd8fb841d8390a208e754799e314f5ad7be1cc4a044bedd
   independent_review:
-    status: pending
-    version: 4
-  previous_independent_review:
     status: changes-required
-    version: 3
+    version: 4
     reviewer: Qoder 独立评审子代理（general-purpose，2026-12-09 独立评审会话）
     independent: true
     reviewed_at: '2026-12-09'
-    project_candidate: 38691a9
-    spec_sha256: 6b082d8fbefe4e744f7489cb1d7b7d9e833f814348ae7dbd790e280f1afff393
+    project_candidate: 8dcf7da
+    spec_sha256: 7dc2807a2ad166f61440a86b78f466f42e3140baa84c96ca10cb49dce4fc7f40
     requirement_sha256: 2612f067db878be36fd8fb841d8390a208e754799e314f5ad7be1cc4a044bedd
     source_baseline: 8f3a338d25aedc7ab8fe362ad15e5086328234b6
-    report: workitems/B-peer-config-hot-reload/records/design-review-v3.md
+    report: workitems/B-peer-config-hot-reload/records/design-review-v4.md
   earlier_independent_reviews:
+    - status: changes-required
+      version: 3
+      reviewer: Qoder 独立评审子代理（general-purpose，2026-12-09 独立评审会话）
+      independent: true
+      reviewed_at: '2026-12-09'
+      project_candidate: 38691a9
+      spec_sha256: 6b082d8fbefe4e744f7489cb1d7b7d9e833f814348ae7dbd790e280f1afff393
+      requirement_sha256: 2612f067db878be36fd8fb841d8390a208e754799e314f5ad7be1cc4a044bedd
+      source_baseline: 8f3a338d25aedc7ab8fe362ad15e5086328234b6
+      report: workitems/B-peer-config-hot-reload/records/design-review-v3.md
     - status: changes-required
       version: 2
       reviewer: Qoder 独立评审子代理（general-purpose，2026-12-08 独立评审会话）
