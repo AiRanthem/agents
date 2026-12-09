@@ -1,6 +1,6 @@
 # 工作项 B 上下文
 
-2026-12-08，用户以“peer 相关配置偏移导致组网失败”为由提出新需求，经设计探索后批准[正式设计 v1](spec.md)。同日完成[独立设计评审 v1](records/design-review-v1.md)，结论为 `changes-required`：两项 High 与四项 Medium。用户随后就四项决定作出选择并批准[正式设计 v2](spec.md)，v2 状态为 `review-pending`，需要重新独立评审。尚未授权实现，未创建源码分支或 worktree，源码无改动。
+2026-12-08，用户以“peer 相关配置偏移导致组网失败”为由提出新需求，经设计探索后批准[正式设计 v1](spec.md)。同日完成[独立设计评审 v1](records/design-review-v1.md)，结论为 `changes-required`；用户就四项决定作出选择并批准 v2；随后完成[独立增量评审 v2](records/design-review-v2.md)，结论仍为 `changes-required`（阻塞项 N1：重新 Join 的成功判据不成立）。用户批准[正式设计 v3](spec.md)，v3 状态为 `review-pending`，需要重新独立评审。尚未授权实现，未创建源码分支或 worktree，源码无改动。
 
 v2 相对 v1 的改动：
 
@@ -11,6 +11,14 @@ v2 相对 v1 的改动：
 - 线上编排的必需改动列入本工作项（评审 F5）。`ack-components` 不在项目配置的源码仓库内，其交付需要单独授权。
 - 材料失败分类补全（评审 F6）；gateway 健康路径修正为 `/healthz`（评审 F7）。
 - 补齐 mTLS 引用在 peer 监听尚未建立时的待用状态，以及出站客户端发布的原子性要求。
+
+v3 相对 v2 的改动：
+
+- 重新入组的成功判据改为本节点在 peer 列表中观察到对端恢复为存活；重新发现持续到观察到的恢复或进程退出（评审 N1）。
+- 披露 gossip 分区窗口内丢失的路由不会回填，并修正可观察示例（评审 N2）。
+- 线上清单补上 controller 的 Secret 权限核实、被引用材料的授权 namespace、三个新键的渲染方式（评审 N3）。
+- 日志允许输出被引用 Secret 的 `namespace/name`（评审 N3）。
+- 待用状态满足 `Accepted`、引用值去除首尾空白、`peersecurity` 暴露错误类别、allowed CNs 与显式关闭 TLS 的组合、`RemoveKey` 竞争、待用状态与 `SetSecretKey` 的顺序（评审 N4 至 N8）。
 
 ## 需求与决定
 
