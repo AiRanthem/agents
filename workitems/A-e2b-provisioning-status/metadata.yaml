@@ -1,7 +1,7 @@
 id: A-e2b-provisioning-status
 title: E2B 已认领但未就绪沙箱的状态码
 kind: fix
-status: developing
+status: awaiting_review
 repository: agents
 created_at: '2026-12-08'
 recorded_by: Qoder
@@ -75,13 +75,16 @@ development:
   repository: agents
   branch: fix/e2b-provisioning-status-261208
   worktree: worktrees/A-e2b-provisioning-status
-  baseline_commit: 3008a6bf83a25f255930c85fe49e0641a8ee5295
-  implementation_commit: null
-  source_pushed: false
-  diff_fingerprint: 94681d5816c16abbff15dca9fc68446fbf9a736e23c0b483c05e9bcf2b3259b8
+  baseline_commit: 08a9f63c994e7ffd931cb3aada5c480a3dbad3e7
+  initial_baseline_commit: 3008a6bf83a25f255930c85fe49e0641a8ee5295
+  implementation_commit: b71a4009e48bb1ba48ea49990118d1569ce624e9
+  source_pushed: true
+  source_remote: airanthem
+  diff_fingerprint: 43cebca39226654362b3e04a9785c888ad3c31770e18789c6cfdc9ca1827bb96
+  pre_rebase_diff_fingerprint: 94681d5816c16abbff15dca9fc68446fbf9a736e23c0b483c05e9bcf2b3259b8
   diff_stat: 16 files, +241 / -56
-  implementation_settled: false
-  unsettled_note: 2026-12-09 观察到 2 个测试文件有未暂存的删除
+  implementation_settled: true
+  verification: gofmt-vet-build-and-package-tests-passed-after-rebase
   independent_review:
     status: pass
     reviewer: item_a_impl_review

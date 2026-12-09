@@ -8,6 +8,8 @@
 
 2026-12-09，Qoder 在本会话完成最终实现的完整代码评审（见下文「代码评审」）。用户接受失败保留沙箱的 Delete 返回 404，并要求按评审更新 spec；设计因此更新为[正式设计 v4](spec.md)，只修订文档表述，不改实现。v3 与 v4 都未经过独立设计评审。
 
+2026-12-09，用户指示提交 PR 并说明本改动修复 Issue #296。源码已提交、变基到最新上游 `master` 并推送，PR 已创建（见下文「PR 提交」）。该指示覆盖 2026-12-08「仅本地实现、不创建 PR」的授权范围。
+
 ## 实现（2026-12-08）
 
 本节描述 2026-12-08 完成并在 2026-12-09 评审时的 10 文件状态。评审期间实现发生并发变更，当前工作树为 16 个文件（见「代码评审」），本节未逐条更新。
@@ -49,6 +51,18 @@ Qoder 在本会话对实现做只读代码评审，未修改任何文件。评�
 - **新增行为｜数据面不再路由失败保留沙箱。** 16 文件实现新增 `RouteFromSandbox` 的 `Dead` 投影、gateway 注册表删除和 sandbox controller 的 peer 推送。v4 已记录，尚未做完整评审。
 
 评审未运行 `-race`、`make test`、`make lint`、E2E。高级别发现为静态推导，未在 HTTP 层实际复现。评审未产生代码改动。
+
+## PR 提交（2026-12-09）
+
+用户于 2026-12-09 指示提交 PR 并说明本改动修复 Issue #296，据此完成以下交付动作。
+
+- 提交：`9861c3ee2`，16 个文件、`+241 / −56`，带 sign-off。提交前工作树已全部暂存，无未暂存改动，此前记录的「2 个测试文件有未暂存删除」不再成立。
+- 变基：`git fetch upstream master` 后变基到 `08a9f63c994e7ffd931cb3aada5c480a3dbad3e7`，无冲突；原基线 `3008a6bf83a25f255930c85fe49e0641a8ee5295` 落后上游 4 个提交。变基后提交为 `b71a4009e48bb1ba48ea49990118d1569ce624e9`，文件集合与增删行数不变。
+- 变基后验证：`gofmt -l` 无输出；`go vet` 覆盖 `pkg/sandbox-manager/...`、`pkg/servers/e2b/...`、`pkg/sandboxroute/...`、`pkg/sandbox-gateway/...`、`pkg/controller/sandbox/...` 通过；`go build ./...` 通过；`go test` 覆盖 `pkg/sandbox-manager/...`、`pkg/servers/e2b/...`、`pkg/sandboxroute/...`、`pkg/sandbox-gateway/controller/...`、`pkg/controller/sandbox/...`（`-count=1 -p 1`）全部通过。
+- 变基前完整范围测试中，`pkg/sandbox-gateway/server` 的 `TestStartPeerTLSWrapsListenerThenFailsMemberlist` 因端口 `49557` 被占用失败；该包不在本次改动范围内，单独复跑通过。变基后的验证范围不含该包。
+- 推送：分支 `fix/e2b-provisioning-status-261208` 推送到 `airanthem`（`git@github.com:AiRanthem/agents.git`），提交 `b71a4009e`。
+- PR：[openkruise/agents#1346](https://github.com/openkruise/agents/pull/1346)，目标分支 `master`，标题 `fix(e2b): report a provisioning sandbox as 409 instead of 404`，正文按仓库模板填写并写明 `fixes #296`，同时披露 Delete 由 204 变为 404 的行为变化与「只修状态码」的范围。
+- 未执行：集群验证、E2B SDK 运行时回放、`-race`、`make test`、`make lint`、人工验收。上游评审与 GitHub 检查待跟进。
 
 ## 设计依据
 
