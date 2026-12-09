@@ -76,16 +76,16 @@ delivery:
     pull_request: https://github.com/openkruise/agents/pull/1341
     draft: false
     merged: false
-    checked_at: '2026-12-08'
+    checked_at: '2026-12-09'
     backwrite:
       status: aligned-in-v26-development
       snapshot: 15f016c4babd5242147b9822fdfd54b648ed8725
       ref: refs/pr-slices/issue-1299-retention-readback/backwrite-20261208
       alignment: v26 完整开发树已对齐首片的普通恢复行为
   second_slice:
-    status: ready-for-user-review
+    status: waiting-for-prerequisite
     design_version: 27
-    worktree: worktrees/issue-1299-scheduled-resume
+    worktree: null
     branch: fix/e2b-scheduled-resume-deadline-261208
     base_commit: 3008a6bf83a25f255930c85fe49e0641a8ee5295
     prerequisite_pr: https://github.com/openkruise/agents/pull/1341
@@ -97,7 +97,12 @@ delivery:
     review_diff: {files: 8, insertions: 549, deletions: 7}
     verification: go-regression-targeted-race-and-controller-build-passed
     source_pushed: false
-    record: workitems/8-e2b-paused-retention/context.md#2026-12-08-第-2-片--controller-定时唤醒与发送前期限检查
+    cleanup:
+      status: removed
+      worktree: worktrees/issue-1299-scheduled-resume
+      removed_at: '2026-12-09'
+      local_backup: worktrees/.recovery/issue-1299-scheduled-resume-20261209
+    record: workitems/8-e2b-paused-retention/context.md#2026-12-09-撤下第-2-片等待首片合入
 upstream_issue:
   url: https://github.com/openkruise/agents/issues/1299
   state: open

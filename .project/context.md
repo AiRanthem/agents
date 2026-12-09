@@ -6,7 +6,7 @@
 
 原工作项 `1-gateway-wakeup-lifecycle` 于 2026-11-03 迁入“IM 自动唤醒”项目。用户于 2026-12-04 确认由本项目工作项 8 承接其需求，原项结项，旧工作树及未提交改动已清理。本项目继续保留原编号 1。[原工作项结项记录](https://github.com/AiRanthem/agents/commit/18bd407ad35c28b3a4fe703d19151540874a093d)
 
-## 工作项状态（最近更新于 2026-12-08）
+## 工作项状态（最近更新于 2026-12-09）
 
 | 工作项 | 当前进展 |
 | --- | --- |
@@ -14,7 +14,7 @@
 | [5-sandbox-manager-cancel-source](../workitems/5-sandbox-manager-cancel-source/context.md) | 变基后的未提交实现保留在本地，已登记当前基线和内容指纹。待核对当前快照的验证结果、独立复审和人工验收。 |
 | [6-e2b-metadata-filter](../workitems/6-e2b-metadata-filter/context.md) | [PR #1291](https://github.com/openkruise/agents/pull/1291) 开放，GitHub 检查通过，Tide 待合并。工作树保留供跟进，独立实现审查和人工验收待完成。 |
 | [7-checkpoint-retry-and-auto-pause](../workitems/7-checkpoint-retry-and-auto-pause/context.md) | 用户确认 v9 热修审查通过，定向测试通过，已创建内部合并请求，待合入及人工验收。 |
-| [8-e2b-paused-retention](../workitems/8-e2b-paused-retention/context.md) | v27 交付规划更新为七片。[PR #1341](https://github.com/openkruise/agents/pull/1341) 为开放的首片。第 2 片已在隔离工作树以首片作为前置完成本地验证，待人工审阅。 |
+| [8-e2b-paused-retention](../workitems/8-e2b-paused-retention/context.md) | v27 计划分七片交付。第 2 片的工作树已移除，保留本地快照和完整开发树。待首片 [PR #1341](https://github.com/openkruise/agents/pull/1341) 合入上游 `master` 后重新提取第 2 片。 |
 | [9-e2b-create-idempotency](../workitems/9-e2b-create-idempotency/context.md) | Issue #1129 的 Lease 设计 v3 已获用户批准，Qoder 独立设计评审 pass，用户授权登记为可实现状态。新交付增加一次 Sandbox 完成写入，未交付实例默认 30 分钟回收。启用交付规则前需完成 Manager 网络策略编排。待源码实施授权。 |
 | [91-e2b-create-idempotency-proposal](../workitems/91-e2b-create-idempotency-proposal/context.md) | 英文 proposal 已按父项 v3 更新并变基到最新上游 master，并按 `explain-design` 重写为自包含说明；独立内容评审通过，[PR #1322](https://github.com/openkruise/agents/pull/1322) 已同步改写描述，待上游评审。v1 独立审阅仅对应旧版本。 |
 | [92-e2b-sdk-paused-retention](../workitems/92-e2b-sdk-paused-retention/context.md) | 最小兼容修复已提交 [PR #1330](https://github.com/openkruise/agents/pull/1330)。定向 Go 测试及 CI 同版本 Python SDK 回放已通过，待上游评审和 GitHub 检查。 |

@@ -1,5 +1,13 @@
 # 工作项上下文
 
+## 2026-12-09 撤下第 2 片，等待首片合入
+
+用户确认第 2 片应在首片合入后重新提取，并要求先清理当前切片。核验 [PR #1341](https://github.com/openkruise/agents/pull/1341) 仍开放后，移除了第 2 片工作树 `worktrees/issue-1299-scheduled-resume`，已确认目录和 Git 工作树登记均已移除。该片未发布、未进入人工审阅。
+
+切片内容与原审阅快照 `91fd27896281018a3680946c58c4bff356601a28` 一致。保留 `refs/pr-slices/issue-1299-scheduled-resume/` 三个快照引用和本地分支 `fix/e2b-scheduled-resume-deadline-261208`。本地备份 `worktrees/.recovery/issue-1299-scheduled-resume-20261209` 保存原暂存补丁、完整已跟踪文件补丁、未跟踪文件和忽略文件归档。已核验旧基线 `3008a6bf83a25f255930c85fe49e0641a8ee5295` 是移除时上游 `refs/heads/master`（`08a9f63c994e7ffd931cb3aada5c480a3dbad3e7`）的祖先。
+
+待 #1341 合入上游 `master` 后，刷新并核验上游基线，从完整开发树 `worktrees/issue-1299-paused-retention-v18` 重新提取第 2 片，按实际合入内容核对差异和独立验收范围。
+
 ## 2026-12-08 v27 完整差异收缩
 
 用户要求完整开发树与 [v27 设计](spec.md) 对齐，并删除多余改动。Codex 在原开发树逐项核对相对 `c75ce7dfc2a50ac56198213d93bf5acdcfff34de` 的生产代码、测试、提案和暂存内容。完整差异从 84 个文件、增加 7,346 行、删除 1,653 行，收缩至 82 个文件、增加 7,078 行、删除 1,717 行，含 14 个未跟踪文件。相对开工快照净少 332 行，比较基线下的增删总量少 204 行。
@@ -72,7 +80,7 @@ git diff refs/pr-slices/issue-1299-scheduled-resume/prerequisite refs/pr-slices/
 
 本片让 Controller 定时唤醒在准备写入时固定运行截止。预热仍从任务时刻计时，迟到从准备写入时计时。同版本重发保留最初计算的截止，旧暂停期限到达后拒绝重发。共享传输检查也保护 Controller 发起的新版自动暂停，避免原删除截止已到时再改写。为保持首片和现有上游入口可用，切片保留旧格式的 pause 写法、旧版最小恢复时长辅助函数，以及首片已用的测试。共享运行窗口函数本片仅接受定时唤醒所需输入。
 
-以 `GOCACHE=/private/tmp/oka-v25-gocache` 运行 Controller、生命周期策略、发送守卫和超时包的 Go 回归通过。定向 `-race -count=3` 验证首发限流计入窗口、同版本和相同内容重发、跨原暂停期限拒绝重发、自动暂停跨过删除时刻后拒绝重发，以及旧格式唤醒保持两个原截止。Controller 构建及依赖边界检查通过。日志为 `/private/tmp/wi8-slice2-go.log`、`/private/tmp/wi8-slice2-race.log` 和 `/private/tmp/wi8-slice2-controller-deps.log`。切片待用户审阅。
+以 `GOCACHE=/private/tmp/oka-v25-gocache` 运行 Controller、生命周期策略、发送守卫和超时包的 Go 回归通过。定向 `-race -count=3` 验证首发限流计入窗口、同版本和相同内容重发、跨原暂停期限拒绝重发、自动暂停跨过删除时刻后拒绝重发，以及旧格式唤醒保持两个原截止。Controller 构建及依赖边界检查通过。日志为 `/private/tmp/wi8-slice2-go.log`、`/private/tmp/wi8-slice2-race.log` 和 `/private/tmp/wi8-slice2-controller-deps.log`。
 
 ## 2026-12-08 v26 开发树实现与验证
 
