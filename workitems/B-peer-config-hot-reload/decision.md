@@ -65,6 +65,20 @@ v4 相对 v3 的决定，依据[独立增量评审 v3](records/design-review-v3.
 - **日志规则**（评审 L3）：统一为白名单，只输出键名、格式合法的被引用 Secret 的 `namespace/name` 与固定类别；`peersecurity` 自身的校验原因可以输出。
 - **拒绝密钥变更的副本被隔离**（评审 L4）：写入接受的限制与可观察示例。
 
+## v5 修订批准
+
+2026-12-09，用户在收到 v5 修订摘要后回复“批准”。批准对象为[正式设计 v5](spec.md)。v5 由 Qoder 在本次修订会话中编写；该会话是 v1 至 v5 的实质作者，不能独立批准 v5。v5 状态为 `review-pending`，需要重新独立评审。
+
+v5 相对 v4 的决定，依据[独立增量评审 v4](records/design-review-v4.md)：
+
+- **线上 peer 参数**（评审 F-1）：坚持移除，接受安全降级。线上不再渲染 manager、gateway 与 controller 的 peer 参数与环境变量，peer 安全输入只来自 config secret；线上启动没有 peer 安全门禁，每次 pod 启动以明文 peer 通道开始，确定性拒绝后保持明文且不重试。chart 与镜像必须同批发布，并更新 `config_schema.json` 与 `values.yaml` 的开关描述。评审指出保留 flag 的条件渲染即可满足 H1；用户在被告知该替代方案后仍选择移除。
+- **controller 的 peer 参数**（评审 F-2）：线上移除。controller 的启用条件是 route sync 特性开关与 `--peer-selector`，被引用材料按该条件授权，不按 Manager chart 的两个 peer 开关。
+- **config secret 的权限**（评审 F-3）：按名字精确授权 `get`、`list`、`watch`。观察器对 List 与 Watch 都带 `metadata.name` 精确 field selector，RBAC 的 `resourceNames` 因此对 list 与 watch 生效。这与 v1 的决定「固定 config secret 名称，按最小要求授权，只观察那一个 Secret」一致；v2 至 v4 的 namespace 级授权依据的前提不成立。
+- **确定性拒绝的表述**（评审 F-4）：确定性拒绝不重试；已加密的副本保留旧密钥，线上新启动的 Pod 保持明文。
+- **初始发现结束后复核一次**（评审 F-5）：初始发现结束后仍按重新发现的判据复核一次。
+- **Keyring 不变量**（评审 F-6）：启动路径只安装生效值这一个键，Keyring 任何时刻不超过两个键。
+- **日志白名单的作用域**（评审 F-7）：只适用于 config secret 驱动的重载路径，启动路径保持现状。
+
 ## 待确认事项
 
-无。v4 的独立设计评审尚未执行。
+无。v5 的独立设计评审尚未执行。

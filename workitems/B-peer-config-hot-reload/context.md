@@ -30,6 +30,16 @@ v4 相对 v3 的改动，依据[独立增量评审 v3](records/design-review-v3.
 - 日志规则统一为白名单（评审 L3）。
 - 披露确定性拒绝密钥变更的副本会被隔离（评审 L4）。
 
+v5 相对 v4 的改动，依据[独立增量评审 v4](records/design-review-v4.md)：
+
+- 线上坚持移除 manager、gateway 与 controller 的 peer 参数，接受由此产生的安全降级；chart 与镜像必须同批发布，并更新 `config_schema.json` 与 `values.yaml` 的开关描述（评审 F-1）。
+- controller 的启用条件是 route sync 特性开关与 `--peer-selector`，被引用材料按该条件授权（评审 F-2）。
+- config secret 的权限改为按名字精确授权 `get`、`list`、`watch`；v2 至 v4 的 namespace 级授权依据的前提不成立（评审 F-3）。
+- 确定性拒绝不重试的表述分开写明：已加密的副本保留旧密钥，线上新启动的 Pod 保持明文（评审 F-4）。
+- 初始发现结束后仍按重新发现的判据复核一次（评审 F-5）。
+- 写明 Keyring 任何时刻不超过两个键（评审 F-6）。
+- 日志白名单只适用于 config secret 驱动的重载路径（评审 F-7）。
+
 ## 需求与决定
 
 需求：把 peer 密钥加密与 peer mTLS 加入共享 config secret，由 peers 系统实现热加载；controller 与 gateway 接入同一套热加载。范围与取舍见[决定](decision.md)。

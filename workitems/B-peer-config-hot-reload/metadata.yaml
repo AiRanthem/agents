@@ -17,31 +17,41 @@ documents:
   design_review: records/design-review-v4.md
 design:
   file: spec.md
-  version: 4
+  version: 5
   state: review-pending
-  authors: [用户, Qoder（v1 设计、v2 至 v4 修订）]
-  spec_sha256: 7dc2807a2ad166f61440a86b78f466f42e3140baa84c96ca10cb49dce4fc7f40
+  authors: [用户, Qoder（v1 设计、v2 至 v5 修订）]
+  spec_sha256: 81163f52016b489b9762951ec01962c24e727991899bdc5bbf932c11ec156b3c
   requirement_sha256: 2612f067db878be36fd8fb841d8390a208e754799e314f5ad7be1cc4a044bedd
   source_baseline: 8f3a338d25aedc7ab8fe362ad15e5086328234b6
   user_approval:
     status: approved
-    version: 4
+    version: 5
     source: decision.md
     approved_at: '2026-12-09'
-    basis: 用户在收到 v4 修订摘要后回复“批准”；v4 按独立增量评审 v3 的发现修订
+    basis: 用户在收到 v5 修订摘要后回复“批准”；v5 按独立增量评审 v4 的发现修订
   review:
-    status: changes-required
-    version: 4
+    status: pending
+    version: 5
     reviewer: Qoder 独立评审子代理（general-purpose，2026-12-09 独立评审会话）
     independent: true
     reviewed_at: '2026-12-09'
     project_candidate: 8dcf7da
-    spec_sha256: 7dc2807a2ad166f61440a86b78f466f42e3140baa84c96ca10cb49dce4fc7f40
+    spec_sha256: 81163f52016b489b9762951ec01962c24e727991899bdc5bbf932c11ec156b3c
     requirement_sha256: 2612f067db878be36fd8fb841d8390a208e754799e314f5ad7be1cc4a044bedd
     source_baseline: 8f3a338d25aedc7ab8fe362ad15e5086328234b6
     report: records/design-review-v4.md
     note: 评审者与作者同属一个模型家族，未声称跨模型评审
   earlier_reviews:
+    - status: changes-required
+      version: 4
+      reviewer: Qoder 独立评审子代理（general-purpose，2026-12-09 独立评审会话）
+      independent: true
+      reviewed_at: '2026-12-09'
+      project_candidate: 8dcf7da
+      spec_sha256: 7dc2807a2ad166f61440a86b78f466f42e3140baa84c96ca10cb49dce4fc7f40
+      requirement_sha256: 2612f067db878be36fd8fb841d8390a208e754799e314f5ad7be1cc4a044bedd
+      source_baseline: 8f3a338d25aedc7ab8fe362ad15e5086328234b6
+      report: records/design-review-v4.md
     - status: changes-required
       version: 3
       reviewer: Qoder 独立评审子代理（general-purpose，2026-12-09 独立评审会话）
