@@ -1,15 +1,15 @@
 ---
-design_version: 3
+design_version: 4
 design_status: review-pending
 ---
 
-# peer 密钥加密与 peer mTLS 的共享配置与热加载 · 正式设计 v3
+# peer 密钥加密与 peer mTLS 的共享配置与热加载 · 正式设计 v4
 
 ## 摘要
 
 sandbox-manager、agent-sandbox-controller 与 sandbox-gateway 从同一个 config secret 读取 peer 密钥加密与 peer mTLS 的引用，并在运行中生效。修改 config secret 就能让三个组件的 peer 通道收敛到同一套材料，不需要重启。
 
-config secret 只新增三个引用键，不放材料，也不改变现有 flag 与环境变量的形式。config secret 提供的 peer 配置不门禁任何组件的启动或就绪；flag 与环境变量提供的 peer 材料在启动时加载，加载失败仍然终止启动。gateway 的健康与就绪移到独立的明文监听，就绪探针不再依赖 peer 监听的 TLS 状态。
+config secret 只新增三个引用键，不放材料，也不改变 flag 与环境变量本身的形式。config secret 提供的 peer 配置不门禁任何组件的启动或就绪；flag 与环境变量提供的 peer 材料在启动时加载，加载失败仍然终止启动。线上编排按两个 peer 开关条件渲染这三个键，并且不再渲染 peer 命令行参数与环境变量，因此线上 peer 安全输入只来自 config secret。gateway 的健康与就绪移到独立的明文监听，就绪探针不再依赖 peer 监听的 TLS 状态。
 
 ## 背景
 
@@ -114,6 +114,7 @@ peers 在启动 memberlist 时始终创建自己的 Keyring，即使当前没有
 - 重新 Join 不需要先 Leave。Leave 会让本节点无法反驳对自己的指控，也无法重新入组。重复 Join 安全。
 - 对端尚未切换时，Join 因密钥不匹配失败，随后重试直到双方收敛。
 - mTLS 变更不触发重新发现。
+- 初始发现仍在运行时，密钥变更直接作用于 Keyring，初始发现按现有判据继续运行，不额外启动重新发现。初始发现已结束后，密钥变更才启动重新发现。
 
 peers 尚未启动时，组件读取并校验密钥、记录为待用状态并确认；启动时使用该密钥。
 
@@ -150,7 +151,7 @@ peer 监听尚未建立时，组件记录为待用状态并确认；监听建立
 
 config secret 被删除或形状无效时保持当前生效状态。
 
-日志可以出现键名与被引用 Secret 的 `namespace/name`，用于定位权限与引用问题；不出现材料内容与后端错误文本。
+日志是白名单：只输出键名、格式合法的被引用 Secret 的 `namespace/name`，以及固定类别。不输出材料内容、格式非法的引用原值与后端错误文本。`peersecurity` 自身的校验原因（例如证书的 subject、issuer、serial 与有效期）可以输出，用于确定性拒绝的诊断。
 
 ### gateway 探针
 
@@ -160,10 +161,10 @@ gateway 的 `/healthz` 与 `/readyz` 移到新的明文监听，端口 7790。pe
 
 ### 权限
 
-- sandbox-gateway 需要 config secret 所在 namespace 的 secrets `get`、`list`、`watch`，以及被引用材料所在 namespace 的 secrets `get`。Kubernetes 不能把 `list` 与 `watch` 限制到单个名字，因此该权限覆盖该 namespace 的全部 Secret；观察器本身按 namespace 与名字精确限定，只观察那一个对象。线上编排不再按两个 peer 开关与 `resourceNames` 收窄这份权限。
+- sandbox-gateway 需要 config secret 所在 namespace 的 secrets `get`、`list`、`watch`，无条件授予。Kubernetes 不能把 `list` 与 `watch` 限制到单个名字，因此该权限覆盖该 namespace 的全部 Secret；观察器本身按 namespace 与名字精确限定，只观察那一个对象。
+- 被引用材料保持按名字精确授权：只对编排预置的 Secret 授予 `get`，并且只在对应 peer 开关为真时授予。引用指向其他 Secret 时，组件得到可重试失败并保持当前生效状态。
 - sandbox-manager 在社区仓库已具备所需权限。
-- agent-sandbox-controller 在社区仓库已具备所需权限。它的线上部署模板与权限在 KDM meta-cluster，本地不可核实；线上必须核实并按需补充 config secret 所在 namespace 的 secrets `get`、`list`、`watch`。
-- 被引用材料必须位于组件已获授权的 namespace。指向未授权 namespace 时得到可重试失败，组件保持当前生效状态。
+- agent-sandbox-controller 在社区仓库已具备所需权限。它的线上部署模板与权限在 KDM meta-cluster，本地不可核实；线上必须核实并按需补充 config secret 所在 namespace 的 secrets `get`、`list`、`watch`，以及被引用材料的按名字 `get`。
 
 ### 编排
 
@@ -171,15 +172,17 @@ gateway 的 `/healthz` 与 `/readyz` 移到新的明文监听，端口 7790。pe
 
 - `config/sandbox-manager/deployment.yaml`：controller 容器的 readiness 与 startup 探针从 peer 监听端口改为控制 API 端口上的 `/health`，与线上一致。
 - `config/sandbox-gateway/deployment.yaml`：就绪探针改指 7790。
+- 保留 flag 与环境变量作为 peer 输入来源，覆盖未配置 config secret 的路径；另增一组用 config secret 提供引用的编排，覆盖热加载路径。
 - 补上新增的启动参数、环境变量、config secret 键与权限。
 
 线上编排（`ack-components` 仓库）：
 
+- 三个新键按两个 peer 开关条件渲染进共享 config secret：开关为真时渲染引用，开关为假时不渲染该键。开关为假时不渲染，组件回落 flag 与环境变量，而线上不再渲染它们，因此不启用。
+- 不再渲染 `--peer-key-secret`、`--peer-tls-server-secret`、`--peer-tls-client-secret` 以及 gateway 对应的环境变量。线上 peer 安全输入只来自 config secret。
 - gateway 就绪探针改指 7790，scheme 固定 HTTP，去掉按 `peerMTLSEnabled` 切换 scheme 的逻辑。
 - gateway 新增 `RUNTIME_CONFIG_SECRET` 环境变量。
-- gateway 的 Secret 权限按上一节放宽，去掉按两个 peer 开关与 `resourceNames` 的条件。
-- 把三个新键渲染进共享 config secret；现有模板只渲染五个既有键。
-- agent-sandbox-controller 新增 `--secret-config` 参数，并核实或补充它在 config secret 所在 namespace 的 Secret 权限。该组件的部署模板在 KDM meta-cluster，需要与平台同步。
+- gateway 在 config secret 所在 namespace 的 Secret 权限按上一节无条件授予；被引用材料保持按名字精确授权。
+- agent-sandbox-controller 新增 `--secret-config` 参数，并核实或补充它的 Secret 权限。该组件的部署模板在 KDM meta-cluster，需要与平台同步。
 
 线上编排不在本项目配置的源码仓库内，其交付需要单独授权，按本工作项的交付义务跟踪。
 
@@ -188,14 +191,15 @@ gateway 的 `/healthz` 与 `/readyz` 移到新的明文监听，端口 7790。pe
 - 未配置 config secret 时，三个组件的 peer 行为与现状完全一致，包括 flag 与环境变量的启动加载失败终止启动。
 - config secret 提供的 peer 配置不门禁任何组件的启动或就绪。
 - config secret 中非 peer 键的语义不变；sandbox-manager 与托管 API 的解析忽略未知键。
-- config secret 中的材料内容不出现在日志中；被引用 Secret 的 `namespace/name` 可以出现。
+- config secret 中的材料内容不出现在日志中；格式合法的被引用 Secret 的 `namespace/name` 可以出现。
 - gateway 的就绪探针不依赖 peer 监听的 TLS 状态。
 
 ### 可观察示例
 
 - 三个组件以不同 gossip 密钥启动，无法组网。把 config secret 的 `PEER_KEY_SECRET` 指向同一个 Secret 后，三个组件各自切换并重新入组；peer 列表与后续路由同步恢复，全程不重启。分区期间丢失的路由更新不会回填，要等该沙箱下一次事件。
 - 对端尚未切换密钥：本节点的重新 Join 失败并按间隔重试，直到对端收敛。
-- 某个副本的引用非法：该副本保持当前 peer 状态并记录一次拒绝；同一 Secret 中的其他键照常更新。
+- 某个副本的引用非法：该副本保持当前 peer 状态并记录一次拒绝；同一 Secret 中的其他键照常更新。若被拒绝的是 gossip 密钥变更，该副本保留旧密钥，与已切换的副本互相丢包并被隔离，直到下一次 config secret 变化被接受。
+- 线上开关为真：组件以明文 peer 通道启动，观察到 config secret 后切换为加密与 mTLS。
 - config secret 缺失：三个组件按 flag 与环境变量启动并组网，与现状一致。
 - flag 或环境变量指向的 Secret 缺失：进程启动失败并退出，与现状一致。
 - mTLS 从一组证书切到另一组：新连接使用新证书，在途刷新不中断，监听不重建。
@@ -217,10 +221,11 @@ gateway 的 `/healthz` 与 `/readyz` 移到新的明文监听，端口 7790。pe
 - gossip 密钥切换存在收敛窗口，窗口内新旧节点互相丢包。
 - gossip 分区期间新增或变更的沙箱路由不会回填，要等该沙箱下一次事件。
 - 重新入组在观察到对端恢复之前持续重试；这段时间该节点的 peer 列表可能为空或不全。
+- 确定性拒绝 gossip 密钥变更的副本保留旧密钥，与已切换的副本互相丢包并被隔离，信号只有一次拒绝日志；恢复要等下一次 config secret 变化被接受。
 - 在线关闭 gossip 加密需要重启。
-- 让 Keyring 只保留新密钥需要调用 memberlist 的 `RemoveKey`，它与并发解密读者存在竞争，影响限定在收敛窗口内，可能丢一个 gossip 包或用错一次密钥尝试。
+- 线上不再渲染 peer 参数，开关为真时组件以明文 peer 通道启动，直到观察到 config secret；被引用 Secret 缺失或无效时组件持续以明文运行并重试。
 - 启用或关闭 mTLS 会重建 peer 监听，窗口内推向该节点的路由更新会丢失，并在该沙箱下一次事件之前一直缺失。
 - 重建失败期间该节点用陈旧路由表对外服务，直到重试成功。
-- gateway 可以读取 config secret 所在 namespace 的其他 Secret。
+- gateway 可以读取 config secret 所在 namespace 的全部 Secret；被引用材料按名字精确授权。
 - Helm 升级仍会因 `checksum/runtime-config` 注解滚动重启 sandbox-manager。
 - 被引用 Secret 的内容原地轮换不会生效。

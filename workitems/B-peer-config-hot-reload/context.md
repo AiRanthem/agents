@@ -20,6 +20,16 @@ v3 相对 v2 的改动：
 - 日志允许输出被引用 Secret 的 `namespace/name`（评审 N3）。
 - 待用状态满足 `Accepted`、引用值去除首尾空白、`peersecurity` 暴露错误类别、allowed CNs 与显式关闭 TLS 的组合、`RemoveKey` 竞争、待用状态与 `SetSecretKey` 的顺序（评审 N4 至 N8）。
 
+v4 相对 v3 的改动，依据[独立增量评审 v3](records/design-review-v3.md)：
+
+- 三个新键按两个 peer 开关条件渲染；线上不再渲染 peer 命令行参数与环境变量（评审 H1）。
+- 接受由此产生的启动窗口：开关为真时组件以明文 peer 通道启动，直到观察到 config secret。
+- 被引用材料保持按名字精确授权；gateway 在 config secret 所在 namespace 的 `get`、`list`、`watch` 无条件授予（评审 M1）。
+- 写明初始发现与重新发现的合并规则（评审 L1）。
+- 更正 v3 的错误：本设计调用 `RemoveKey` 但不产生原地改写竞争，v1 评审的 W4 判断正确（评审 L2）。
+- 日志规则统一为白名单（评审 L3）。
+- 披露确定性拒绝密钥变更的副本会被隔离（评审 L4）。
+
 ## 需求与决定
 
 需求：把 peer 密钥加密与 peer mTLS 加入共享 config secret，由 peers 系统实现热加载；controller 与 gateway 接入同一套热加载。范围与取舍见[决定](decision.md)。
