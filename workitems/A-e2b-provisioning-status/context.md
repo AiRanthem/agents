@@ -4,9 +4,13 @@
 
 2026-12-08，用户指示实现需求 A 并授权独立实现评审，源码实现已在隔离 worktree 完成（见下文「实现」）。
 
-2026-12-08，用户指示"一开始的设计有偏差，以实现为准"。设计因此更新为[正式设计 v3](spec.md)，按已敲定实现编写；v2 的方案被实现取代。v3 未经过独立设计评审。[决定](decision.md)记录 v1 批准、v2 修订和以实现为准的来源。
+2026-12-08，用户指示"一开始的设计有偏差，以实现为准"。设计因此更新为正式设计 v3，按已敲定实现编写；v2 的方案被实现取代。[决定](decision.md)记录 v1 批准、v2 修订和以实现为准的来源。
+
+2026-12-09，Qoder 在本会话完成最终实现的完整代码评审（见下文「代码评审」）。用户接受失败保留沙箱的 Delete 返回 404，并要求按评审更新 spec；设计因此更新为[正式设计 v4](spec.md)，只修订文档表述，不改实现。v3 与 v4 都未经过独立设计评审。
 
 ## 实现（2026-12-08）
+
+本节描述 2026-12-08 完成并在 2026-12-09 评审时的 10 文件状态。评审期间实现发生并发变更，当前工作树为 16 个文件（见「代码评审」），本节未逐条更新。
 
 基线为上游 `master` 的 `3008a6bf83a25f255930c85fe49e0641a8ee5295`，刷新核验后仍是最新，与设计核查基线一致，无需变基。
 
@@ -19,7 +23,7 @@
 - 测试：
   - `TestConnectSandboxProvisioningClaimedSandbox` 与 `TestResumeSandbox` 的 `running not-ready sandbox` 改为期望 409。
   - `TestSetTimeout` 新增 `ready`、`expectMessage` 字段和 `provisioning` 用例，期望 500 且消息含 `is not healthy`。
-  - 新增 `TestReservedFailedProvisioningSandboxKeepsNotFound`：失败保留沙箱的 connect／timeout／Describe 返回 404 且消息含 `not found`，Manager 返回 `ErrorNotFound`，Delete 返回 204 且不删除对象。
+  - 新增 `TestReservedFailedProvisioningSandboxKeepsNotFound`：失败保留沙箱的 connect／timeout／Describe 返回 404 且消息含 `not found`，Manager 返回 `ErrorNotFound`，Delete 返回 204 且不删除对象。该用例直接调用处理函数，绕过 `CheckApiKey` 中间件，因此它的 204 断言不覆盖线上路径。
   - `TestSandboxManager_GetSandbox` 的 `failed-pod` 用例改名为 `Get failed pod should return conflict` 并期望 `ErrorConflict`；新增带失败保留标签的夹具和 `Get reserved failed pod should return not found` 用例，期望 `ErrorNotFound`。
   - `TestInfra_GetSandbox` 新增 `expectNotFound` 字段和 `reserved failed sandbox is a definitive miss` 用例，断言错误是 `infra.ErrSandboxNotFound`。
   - `TestSandboxRouteSourceSubscribe` 新增断言：带失败保留标签的更新事件产生一条携带 `resourceVersion` 的删除事件。
@@ -27,6 +31,24 @@
 - 与设计 v2 的差异见 [spec.md](spec.md#相对-v2-与基线的行为变化)。本文早先记录的 Infra 中性能力 `Sandbox.IsReservedAfterFailure()` 在最终实现中不存在。
 - 未执行：集群验证、E2B SDK 运行时回放、人工验收、源码推送。
 - 独立实现评审：[`records/implementation-review.md`](records/implementation-review.md) 的 `pass` 结论覆盖评审时的 8 文件改动（`+137 / −9`，指纹 `3c844e4d…`）及其后的 8 文件修正（`+148 / −10`，指纹 `453377cc…`）。最终实现为 10 个文件，最终状态未经独立评审。
+
+## 代码评审（2026-12-09）
+
+Qoder 在本会话对实现做只读代码评审，未修改任何文件。评审者未参与实现，因此本次评审不是独立实现评审。
+
+**评审期间实现发生并发变更。** 评审开始时工作树为 10 个文件、`+204 / −26`、指纹 `07f0ecef…`；评审结束后工作树为 16 个文件、`+241 / −56`、指纹 `94681d58…`，其中 2 个测试文件还有未暂存的删除。本次评审的结论对应 10 文件状态，16 文件状态只做了基线核对，未做完整评审。
+
+评审者更正一处基线误判：`pkg/sandboxroute/route.go`、`pkg/sandbox-gateway/controller/gateway_controller.go`、`pkg/controller/sandbox/sandbox_controller.go` 在基线 `3008a6bf8` 中没有失败保留处理，相关代码属于当前未提交改动。基线按正常状态投影失败保留沙箱，它们在 manager、gateway 和 peer 上仍可路由。
+
+发现 1 项高、2 项中、4 项低级别问题，结论与用户决定如下：
+
+- **高｜失败保留沙箱的 Delete 从 204 退化为 404。** 路由记录删除后，`CheckApiKey` 中间件先返回 404，处理函数的 404→204 转换不再生效。现有测试直接调用处理函数，绕过中间件，因此看不到。**用户决定接受 404**，v4 已记录。该发现在 16 文件状态下仍然成立。
+- **中｜删除栅栏从无限期变为 10 分钟。** 机制成立；核实后当前不可达：16 文件实现中所有生产者都不会为带标签对象写入可路由记录。**不改代码**，v4 在已知限制中记录边界与复审条件。
+- **中｜失败保留沙箱的 404 消息与来源变化。** 状态码不变。**用户要求更新 spec**，v4 已记录。
+- **低｜4 项测试覆盖缺口。** `lookupSandbox` 的"不轮询"早退无测试锁定；`route_source` 的 Add 事件分支无测试；带标签沙箱每次 informer 更新都产生一条删除日志；`getSandboxFromAPIReader` 的失败保留分支在 10 文件状态下无测试，16 文件状态已补用例。
+- **新增行为｜数据面不再路由失败保留沙箱。** 16 文件实现新增 `RouteFromSandbox` 的 `Dead` 投影、gateway 注册表删除和 sandbox controller 的 peer 推送。v4 已记录，尚未做完整评审。
+
+评审未运行 `-race`、`make test`、`make lint`、E2E。高级别发现为静态推导，未在 HTTP 层实际复现。评审未产生代码改动。
 
 ## 设计依据
 

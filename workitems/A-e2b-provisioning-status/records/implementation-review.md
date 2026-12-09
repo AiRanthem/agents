@@ -91,4 +91,4 @@
 - `pkg/sandbox-manager/infra/sandboxcr/route_source.go`：失败保留沙箱产生权威路由删除事件。
 - `pkg/servers/e2b/sandbox.go`：删除 API 层的失败保留标签检查。
 
-因此本报告「分层」一节中"通过只返回 bool 的中性能力向上暴露"的描述对应已被取代的实现。最终实现未经独立评审，当前设计见 [spec.md](../spec.md) v3。
+因此本报告「分层」一节中"通过只返回 bool 的中性能力向上暴露"的描述对应已被取代的实现。最终实现未经独立评审；2026-12-09 由 Qoder 完成一次非独立代码评审，当前设计见 [spec.md](../spec.md) v4。

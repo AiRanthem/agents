@@ -18,19 +18,25 @@ documents:
   implementation_review: records/implementation-review.md
 design:
   file: spec.md
-  version: 3
+  version: 4
   state: implemented
-  authors: [用户, Qoder（v1 设计及 v2 修订）, Qoder（按用户指示以实现为准编写 v3）]
-  spec_sha256: d9c16693f132b2585aa40624320726cab14f22d4b73066b5df162e73286a19c6
+  authors: [用户, Qoder（v1 设计及 v2 修订）, Qoder（按用户指示以实现为准编写 v3）, Qoder（按 2026-12-09 代码评审与用户决定编写 v4）]
+  spec_sha256: 379ee2a4fa240e885a86e7c982ef0dafea385faabad7074463ffa939eb8d2ec2
   requirement_sha256: 67bca1ebf00186b51410239125b762bce272f3f917f77fd74045d500028e94a3
   source_baseline: 3008a6bf83a25f255930c85fe49e0641a8ee5295
   user_approval:
+    status: approved
+    version: 4
+    source: decision.md
+    approved_at: '2026-12-09'
+    basis: 用户接受失败保留沙箱的 Delete 返回 404，并要求按代码评审更新 spec
+  previous_user_approval:
     status: approved
     version: 3
     source: decision.md
     approved_at: '2026-12-08'
     basis: 用户指示“一开始的设计有偏差，以实现为准”，已敲定实现为权威
-  previous_user_approval:
+  earlier_user_approval:
     status: approved
     version: 2
     source: decision.md
@@ -38,8 +44,8 @@ design:
     basis: 用户指示按 v1 评审修订并保留失败沙箱 404；其余 v1 批准行为不变
   review:
     status: not-performed
-    version: 3
-    note: v3 按已敲定实现编写，未安排独立设计评审
+    version: 4
+    note: v3 与 v4 按已敲定实现编写，未安排独立设计评审
   previous_review:
     status: passed
     version: 2
@@ -65,15 +71,17 @@ design:
   next_action: user-acceptance-or-authorized-review-of-final-implementation
 development:
   status: implemented
-  design_version: 3
+  design_version: 4
   repository: agents
   branch: fix/e2b-provisioning-status-261208
   worktree: worktrees/A-e2b-provisioning-status
   baseline_commit: 3008a6bf83a25f255930c85fe49e0641a8ee5295
   implementation_commit: null
   source_pushed: false
-  diff_fingerprint: 07f0ecef340f64a832f609381bb494c6b7380c3703aafd846dd1288b42f33a72
-  diff_stat: 10 files, +204 / -26
+  diff_fingerprint: 94681d5816c16abbff15dca9fc68446fbf9a736e23c0b483c05e9bcf2b3259b8
+  diff_stat: 16 files, +241 / -56
+  implementation_settled: false
+  unsettled_note: 2026-12-09 观察到 2 个测试文件有未暂存的删除
   independent_review:
     status: pass
     reviewer: item_a_impl_review
@@ -82,4 +90,13 @@ development:
     report: records/implementation-review.md
     reviewed_diff_fingerprints: [3c844e4dc97d4ed3057741a73b6802890015b520eec3923f415cc0eb2b9352ca, 453377cca62a086623dc144c5f2eae2220e5dab2464b186cfeb7cfaf3586edb7]
     covers_final_implementation: false
+  code_review:
+    reviewer: Qoder（2026-12-09 会话）
+    independent: false
+    reviewed_at: '2026-12-09'
+    reviewed_diff_fingerprint: 07f0ecef340f64a832f609381bb494c6b7380c3703aafd846dd1288b42f33a72
+    covers_final_implementation: false
+    findings: 1 high, 2 medium, 4 low
+    outcome: 用户接受高级别发现的 404 行为并要求更新 spec；未产生代码改动
+    evidence: context.md#代码评审2026-12-09
   evidence: context.md#实现2026-12-08

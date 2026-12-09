@@ -1,17 +1,23 @@
 ---
-design_version: 3
+design_version: 4
 design_status: implemented
 ---
 
-# E2B 已认领但未就绪沙箱的状态码 · 正式设计 v3
+# E2B 已认领但未就绪沙箱的状态码 · 正式设计 v4
 
-v3 按已敲定的实现编写。用户在 2026-12-08 指示"一开始的设计有偏差，以实现为准"，因此 v3 描述实现实际行为，v2 的差异在[相对 v2 与基线的行为变化](#相对-v2-与基线的行为变化)列出。v3 未经过独立设计评审。
+v3 按已敲定的实现编写。用户在 2026-12-08 指示"一开始的设计有偏差，以实现为准"，因此 v3 描述实现实际行为，v2 的差异在[相对 v2 与基线的行为变化](#相对-v2-与基线的行为变化)列出。
+
+v4 依据 2026-12-09 的代码评审修订文档表述，不改实现：用户接受失败保留沙箱的 Delete 返回 404，并要求按评审更新 spec。v3 与 v4 都未经过独立设计评审。
 
 ## 摘要
 
 已认领、仍然存在、尚未就绪的沙箱，不再在使用 `liveSandboxStates` 查找的六个 E2B 接口上返回 404，改为返回 409。`POST /sandboxes/{sandboxID}/timeout` 的上游契约没有声明冲突或不可用状态，因此它沿用该接口既有的"非 404 一律转 500"规则，返回 500。
 
-失败保留沙箱的隐藏从 API 层移到 Infra 查找层。`sandboxcr` 在查找命中带 `agents.kruise.io/reserved-failed-sandbox=true` 的对象时直接返回未命中，Manager 得到 `ErrorNotFound`，所有查找接口继续返回 404。路由源对这类对象发出权威删除事件，失败保留沙箱不再可路由。API 层不再读取该标签。
+失败保留沙箱的隐藏从 API 层移到 Infra 查找层。`sandboxcr` 在查找命中带 `agents.kruise.io/reserved-failed-sandbox=true` 的对象时直接返回未命中，Manager 得到 `ErrorNotFound`，所有查找接口继续返回 404。API 层不再读取该标签。
+
+数据面同时不再路由失败保留沙箱：manager 删除本地路由记录，gateway 删除注册表记录，`RouteFromSandbox` 把带标签对象投影为 `Dead`，sandbox controller 在状态更新时把该路由推送给 peer。基线没有这些处理，失败保留沙箱在数据面仍按正常状态路由。
+
+路由记录被删除后，带 `sandboxID` 的请求通常在 `CheckApiKey` 中间件就被拦下并返回 404。因此失败保留沙箱的 Delete 不再把 404 转成 204，直接返回 404。
 
 调用方因此不会再把"沙箱还在启动"判断成"沙箱已被删除"。E2B Python SDK 在 connect 上收到 404 时抛出 `SandboxNotFoundException`；收到 409 时抛出带 `status_code=409` 的 `SandboxException`。两者都在 `SandboxException` 体系内，现有宽泛的 `except SandboxException` 仍然有效。
 
@@ -58,6 +64,7 @@ E2B SDK 把 connect 上的 404 映射成 `SandboxNotFoundException("Paused sandb
 | Infra `sandboxcr` | 判定失败保留标签。查找命中带标签对象时返回确定性未命中；APIReader 回退读到带标签对象时同样返回未命中；路由源对带标签对象发出权威删除事件。 |
 | Manager | `infra.ErrSandboxNotFound` 映射为 `ErrorNotFound`，发生在归属校验之前。归属校验后，状态不在期望集合时：`provisioning` 返回 `ErrorConflict`，其他状态返回 `ErrorBadRequest`。错误消息、期望集合放行逻辑不变。Manager 不读标签。 |
 | API `pkg/servers/e2b` | `getSandboxErrorCode` 把 `ErrorInternal` 映射为 500、`ErrorConflict` 映射为 409、其余映射为 404。API 层不再读取失败保留标签。 |
+| 数据面 `pkg/sandboxroute`、gateway、sandbox controller | `RouteFromSandbox` 把带标签对象投影为 `Dead`；gateway 路由源删除注册表记录；sandbox controller 在状态更新时推送该路由，让 peer 收敛到删除。 |
 
 Infra 层的具体判定点：
 
@@ -65,7 +72,7 @@ Infra 层的具体判定点：
 - `lookupSandbox` 把该错误与 ID 冲突一样当作确定性结果，不再轮询缓存传播。
 - `wrapGetSandboxError` 把该错误映射为 `infra.ErrSandboxNotFound`。
 - `getSandboxFromAPIReader` 在回退读到带标签对象时返回 `cache.ErrSandboxNotFound`。
-- `sandboxRouteSource.handleObjectEvent` 对带标签对象发出 `SandboxRouteEvent{Delete: ...}`，携带对象的 `resourceVersion`。这会撤销标签写入前发布的路由，并屏蔽更早的观测。
+- `sandboxRouteSource.handleObjectEvent` 对带标签对象发出 `SandboxRouteEvent{Delete: ...}`，携带对象的 `resourceVersion`。这会撤销标签写入前发布的路由，并在 10 分钟保留期内屏蔽更早的观测。
 
 Manager 的状态分类与协议无关。期望集合里已经包含 `provisioning` 的调用方（Pause、Describe、Delete）不受影响，因为它们本来就不会走到状态拒绝分支。
 
@@ -91,13 +98,26 @@ Manager 的状态分类与协议无关。期望集合里已经包含 `provisioni
 
 | 接口 | 结果 |
 | --- | --- |
-| connect、v2 connect、resume、snapshots、network、browser `json/version`、Describe、Pause | 404，消息含 `sandbox <id> not found` |
+| connect、v2 connect、resume、snapshots、network、browser `json/version`、Describe、Pause | 404 |
 | `POST /sandboxes/{sandboxID}/timeout` | 404，该接口只把非 404 转成 500 |
-| Delete | 404 转 204，不删除对象 |
-| `POST /api/sandboxes/{sandboxID}/traffic-access-token` | 404 `Sandbox not found`，不再签发令牌 |
+| Delete | 404，不删除对象，不再转成 204 |
+| `POST /api/sandboxes/{sandboxID}/traffic-access-token` | 404，不再签发令牌 |
 | List | 基线已在 `cache.ListSandboxes` 过滤，不变 |
 
-线上请求通常先在 `CheckApiKey` 中间件被拦下：路由被删除后 `GetOwnerOfSandbox` 查不到路由，中间件返回 404，消息为 `Sandbox route not found, maybe it is crashed or killed: <id>`。标签写入到路由删除事件生效之间到达的请求会进入处理函数，由 Infra 未命中得到同样的 404。
+线上请求通常先在 `CheckApiKey` 中间件被拦下：路由记录被删除后 `GetOwnerOfSandbox` 查不到路由，中间件返回 404，消息为 `Sandbox route not found, maybe it is crashed or killed: <id>`，处理函数不执行。标签写入到路由删除事件生效之间到达的请求会进入处理函数，由 Infra 未命中得到 404。
+
+Delete 在这两个阶段的结果不同：路由删除事件生效前，处理函数把 404 转成 204；生效后，中间件直接返回 404。2026-12-09 用户接受 Delete 返回 404。
+
+### 失败保留沙箱的 404 消息与来源
+
+状态码与基线相同，消息和来源发生变化：
+
+| 路径 | 基线 | 现在 |
+| --- | --- | --- |
+| 中间件（路由记录已删除） | 不适用，基线保留路由记录 | `Sandbox route not found, maybe it is crashed or killed: <id>` |
+| 处理函数（Infra 未命中） | `Cannot get sandbox <id>: sandbox not found` | `Cannot get sandbox <id>: NotFound: sandbox <id> not found` |
+
+处理函数消息的前缀来自 `managererrors.Error.Error()`，它把错误码加在消息前。E2B SDK 只按状态码映射异常，不解析这些消息。
 
 ### 保持不变的结果
 
@@ -108,19 +128,26 @@ Manager 的状态分类与协议无关。期望集合里已经包含 `provisioni
 - 状态为 `dead`、`expired`、`creating`、`available`：404。
 - 读取结果不明或检测到 ID 冲突：500。
 - Pause、Describe、Delete、List 的期望状态集合不变。
-- Delete 把 404 当作成功返回 204 的行为不变。
+- Delete 把处理函数层的 404 当作成功返回 204 的行为不变。失败保留沙箱的请求在中间件层就返回 404，处理函数不执行，因此它们得到 404 而不是 204。
 - 响应体字段不变，仍是 `code`、`headers`、`message`、`request_id`。不新增 `error_code` 字段：E2B SDK 只要在响应体里读到 `sandbox_snapshot_guest_agent_unresponsive` 就会把结果映射成 `GuestUnresponsiveException`，与状态码无关；保持现有字段可以避免误映射。
 - 错误消息格式不变。`managererrors.Error.Error()` 在消息前加错误码前缀，409 响应的 `message` 由 `BadRequest:` 变为 `Conflict:`，`sandbox <id> is not healthy (state <state>, reason <reason>)` 子串完整保留。
 
 ### 相对 v2 与基线的行为变化
 
 1. 失败保留判定从 API 层移到 Infra 查找层。`getSandboxOfUser` 中的标签检查已删除，`pkg/servers/e2b/sandbox.go` 不再导入 `pkg/utils`。
-2. 失败保留沙箱现在对所有 Manager 和 Infra 查找调用方不可见，包括 traffic token 签发。基线会为这类沙箱签发令牌。
+2. 失败保留沙箱现在对所有 Manager 和 Infra 查找调用方不可见，包括 traffic token 签发。基线在带标签沙箱处于 `running` 或 `paused` 且启用 traffic auth 时会签发令牌（`validateTrafficTokenSandbox` 只校验归属、状态和 `RequireTrafficAuth`）。
 3. 失败保留沙箱的查找不再等待缓存传播，直接返回未命中。
-4. 失败保留沙箱不再可路由。路由源对带标签对象发出权威删除事件，基线保留已发布的路由。
+4. 数据面不再路由失败保留沙箱，共四处：
+   - manager 路由源对带标签对象发出权威删除事件，本地不再保留路由记录。
+   - gateway 路由源对带标签对象删除注册表记录；基线只在 `DeletionTimestamp` 非空时删除。
+   - `RouteFromSandbox` 把带标签对象投影为 `Dead`，因此 `CanRouteTraffic()` 为假，peer 的 `refresh` 处理器把它转成删除。
+   - sandbox controller 在状态更新时对带标签对象推送路由；基线只在可路由性或 IP 变化且状态非 `Dead` 时推送。
+   基线没有这些处理，失败保留沙箱按正常状态投影，在 manager、gateway 和 peer 上仍可路由。
 5. Manager 的状态分类不再区分标签：`provisioning` 一律返回 `ErrorConflict`。失败保留对象不会走到这里。
 6. 失败保留沙箱的 Manager 错误码由 `ErrorBadRequest` 变为 `ErrorNotFound`。E2B 状态码仍是 404。
 7. v2 描述的 Infra 中性能力 `Sandbox.IsReservedAfterFailure()` 在实现中不存在，标签判定完全留在 `sandboxcr` 内部。
+8. 失败保留沙箱的 Delete 由 204 变为 404。路由记录删除后，中间件先返回 404，处理函数的 404→204 转换不再生效。对象仍不会被删除，配额也不释放，与基线一致。
+9. 失败保留沙箱的 404 消息与来源变化，见[失败保留沙箱的 404 消息与来源](#失败保留沙箱的-404-消息与来源)。
 
 ### 响应体与时序
 
@@ -130,8 +157,9 @@ Manager 的状态分类与协议无关。期望集合里已经包含 `provisioni
 
 - 暂停一台运行中的沙箱，用 connect 恢复它，并在恢复窗口内再发一次 connect。第二条请求得到 409，消息包含 `state provisioning`。发起恢复的那条请求仍等到就绪后返回。
 - 同一窗口内调用 `POST /sandboxes/{sandboxID}/timeout`，得到 500 而不是 404，消息包含 `is not healthy`。
-- 对一台已认领、带有失败保留标签、`Running` 且 `Ready=False` 的沙箱，connect、timeout、Describe 都返回 404，消息含 `not found`；Delete 返回 204 且不删除对象；traffic-access-token 返回 404。
-- 带失败保留标签的沙箱不再可路由：路由源对它的更新事件产生一条删除事件，携带对象的 `resourceVersion`。
+- 对一台已认领、带有失败保留标签、`Running` 且 `Ready=False` 的沙箱，connect、timeout、Describe 都返回 404；Delete 返回 404 且不删除对象；traffic-access-token 返回 404。
+- 同一台沙箱在路由删除事件生效前，Delete 仍由处理函数把 404 转成 204；生效后由中间件返回 404。
+- 带失败保留标签的沙箱不再保留 manager 本地路由记录：路由源对它的更新事件产生一条删除事件，携带对象的 `resourceVersion`。
 - 对一台已过期或已删除的沙箱调用 connect，仍然得到 404，SDK 仍然抛出 `SandboxNotFoundException`。
 - 用另一个团队的 API key 访问存在的沙箱，仍然得到 404，且响应不透露沙箱存在。
 - 沙箱处于 `Paused` 或 `Resuming` 阶段时，connect 仍然按现有路径恢复并返回 201，因为这两个阶段的状态是 `paused`，在期望集合内。
@@ -150,9 +178,11 @@ Manager 的状态分类与协议无关。期望集合里已经包含 `provisioni
 - `/timeout` 在上游契约内无法表达"暂时不可用"，只能返回 500。
 - 旧 SDK（2.25.0 及更早）的异常没有 `status_code` 属性，调用方只能从消息文本判断。
 - 未标记失败保留且长期卡在 `provisioning` 的沙箱（例如 Pod 崩溃或镜像拉取失败）现在返回 409 而不是 404。沙箱确实没有被删除，409 更接近事实。
-- 失败保留沙箱不再可路由，也不签发 traffic token。依赖已发布路由或已签发令牌访问保留对象的调试手段会失效，保留对象只能通过 Kubernetes API 访问。
+- 失败保留沙箱不再保留 manager 本地路由记录，也不再被 gateway 路由，也不签发 traffic token。基线按正常状态投影并路由它们。依赖已发布路由或已签发令牌访问保留对象的调试手段会失效，保留对象只能通过 Kubernetes API 访问。
+- 失败保留沙箱的 Delete 返回 404。依赖"删除幂等返回 204"的调用方会收到 `SandboxNotFoundException`，需要在删除前判断对象是否仍可操作。
+- 路由删除建立的删除栅栏只保留 10 分钟（`deletionFenceRetention`），后续删除只推进 `resourceVersion`，不刷新期限。当前实现中所有生产者都不会为带标签对象写入可路由记录：manager 与 gateway 的路由源发删除事件，`RouteFromSandbox` 投影为 `Dead`，`refresh` 处理器把 `Dead` 或空状态转成删除，sandbox controller 推送的也是 `Dead` 路由，标签也没有移除路径。因此栅栏过期后没有已知路径能复活路由。
 
-复审条件：如果后续要求快速循环无需调用方重试就能成功，重新评估以下方案——让窗口内的 connect 和 resume 加入已有的 resume 等待；或返回 503；或返回 409 并附带 `Should-Retry: true`。如果后续要求保留失败沙箱仍可路由或仍可签发令牌，重新评估 Infra 层未命中和路由删除事件的范围。
+复审条件：如果后续要求快速循环无需调用方重试就能成功，重新评估以下方案——让窗口内的 connect 和 resume 加入已有的 resume 等待；或返回 503；或返回 409 并附带 `Should-Retry: true`。如果后续要求保留失败沙箱仍可路由、仍可签发令牌或 Delete 仍返回 204，重新评估 Infra 层未命中和路由删除事件的范围。如果出现不经过 `RouteFromSandbox` 的路由生产者，重新评估 10 分钟删除栅栏是否足够。
 
 ## 备选方案
 
