@@ -1,9 +1,9 @@
 ---
-design_version: 5
-design_status: review-pending
+design_version: 6
+design_status: approved
 ---
 
-# peer 密钥加密与 peer mTLS 的共享配置与热加载 · 正式设计 v5
+# peer 密钥加密与 peer mTLS 的共享配置与热加载 · 正式设计 v6
 
 ## 摘要
 
@@ -11,7 +11,7 @@ sandbox-manager、agent-sandbox-controller 与 sandbox-gateway 从同一个 conf
 
 config secret 只新增三个引用键，不放材料，也不改变 flag 与环境变量本身的形式。config secret 提供的 peer 配置不门禁任何组件的启动或就绪；flag 与环境变量提供的 peer 材料在启动时加载，加载失败仍然终止启动。
 
-线上编排按两个 peer 开关条件渲染这三个键，并且不再渲染 manager、gateway 与 controller 的 peer 参数与环境变量，线上 peer 安全输入只来自 config secret。代价是线上启动不再有 peer 安全门禁：每次 pod 启动以明文 peer 通道开始，直到观察到 config secret。
+线上编排按两个 peer 开关条件渲染这三个键，并且不再渲染 manager、gateway 与 controller 的 peer 参数与环境变量，线上 peer 安全输入只来自 config secret。代价是线上启动不再有 peer 安全门禁：每次 pod 启动以明文 peer 通道开始，直到观察到 config secret。线上 peer 保护因此由 Manager chart 的两个 peer 开关决定：route sync 开启而这两个开关为假或 Manager chart 未安装时，controller 的 peer 通道永久明文。
 
 gateway 的健康与就绪移到独立的明文监听，就绪探针不再依赖 peer 监听的 TLS 状态。
 
@@ -100,7 +100,7 @@ flag 与环境变量提供的 peer 材料在启动时加载。加载失败终止
 
 config secret 提供的引用不门禁启动：缺失、形状无效或材料校验失败时，组件保持当前生效状态，进程继续运行。
 
-线上不再渲染 peer 参数，因此线上启动没有任何 peer 安全门禁。每次 pod 启动都以明文 peer 通道开始，直到观察到 config secret；确定性拒绝后保持明文且不重试。
+线上不再渲染 peer 参数，因此线上启动没有任何 peer 安全门禁。每次 pod 启动都以明文 peer 通道开始，直到观察到 config secret；确定性拒绝后保持明文且不重试；可重试失败时保持明文并按退避重试。
 
 ### gossip 密钥的在线行为
 
@@ -168,11 +168,14 @@ gateway 的 `/healthz` 与 `/readyz` 移到新的明文监听，端口 7790。pe
 
 ### 权限
 
-- sandbox-gateway 与 agent-sandbox-controller 对 config secret 按名字精确授权 `get`、`list`、`watch`。观察器对 List 与 Watch 都带 `metadata.name` 精确 field selector，apiserver 据此设置请求名，RBAC 的 `resourceNames` 因此对 `list` 与 `watch` 同样生效，权限只覆盖那一个 Secret。
+- sandbox-gateway 与 agent-sandbox-controller 对 config secret 按名字精确授权 `get`、`list`、`watch`。观察器对 List 与 Watch 都带 `metadata.name` 精确 field selector，apiserver 据此设置请求名，RBAC 的 `resourceNames` 因此对 `list` 与 `watch` 同样生效，权限只覆盖那一个 Secret。这是新增授权，不收窄任何现有 Role。
 - 被引用材料按名字精确授权 `get`，只对编排预置的 Secret 授予。引用指向其他 Secret 时，组件得到可重试失败并保持当前生效状态。
-- 被引用材料的授权条件：sandbox-manager 与 sandbox-gateway 按两个 peer 开关；agent-sandbox-controller 按它自己的启用条件，即 route sync 特性开关与 `--peer-selector`。它没有这两个 peer 开关。
-- sandbox-manager 在社区仓库已具备所需权限。
-- agent-sandbox-controller 的线上部署模板与权限在 KDM meta-cluster，本地不可核实；线上必须与平台确认并按上述范围授予。
+- 被引用材料的授权条件：sandbox-manager 与 sandbox-gateway 按两个 peer 开关。agent-sandbox-controller 没有这两个开关；它的授权在 KDM 模板中按它自己的启用条件授予，即 route sync 特性开关与 `--peer-selector`。
+- 线上 peer 保护由 Manager chart 的两个 peer 开关决定：共享 config secret 的三个键、被引用材料的存在与授权都挂在这两个开关上。controller 的保护生效需要两个条件同时成立；材料不存在或未获授权时，controller 得到可重试失败并保持明文。
+- 线上 sandbox-manager 的现有 Secret 权限是 release namespace 级 Role 加 `ack-agent-identity` 的条件 Role，不是集群级 Secret 读取；本次不改变它。
+- 社区 sandbox-manager 的 ClusterRole 已含 secrets 的 `get`、`list`、`watch`；本次不改变它。
+- 社区 agent-sandbox-controller 已有集群级 secrets 的 `get`、`list` 与 `sandbox-system` 的全动词 Role；本次只新增按名字的授权，不收窄现有 Role。
+- agent-sandbox-controller 的线上部署模板与权限在 KDM meta-cluster，本地不可核实。线上必须与平台确认并按上述范围授予，并核实今天 KDM 是否渲染 controller 的 peer 参数。
 
 ### 编排
 
@@ -183,17 +186,26 @@ gateway 的 `/healthz` 与 `/readyz` 移到新的明文监听，端口 7790。pe
 - 保留 flag 与环境变量作为 peer 输入来源，覆盖未配置 config secret 的路径；另增一组用 config secret 提供引用的编排，覆盖热加载路径。
 - 补上新增的启动参数、环境变量、config secret 键与权限。
 
-线上编排（`ack-components` 仓库）：
+线上编排分两处。
+
+`ack-components` 仓库的 Manager chart：
 
 - 三个新键按两个 peer 开关条件渲染进共享 config secret：开关为真时渲染引用，开关为假时不渲染该键。
-- 不再渲染 sandbox-manager 的 `--peer-key-secret`、`--peer-tls-server-secret`、`--peer-tls-client-secret`，不再渲染 sandbox-gateway 的 `PEER_KEY_SECRET`、`PEER_TLS_SERVER_SECRET`、`PEER_TLS_CLIENT_SECRET`，也不再渲染 agent-sandbox-controller 的对应参数。线上 peer 安全输入只来自 config secret。
+- 不再渲染 sandbox-manager 的 `--peer-key-secret`、`--peer-tls-server-secret`、`--peer-tls-client-secret`，也不再渲染 sandbox-gateway 的 `PEER_KEY_SECRET`、`PEER_TLS_SERVER_SECRET`、`PEER_TLS_CLIENT_SECRET`。线上 peer 安全输入只来自 config secret。
 - gateway 就绪探针改指 7790，scheme 固定 HTTP，去掉按 `peerMTLSEnabled` 切换 scheme 的逻辑。
-- gateway 新增 `RUNTIME_CONFIG_SECRET` 环境变量；agent-sandbox-controller 新增 `--secret-config` 参数。
-- gateway 与 agent-sandbox-controller 的 Secret 权限按上一节按名字精确授予。
-- 更新 `config_schema.json` 与 `values.yaml` 中两个 peer 开关的描述：它们决定是否渲染 config secret 的三个键，不再决定是否渲染参数。
-- chart 与镜像必须同批发布。旧镜像不读 config secret 的 peer 键，新 chart 不再渲染参数，单独升级任一侧都会让 peer 保护静默关闭。
+- gateway 新增 `RUNTIME_CONFIG_SECRET` 环境变量。
+- gateway 的 Secret 权限按上一节按名字精确授予。
+- 更新 `config_schema.json`、`values.yaml` 与 `templates/NOTES.txt` 中两个 peer 开关的描述：它们决定是否渲染 config secret 的三个键，不再决定是否渲染参数；它们仍决定被引用材料的授权、peer key Secret 的创建与 `ack-agent-identity` 依赖；开关为真时保护取决于 config secret 被观察到，启动仍是明文。
 
-线上编排不在本项目配置的源码仓库内，其交付需要单独授权，按本工作项的交付义务跟踪。
+KDM meta-cluster 的 agent-sandbox-controller 模板：
+
+- 不再渲染 agent-sandbox-controller 的三个 peer 参数。
+- 新增 `--secret-config` 参数。
+- Secret 权限按上一节按名字精确授予。
+
+chart、镜像与 KDM 模板必须同批发布。旧镜像不读 config secret 的 peer 键，新 chart 与新模板不再渲染参数，单独升级任一侧都会让 peer 保护静默关闭。
+
+交付边界：`ack-components` 不在本项目配置的源码仓库内，其交付需要单独授权，按本工作项的交付义务跟踪。KDM meta-cluster 模板只记录为外部依赖，不纳入本工作项的交付义务。KDM 今天是否渲染 controller 的 peer 参数必须在交付前核实；若今天渲染了，则「route sync 开启而两个 peer 开关为假」下的明文是本次引入的降级，须在交付记录中披露。
 
 ### 不变量
 
@@ -209,6 +221,8 @@ gateway 的 `/healthz` 与 `/readyz` 移到新的明文监听，端口 7790。pe
 - 对端尚未切换密钥：本节点的重新 Join 失败并按间隔重试，直到对端收敛。
 - 某个副本的引用非法：该副本保持当前 peer 状态并记录一次拒绝，且不重试；同一 Secret 中的其他键照常更新。若被拒绝的是 gossip 密钥变更，已加密的副本保留旧密钥并与已切换的副本互相丢包；线上新启动的 Pod 从未加密，结果是明文 peer 通道。两种情况都要等下一次 config secret 变化被接受。
 - 线上开关为真：Pod 启动时以明文 peer 通道开始，观察到 config secret 后切换为加密与 mTLS。
+- 线上开关为真但被引用的 Secret 不存在或组件无读取权限：组件保持明文并按退避重试，直到材料可读。
+- route sync 开启而两个 peer 开关为假：controller 的 memberlist 与出站 peer HTTP 永久明文，没有启动门禁，也没有重试。
 - config secret 缺失：三个组件按 flag 与环境变量启动并组网，与现状一致。
 - flag 或环境变量指向的 Secret 缺失：进程启动失败并退出，与现状一致。
 - mTLS 从一组证书切到另一组：新连接使用新证书，在途刷新不中断，监听不重建。
@@ -232,9 +246,10 @@ gateway 的 `/healthz` 与 `/readyz` 移到新的明文监听，端口 7790。pe
 - 重新入组在观察到对端恢复之前持续重试；这段时间该节点的 peer 列表可能为空或不全。
 - 确定性拒绝 gossip 密钥变更的副本保持当前生效状态且不重试：已加密的副本保留旧密钥并与已切换的副本互相丢包；线上新启动的 Pod 保持明文 peer 通道。信号只有一次拒绝日志；恢复要等下一次 config secret 变化被接受。
 - 在线关闭 gossip 加密需要重启。
-- 线上启动没有 peer 安全门禁：每次 pod 启动以明文 peer 通道开始，直到观察到 config secret；确定性拒绝后保持明文且不重试。
+- 线上启动没有 peer 安全门禁：每次 pod 启动以明文 peer 通道开始，直到观察到 config secret；确定性拒绝后保持明文且不重试；可重试失败时保持明文并按退避重试。
+- 线上 peer 保护由 Manager chart 的两个 peer 开关决定：route sync 开启而这两个开关为假或 Manager chart 未安装时，controller 的 memberlist 与出站 peer HTTP 永久明文，没有启动门禁，也没有重试。
 - 启用或关闭 mTLS 会重建 peer 监听，窗口内推向该节点的路由更新会丢失，并在该沙箱下一次事件之前一直缺失。
 - 重建失败期间该节点用陈旧路由表对外服务，直到重试成功。
-- gateway 与 agent-sandbox-controller 只对那一个 config secret 与编排预置的被引用材料有读取权限；sandbox-manager 保留现有的集群级 Secret 读取权限。
+- gateway 只对那一个 config secret 与编排预置的被引用材料有读取权限。agent-sandbox-controller 的按名字授权是新增，不收窄它现有的集群级 secrets `get`、`list` 与 `sandbox-system` 全动词 Role。线上 sandbox-manager 保留 release namespace 级 Role 加 `ack-agent-identity` 的条件 Role；社区 sandbox-manager 保留集群级 secrets `get`、`list`、`watch`。
 - Helm 升级仍会因 `checksum/runtime-config` 注解滚动重启 sandbox-manager。
 - 被引用 Secret 的内容原地轮换不会生效。

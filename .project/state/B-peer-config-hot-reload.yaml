@@ -1,25 +1,28 @@
 id: B-peer-config-hot-reload
 status: designing
 design:
-  version: 5
-  state: review-pending
+  version: 6
+  state: approved
   user_approved: true
   approval_source: workitems/B-peer-config-hot-reload/decision.md
   implementation_authorization: null
-  spec_sha256: 81163f52016b489b9762951ec01962c24e727991899bdc5bbf932c11ec156b3c
+  spec_sha256: 9c71c39b3819ea4cc7bef1f5853bd2b13c1132888cc465e8bb0ced65538d1ef1
   requirement_sha256: 2612f067db878be36fd8fb841d8390a208e754799e314f5ad7be1cc4a044bedd
   independent_review:
-    status: changes-required
-    version: 5
-    reviewer: Qoder 独立评审子代理（general-purpose，2026-12-09 独立评审会话）
-    independent: true
-    reviewed_at: '2026-12-09'
-    project_candidate: 373b0cc
-    spec_sha256: 81163f52016b489b9762951ec01962c24e727991899bdc5bbf932c11ec156b3c
-    requirement_sha256: 2612f067db878be36fd8fb841d8390a208e754799e314f5ad7be1cc4a044bedd
-    source_baseline: 8f3a338d25aedc7ab8fe362ad15e5086328234b6
-    report: workitems/B-peer-config-hot-reload/records/design-review-v5.md
+    status: not-performed
+    version: 6
+    note: 用户明确不要求 v6 的后续增量评审；v6 未经独立设计评审
   earlier_independent_reviews:
+    - status: changes-required
+      version: 5
+      reviewer: Qoder 独立评审子代理（general-purpose，2026-12-09 独立评审会话）
+      independent: true
+      reviewed_at: '2026-12-09'
+      project_candidate: 373b0cc
+      spec_sha256: 81163f52016b489b9762951ec01962c24e727991899bdc5bbf932c11ec156b3c
+      requirement_sha256: 2612f067db878be36fd8fb841d8390a208e754799e314f5ad7be1cc4a044bedd
+      source_baseline: 8f3a338d25aedc7ab8fe362ad15e5086328234b6
+      report: workitems/B-peer-config-hot-reload/records/design-review-v5.md
     - status: changes-required
       version: 4
       reviewer: Qoder 独立评审子代理（general-purpose，2026-12-09 独立评审会话）
@@ -61,7 +64,7 @@ design:
       source_baseline: 8f3a338d25aedc7ab8fe362ad15e5086328234b6
       report: workitems/B-peer-config-hot-reload/records/design-review-v1.md
   source_baseline: 8f3a338d25aedc7ab8fe362ad15e5086328234b6
-  next_action: design-revision-per-review-v5
+  next_action: await-implementation-authorization
 development:
   status: not-started
 acceptance: {status: not-performed}

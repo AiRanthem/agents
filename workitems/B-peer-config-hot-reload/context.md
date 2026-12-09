@@ -2,7 +2,7 @@
 
 2026-12-08，用户以“peer 相关配置偏移导致组网失败”为由提出新需求，经设计探索后批准[正式设计 v1](spec.md)。同日完成[独立设计评审 v1](records/design-review-v1.md)，结论为 `changes-required`；用户就四项决定作出选择并批准 v2；随后完成[独立增量评审 v2](records/design-review-v2.md)，结论仍为 `changes-required`（阻塞项 N1：重新 Join 的成功判据不成立）。用户批准[正式设计 v3](spec.md)，v3 状态为 `review-pending`，需要重新独立评审。尚未授权实现，未创建源码分支或 worktree，源码无改动。
 
-2026-12-09，用户批准[正式设计 v5](spec.md)。同日完成[独立增量评审 v5](records/design-review-v5.md)，结论为 `changes-required`：阻塞项为发现 1（controller 线上 peer 保护条件与三个键的渲染条件不一致，永久明文配置未披露），发现 2 为 Medium（controller 的三项线上改动归属 KDM meta-cluster 模板，同批发布要求未覆盖），发现 3 至 5 为 Low。用户随后作出两项决定：controller 线上保护按“接受并披露”处理；KDM 模板只记录为外部依赖，不纳入本工作项交付义务。v6 修订尚未批准。
+2026-12-09，用户批准[正式设计 v5](spec.md)。同日完成[独立增量评审 v5](records/design-review-v5.md)，结论为 `changes-required`：阻塞项为发现 1（controller 线上 peer 保护条件与三个键的渲染条件不一致，永久明文配置未披露），发现 2 为 Medium（controller 的三项线上改动归属 KDM meta-cluster 模板，同批发布要求未覆盖），发现 3 至 5 为 Low。用户随后作出两项决定：controller 线上保护按“接受并披露”处理；KDM 模板只记录为外部依赖，不纳入本工作项交付义务。用户批准[正式设计 v6](spec.md)，并明确不要求后续增量评审。v6 未经独立设计评审。尚未授权实现，未创建源码分支或 worktree，源码无改动。
 
 记录更正：`metadata.yaml` 与 `.project/state/B-peer-config-hot-reload.yaml` 曾预先登记 v5 评审的评审者、时间与报告路径（指向 v4 报告）。该登记已在保存 v5 评审报告时更正为实际结论与 `records/design-review-v5.md`。
 
@@ -44,7 +44,7 @@ v5 相对 v4 的改动，依据[独立增量评审 v4](records/design-review-v4.
 - 写明 Keyring 任何时刻不超过两个键（评审 F-6）。
 - 日志白名单只适用于 config secret 驱动的重载路径（评审 F-7）。
 
-## 评审 v5 后的决定（待写入 v6）
+## v6 相对 v5 的改动
 
 依据[独立增量评审 v5](records/design-review-v5.md)：
 

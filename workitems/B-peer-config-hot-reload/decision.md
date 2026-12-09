@@ -79,6 +79,18 @@ v5 相对 v4 的决定，依据[独立增量评审 v4](records/design-review-v4.
 - **Keyring 不变量**（评审 F-6）：启动路径只安装生效值这一个键，Keyring 任何时刻不超过两个键。
 - **日志白名单的作用域**（评审 F-7）：只适用于 config secret 驱动的重载路径，启动路径保持现状。
 
+## v6 修订批准
+
+2026-12-09，用户在收到 v6 修订摘要后回复“批准”，并明确不要求后续增量评审。批准对象为[正式设计 v6](spec.md)。v6 由 Qoder 在本次修订会话中编写；该会话是 v1 至 v6 的实质作者，不能独立批准 v6。v6 未经独立设计评审。
+
+v6 相对 v5 的决定，依据[独立增量评审 v5](records/design-review-v5.md)：
+
+- **controller 线上保护条件**（评审发现 1）：接受并披露。线上 peer 保护由 Manager chart 的两个 peer 开关决定；route sync 开启而这两个开关为假或 Manager chart 未安装时，controller 的 memberlist 与出站 peer HTTP 永久明文，没有启动门禁，也没有重试，写入接受的限制。KDM 今天是否渲染 controller 的 peer 参数列为交付前置核实项；若今天渲染了，该配置下的明文是本次引入的降级，须在交付记录中披露。
+- **controller 三项改动的归属**（评审发现 2）：只记录为外部依赖。设计写明移除 peer 参数、新增 `--secret-config` 与按名字授权 Secret 都在 KDM meta-cluster 模板，同批发布要求扩展为 chart、镜像与 KDM 模板三者；本工作项的交付义务不包含 KDM 模板。
+- **可重试失败的披露**（评审发现 3）：补回接受的限制与可观察示例：被引用的 Secret 不存在、读取失败或数据键缺失或为空时，组件保持明文并按退避重试。
+- **残余权限**（评审发现 4）：按线上与社区分别写明；controller 的按名字授权是新增，不收窄现有 Role。
+- **两个 peer 开关的描述**（评审发现 5）：补全它们仍决定被引用材料的授权、peer key Secret 的创建与 `ack-agent-identity` 依赖，并写明开关为真时保护取决于 config secret 被观察到；`NOTES.txt` 列入更新清单。
+
 ## 待确认事项
 
-无。v5 的独立设计评审尚未执行。
+v6 未经独立设计评审，用户已明确不要求后续增量评审。源码实现尚未授权。
