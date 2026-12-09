@@ -2,6 +2,10 @@
 
 2026-12-08，用户以“peer 相关配置偏移导致组网失败”为由提出新需求，经设计探索后批准[正式设计 v1](spec.md)。同日完成[独立设计评审 v1](records/design-review-v1.md)，结论为 `changes-required`；用户就四项决定作出选择并批准 v2；随后完成[独立增量评审 v2](records/design-review-v2.md)，结论仍为 `changes-required`（阻塞项 N1：重新 Join 的成功判据不成立）。用户批准[正式设计 v3](spec.md)，v3 状态为 `review-pending`，需要重新独立评审。尚未授权实现，未创建源码分支或 worktree，源码无改动。
 
+2026-12-09，用户批准[正式设计 v5](spec.md)。同日完成[独立增量评审 v5](records/design-review-v5.md)，结论为 `changes-required`：阻塞项为发现 1（controller 线上 peer 保护条件与三个键的渲染条件不一致，永久明文配置未披露），发现 2 为 Medium（controller 的三项线上改动归属 KDM meta-cluster 模板，同批发布要求未覆盖），发现 3 至 5 为 Low。用户随后作出两项决定：controller 线上保护按“接受并披露”处理；KDM 模板只记录为外部依赖，不纳入本工作项交付义务。v6 修订尚未批准。
+
+记录更正：`metadata.yaml` 与 `.project/state/B-peer-config-hot-reload.yaml` 曾预先登记 v5 评审的评审者、时间与报告路径（指向 v4 报告）。该登记已在保存 v5 评审报告时更正为实际结论与 `records/design-review-v5.md`。
+
 v2 相对 v1 的改动：
 
 - 密钥变更成功应用后，peers 重新进入发现并重新 Join（评审 F1）。
@@ -39,6 +43,16 @@ v5 相对 v4 的改动，依据[独立增量评审 v4](records/design-review-v4.
 - 初始发现结束后仍按重新发现的判据复核一次（评审 F-5）。
 - 写明 Keyring 任何时刻不超过两个键（评审 F-6）。
 - 日志白名单只适用于 config secret 驱动的重载路径（评审 F-7）。
+
+## 评审 v5 后的决定（待写入 v6）
+
+依据[独立增量评审 v5](records/design-review-v5.md)：
+
+- controller 线上 peer 保护由 Manager chart 的两个 peer 开关决定；route sync 开启而两个开关为假或 Manager chart 未安装时，controller 永久明文且无启动门禁。用户选择接受并披露，写入接受的限制（评审发现 1）。
+- controller 的三项线上改动位于 KDM meta-cluster 模板，不在 `ack-components`。用户选择只记录为外部依赖：设计写明归属与同批要求，交付义务不包含 KDM 模板（评审发现 2）。
+- 可重试失败导致的持续明文与重试补回接受的限制（评审发现 3）。
+- 残余权限按线上与社区分别写明；controller 的按名字授权是新增，不收窄现有 Role（评审发现 4）。
+- 两个 peer 开关的描述补全：仍决定被引用材料的授权、peer key Secret 的创建与 `ack-agent-identity` 依赖；开关为真时保护取决于 config secret 被观察到；`NOTES.txt` 列入更新清单（评审发现 5）。
 
 ## 需求与决定
 
