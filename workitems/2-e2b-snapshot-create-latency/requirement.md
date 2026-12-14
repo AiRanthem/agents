@@ -13,6 +13,7 @@ E2B 创建的 `templateID` 可以表示 SandboxSet 模板名称或快照 ID。�
 - 有限等待完全位于 cache。`GetCheckpoint` 和 `PickSandboxSet` 复用同一私有等待函数，首次立即读取，只有未命中才在最多 5 秒内每 100 毫秒重查；窗口结束保留最后一次观察。读取错误和父 context 结束立即退出，各调用者独立计时和取消，不共享等待或 context。
 - Infra 的两个 `Has` 方法只委托 cache 并转换未命中。移除 `SkipWaitCheckpoint`、clone 和删除的 checkpoint 外层查询重试及失去用途的 backoff，不新增替代开关。保留实例创建、就绪、配额和清理的业务重试。
 - 没有可用来源且有读取错误时返回 500；正常未命中或查找兜底耗尽且未观察到读取错误时保留 400 和 `Template or Checkpoint not found`。父请求取消或超时不得转换成未找到。返回结果的 goroutine 不得因 E2B 已退出而阻塞。删除仍将正常缺失映射为 204。
+- 2026-12-14 用户确认，首次查找已命中快照，clone 再查时快照缺失也返回 400。快照可能在两次查询之间被删除，删除时机不应改变错误类别。Infra 将 checkpoint 未命中归为 `ErrorNotFound`，E2B 将此情形从原来的 500 改为 400。缓存读取故障仍返回 500。
 - 模板名和 checkpoint ID 在同一查询范围内不重名，由具体 Infra 保证。E2B 不处理同名冲突或定义优先级，遵循现有源码 harness。
 - 保留命名空间、informer selector、模板详情、认领、SandboxTemplate 读取及资源授权和清理行为，不增加 APIReader 回源。
 

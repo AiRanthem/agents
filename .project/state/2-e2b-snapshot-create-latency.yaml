@@ -1,5 +1,5 @@
 id: 2-e2b-snapshot-create-latency
-status: changes_required
+status: awaiting_acceptance
 development:
   status: implemented
   repository: agents
@@ -9,7 +9,7 @@ development:
   diff_sha256: 62755a7ae2fde55749c4d514305d2c1b212f49a1b29d76daca5d0a120e2117fe
   author: Qoder
   verification: passed-targeted-and-race-tests
-  independent_review: changes-required
+  independent_review: pass
   reviewer: Codex
   review_mode: single-agent
   reviewed_at: '2026-12-14'

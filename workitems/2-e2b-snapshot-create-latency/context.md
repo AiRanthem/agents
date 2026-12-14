@@ -1,6 +1,6 @@
 # 当前进展
 
-Qoder 完成本地实现。2026-12-14，Codex 对当前暂存版本进行单代理独立终审，结论为 `changes-required`。待处理 clone 错误分类后复审。人工验收、源码提交、推送、PR 和实际集群验证均未进行。
+Qoder 完成本地实现。2026-12-14，用户确认 clone 阶段快照缺失返回 400，Codex 对同一暂存版本的单代理独立终审结论为 `pass`。人工验收、源码提交、推送、PR 和实际集群验证均未进行。
 
 ## 源码身份
 
@@ -13,7 +13,7 @@ Qoder 完成本地实现。2026-12-14，Codex 对当前暂存版本进行单代�
 
 Codex 未参与实现或修复，按 [2026-12-14 批准的需求与决定](requirement.md) 对照基线审查全部差异。并行选择、独立取消、缓存末次观察、读取失败、命名空间与 selector、授权、配额、业务重试和删除清理均已核对。沿用同一范围内两类标识不重名的前提。
 
-**中等，需修改**。首次 `HasCheckpoint` 已命中，随后快照被并发删除，clone 再查满 5 秒仍缺失时，`pkg/sandbox-manager/infra/sandboxcr/clone.go:289-290` 新增的包装把错误改为 `ErrorNotFound`。基线由 `infra.go:322` 的 `buildCloneError` 归为 `ErrorInternal`。经 `pkg/servers/e2b/create.go:352-355,66-67`，响应从 500 变为 400 和 `NotFound: checkpoint <id> not found`。按首次查找未命中保留 400 的约定，无法推断已同意更改 clone 阶段的错误分类。按 E2B 仓库兼容要求应保留基线分类，或由用户明确批准新行为并更新约定。
+**唯一兼容性问题已关闭**。原终审记录 `955dab9` 将 clone 再查缺失从 500 变为 400 列为待确认项。用户明确认可该变化。Codex 核验源码指纹未变，复核 `pkg/sandbox-manager/infra/sandboxcr/clone.go:289-290` 的 `ErrorNotFound` 分类和 `pkg/servers/e2b/create.go:352-355,66-67` 的 HTTP 映射，确认符合更新后的约定。复用同一版本的检查结果，无需修改实现。
 
 `pkg/sandbox-manager/api_test.go:1397` 已改为期待新分类。Manager 测试与 HTTP 映射测试分别验证了两段行为，未在同一请求中模拟并发删除。建议补充首次命中、二次缺失的 HTTP 回归，区分首次双未命中的 400。
 
