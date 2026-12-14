@@ -1,6 +1,6 @@
 # Current project evidence
 
-Write findings, verification and handoff directly into current context or the appropriate report. State scope, original source, observed result and uncertainty. Separate observations, interpretations, executed checks and unperformed checks.
+At a [recording boundary](persistence.md#recording-boundaries), write only the findings, verification and handoff facts needed for decisions, resumption, review or delivery into current context or the appropriate report. State scope, original source, observed result and uncertainty. Separate observations, interpretations, executed checks and unperformed checks.
 
 Review reports identify the actual reviewer, assessed design/source version, findings and conclusion. Acceptance identifies the user's actual statement and accepted work. Delivery identifies the achieved obligation and supporting remote, release or runtime evidence. Registrar identity does not replace those sources.
 

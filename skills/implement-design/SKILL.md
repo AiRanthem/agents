@@ -55,7 +55,7 @@ Invoke a review skill when the user's authorization covers that review.
 
 ## Inspect and hand off
 
-Check the final diff against the approved contract and shared code quality criteria. Refresh changed or missing original inputs and required instruction reloads. Confirm required behavior, non-goals, generated outputs, dependencies and final verification evidence. Keep the handoff concise and self-contained. In the user's language, report the following.
+Check the final diff against the approved contract and shared code quality criteria. Refresh changed or missing original inputs and required instruction reloads. Confirm required behavior, non-goals, generated outputs, dependencies and final verification evidence. Keep the handoff concise and self-contained. For a formal implementation handoff, report the following in the user's language.
 
 1. Outcome: state whether the requested implementation and verification are complete or what blocks either one. Report independent acceptance only from qualifying evidence covering the final state.
 2. Target identity: repository/worktree, comparison base and HEAD, contract path/version, in-scope changed and untracked files and excluded unrelated changes. Include a dirty diff/content fingerprint or reproducible snapshot; HEAD alone is insufficient.
@@ -63,4 +63,4 @@ Check the final diff against the approved contract and shared code quality crite
 4. Verification: exact commands, working directory, relevant configuration, actual outcomes and accessible evidence; identify the final state checked without dumping logs or secrets.
 5. Review state, when applicable: checks performed, known reviewer independence, findings and disposition, remaining gate and critical areas for review.
 
-Keep the handoff conversational unless the workflow or user specifies a report file. Use it to index primary evidence.
+For routine internal corrections, report the outcome and relevant checks in conversation. Use a report file only when required at a recording boundary or explicitly requested; otherwise keep the handoff conversational and use it to index primary evidence.

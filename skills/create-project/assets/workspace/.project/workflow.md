@@ -1,6 +1,6 @@
 # Project work
 
-Read current requirements, design, decisions, context and metadata. Perform the user's requested work and update those files directly with actual results. Commit affected project records and push the configured branch. Use installed `manage-workitems` for the layout and substantive skills for design, implementation, review and delivery.
+Read current requirements, design, decisions, context and metadata. Perform the user's requested work. Update only necessary project facts at the recording boundaries in [AGENTS.md](../AGENTS.md), then publish one coherent authorized batch to the configured branch. Routine internal adjustments and checks remain in source and conversation. Use installed `manage-workitems` for the layout and substantive skills for design, implementation, review and delivery.
 
 {{DELIVERY_CONVENTIONS}}
 

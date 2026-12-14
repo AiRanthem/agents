@@ -2,7 +2,9 @@
 
 This workspace holds the records for project `{{PROJECT_ID}}`. Read its configuration, [project context](.project/context.md) and affected item documents. Use the [project workflow](.project/workflow.md) for local delivery conventions and [recovery instructions](.project/recovery.md) to resume interrupted work. Read original main-workspace and source instructions before dependent business/code work.
 
-The agent maintains Markdown, YAML and configuration directly at existing paths. Complete an authorized project-record edit by committing affected files and pushing the configured branch normally. Preserve unrelated changes and keep local work intact when publication fails. Optional external synchronization is a separate actual outcome.
+Update project records only for an explicit recording request, a material change to requirements, key decisions, dependencies or blockers, review, acceptance or delivery, or a necessary formal handoff or recovery checkpoint. Keep only facts needed for decisions, resumption, review or delivery. Internal simplification, renaming, formatting and repeated checks belong in source and conversation; they do not trigger document, metadata, fingerprint or verification-list updates, record commits or pushes. Ending an editing turn is not a formal handoff.
+
+Maintain necessary Markdown, YAML and configuration at existing paths. Publish related authorized record changes as one coherent batch at the recording boundary, using a normal push to the configured branch. Preserve unrelated changes and keep local work intact when publication fails. Optional external synchronization is a separate actual outcome.
 
 Use installed `manage-workitems` and its record layout for IDs, relationships, progress and evidence. Keep requirements, design, decisions and context complete and current. Record actual authors, reviewers, user decisions, acceptance and delivery; never infer them from a status label or Git push.
 

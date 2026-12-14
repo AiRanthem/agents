@@ -1,10 +1,10 @@
 # Project work and evidence
 
-Maintain project records directly under the user's requested scope. Read the original documents, perform the authorized work, update current facts in place, then commit and push affected project files. See [persistence](persistence.md) and [schema](schema.md).
+Perform the authorized work under the user's requested scope. Update project records only at the [recording boundaries](persistence.md#recording-boundaries), keeping necessary current facts in place and publishing one coherent authorized batch. Routine internal implementation adjustments remain in source and conversation. See [persistence](persistence.md) and [schema](schema.md).
 
 Creation captures supplied requirements and known acceptance/delivery obligations and ends there. Design work develops the complete current contract, decisions and tradeoffs. Record actual user decisions and unresolved consequential questions. Independent review assesses the actual design and source evidence with real reviewer attribution; an author's own checks are not an independent review.
 
-Implementation follows the approved scope and repository instructions. Record actual code location, changes, meaningful verification and remaining work. Reuse useful source and applicable earlier review evidence, assessing changed behavior and affected interactions. An unmet prerequisite is a concrete task fact to resolve or report.
+Implementation follows the approved scope and repository instructions. At a recording boundary, record only necessary code location, changed behavior, verification and remaining work. Reuse useful source and applicable earlier review evidence, assessing changed behavior and affected interactions. An unmet prerequisite is a concrete task fact to resolve or report.
 
 Human acceptance records the user's actual conclusion. Preserve their final code/design choices and align remaining descriptive text where requested. Acceptance, source publication and delivery remain separate facts.
 
