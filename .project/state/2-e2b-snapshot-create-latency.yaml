@@ -6,15 +6,26 @@ development:
   branch: fix/e2b-snapshot-create-latency-261214
   worktree: worktrees/2-e2b-snapshot-create-latency
   baseline_commit: c4549dc98cd13c66638fbce3bf1535223af9167b
-  diff_sha256: 62755a7ae2fde55749c4d514305d2c1b212f49a1b29d76daca5d0a120e2117fe
+  implementation_commit: dc9efbf96fc86bf5847b4e5c21cd98bf0dc76710
+  diff_sha256: 25cd0fbaa98d95fb39d253e657bd2d535268256d7411bb36332081c032263581
   author: Qoder
   verification: passed-targeted-and-race-tests
   independent_review: pass
+  reviewed_diff_sha256: 62755a7ae2fde55749c4d514305d2c1b212f49a1b29d76daca5d0a120e2117fe
   reviewer: Codex
   review_mode: single-agent
   reviewed_at: '2026-12-14'
   evidence: workitems/2-e2b-snapshot-create-latency/context.md
 acceptance: {status: not-performed}
 delivery:
-  status: local
-  source_pushed: false
+  status: pr-open
+  source_pushed: true
+  source_remote: airanthem
+  source_branch: fix/e2b-snapshot-create-latency-261214
+  source_commit: dc9efbf96fc86bf5847b4e5c21cd98bf0dc76710
+  pull_request: https://github.com/openkruise/agents/pull/1390
+  base_ref: master
+  draft: false
+  merged: false
+  closes_issue: https://github.com/openkruise/agents/issues/1386
+  created_at: '2026-12-14'

@@ -1,12 +1,12 @@
 # 当前进展
 
-Qoder 完成本地实现。2026-12-14，用户确认 clone 阶段快照缺失返回 400，Codex 对同一暂存版本的单代理独立终审结论为 `pass`。人工验收、源码提交、推送、PR 和实际集群验证均未进行。
+Qoder 完成实现。2026-12-14，用户确认 clone 阶段快照缺失返回 400，Codex 单代理独立终审通过。按用户要求补充两行注释并创建 [PR #1390](https://github.com/openkruise/agents/pull/1390)。待上游评审、合并与整体验收。
 
 ## 源码身份
 
 - 工作树：`worktrees/2-e2b-snapshot-create-latency`。
 - 分支：`fix/e2b-snapshot-create-latency-261214`。
-- 基线和当前 HEAD：`c4549dc98cd13c66638fbce3bf1535223af9167b`。沿用原有隔离工作树，本轮未另建分支或变基。
+- 基线为 `c4549dc98cd13c66638fbce3bf1535223af9167b`，源码提交为 `dc9efbf96fc86bf5847b4e5c21cd98bf0dc76710`。沿用原有隔离工作树，保留终审基线。
 - 终审目标为 18 个已暂存文件，新增 599 行、删除 359 行，无其他未暂存或未跟踪源码。`git diff --binary HEAD` 的 SHA-256 为 `62755a7ae2fde55749c4d514305d2c1b212f49a1b29d76daca5d0a120e2117fe`。
 
 ## 独立实现终审
@@ -57,4 +57,6 @@ go vet ./pkg/cache ./pkg/sandbox-manager/infra/sandboxcr ./pkg/servers/e2b
 
 ## 交付边界
 
-发布范围仅限项目管理记录。源码工作树和分支保留供后续评审与交付，未提交或推送源码，未创建 PR，未清理资源。测试通过不代替独立评审、人工验收或真实 informer 与集群验证。
+- [PR #1390](https://github.com/openkruise/agents/pull/1390) 从 `AiRanthem/agents` 的 `fix/e2b-snapshot-create-latency-261214` 指向 `openkruise/agents:master`。已回读核验开放、非草稿、可合并，关闭关联为 [#1386](https://github.com/openkruise/agents/issues/1386)。PR head、fork 分支和本地提交一致。
+- 相对终审版本仅增加两行注释，说明快照可能在初查与 clone 之间消失，此时仍归类为 `NotFound`。提交前在 cache、E2B、SandboxCR Infra 和 Manager 四个包重跑定向竞态测试，均通过，具体命令见 PR。当前 diff 的 SHA-256 为 `25cd0fbaa98d95fb39d253e657bd2d535268256d7411bb36332081c032263581`。
+- 保留源码工作树和分支供跟进。集群验证及整体验收尚待完成。

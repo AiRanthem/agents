@@ -21,6 +21,6 @@ E2B 创建的 `templateID` 可以表示 SandboxSet 模板名称或快照 ID。�
 
 已有模板或快照立即进入对应分支；来源在等待期间可见时进入对应分支；任一路读取错误不阻止另一路成功。覆盖窗口末次观察、持续未命中、独立请求取消、兜底结束及创建 context 不被查找取消影响。clone 和删除只发起一次 cache 查询，不嵌套重试；较短的 clone context 必须能结束等待，删除不因缺少关联 SandboxTemplate 而失败。
 
-有限等待只容忍预算内的短暂可见性延迟，不保证任意延迟下成功，也不证明窗口结束时资源在权威存储中不存在。clone 原较长指数查询等待和删除原较短查询等待统一为最多 5 秒，这是已接受的行为变化，不属于无行为变化整理。本轮源码保持本地，源码提交、推送、PR、独立评审和人工验收分别依照后续授权及实际证据登记。
+有限等待只容忍预算内的短暂可见性延迟，不保证任意延迟下成功，也不证明窗口结束时资源在权威存储中不存在。clone 原较长指数查询等待和删除原较短查询等待统一为最多 5 秒，这是已接受的行为变化，不属于无行为变化整理。源码提交、推送、PR、独立评审和人工验收的实际进展见[当前记录](context.md)。
 
 本缺陷源自 [PR #1207](https://github.com/openkruise/agents/pull/1207) 引入的模板缓存等待。原工作项为 [2-sandboxset-create-consistency](https://github.com/AiRanthem/agents/tree/058eb7c4243d4696734b22b2c36d31fbeb2b7aab/workitems/2-sandboxset-create-consistency)，其结项记录保存在 Git 历史中。
