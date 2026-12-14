@@ -1,8 +1,8 @@
 # Delegation and task context
 
-Reuse sufficient current evidence or continue with a suitable existing executor first. Keep one owner for related investigation. Split work where responsibilities can be verified independently, and dispatch worthwhile independent workstreams early. Address missing facts, permissions, and tools at their source.
+Reuse sufficient evidence and keep related investigation, implementation and local checks with one owner while that owner remains eligible. Dispatch independent work early. For parallel changes, agree on shared behavior, interface and disjoint write scopes first. Keep coupled changes together until that boundary is clear. The lead owns integration and checks behavior that no individual assignment covers.
 
-State the expected result and acceptance criteria, the scope and target version, and the authorization and constraints. Give the executor an evidence index and identify the gap to close. Before dispatch, read the smallest set of originals that the parent and descendants are likely to use repeatedly. Include the relevant instructions, contract, stable diff and central code. Reuse current reads and leave specialist-only exploration to the executor.
+State the result and acceptance criteria, scope, target version, authorization and constraints. Identify the gap to close and where to find original evidence. Before dispatch, read the smallest set of shared originals likely to be reused, including relevant instructions, contract, stable diff and central code. Reuse current reads and leave specialist-only exploration to its owner. Give independent reviewers neutral inputs without the author's preferred answer or prior verdicts.
 
 ## Context selection
 

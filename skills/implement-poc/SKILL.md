@@ -89,9 +89,11 @@ After repair, run the acceptance validation and diagnostic audit below on the re
 
 ## Validate only the acceptance happy path
 
-Use the smallest integration or end-to-end check that runs the user's exact acceptance scenario and verifies its stated success evidence. Reuse an existing check or runnable validation steps when they cover that scenario. Add a check only when needed for coverage. Prefer the real validation environment and real owned components. Use the smallest substitute only when an external boundary is unavailable or unsafe, and disclose the substitution.
+Use the smallest integration or end-to-end check that exercises the confirmed scenario and verifies the agreed evidence. Reuse existing checks or runnable steps. Add a check only for missing coverage. Prefer the real environment and owned components.
 
-Run that check and inspect its actual exit status, observable result, and logs. Do not broaden validation when it passes. If it fails, apply the runtime-evidence repair process above and rerun the affected check after repair.
+Use a minimal substitute only when an external boundary is unavailable or unsafe. Disclose the substitution and what it proves. If the agreed scenario requires the real boundary, simulation provides partial evidence only. Continue independent checks and report the missing evidence. Obtain confirmation before changing the acceptance criteria or trimmed design.
+
+Run the check and inspect its exit status, observable result and logs. Do not broaden validation after a pass. On failure, apply the runtime-evidence repair process above and rerun the affected check after repair.
 
 ## Require one independent diagnostic audit
 

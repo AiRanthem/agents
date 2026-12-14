@@ -18,23 +18,29 @@ FIELDS = ("input_tokens", "cached_input_tokens", "cache_write_input_tokens", "ou
 DISPOSITIONS = {"直接采用": "used", "修正后采用": "used_after_correction", "未采用": "unused",
                 "任务失效": "superseded", "补正": "correction_requested", "新任务": "new"}
 MARKER = re.compile(r"\[([a-z0-9_]+(?:#[a-z0-9_]+)?) (" + "|".join(DISPOSITIONS) + r")\]")
+UUID = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+ROLLOUT_NAME = re.compile(rf"rollout-.+-({UUID})(?:_{UUID})?\.jsonl(?:\.zst)?")
 
 
 class Gap(ValueError):
     """A missing or inconsistent observation that should stay in the coverage report."""
 
 
+def rollout_file(path):
+    return path if path.is_file() or path.suffix == ".zst" else Path(str(path) + ".zst")
+
+
 @contextmanager
 def rollout(path):
-    if path.is_file() and path.suffix != ".zst":
+    path = rollout_file(path)
+    if not path.is_file():
+        raise Gap("missing rollout")
+    if path.suffix != ".zst":
         with path.open("rb") as stream:
             yield stream
         return
-    archive = path if path.suffix == ".zst" else Path(str(path) + ".zst")
-    if not archive.is_file():
-        raise Gap("missing rollout")
     try:
-        decoder = subprocess.Popen(["zstd", "-qdc", "--", str(archive)], stdout=subprocess.PIPE,
+        decoder = subprocess.Popen(["zstd", "-qdc", "--", str(path)], stdout=subprocess.PIPE,
                                    stderr=subprocess.DEVNULL)
     except FileNotFoundError as error:
         raise Gap("zstd executable missing") from error
@@ -141,17 +147,40 @@ def feedback_marks(message):
             yield from reversed(marks)
 
 
-def parent_feedback(stream, parent, children):
+def parent_rows(stream, parent):
     header = json.loads(next(stream, b"{}"))
     if header.get("type") != "session_meta" or header["payload"]["id"] != parent:
         raise Gap("parent rollout identity mismatch")
+    yield 0, header
+    for ordinal, line in enumerate(stream, 1):
+        yield ordinal, json.loads(line)
+
+
+def parent_feedback(stream, parent, children, path=None):
+    return decode_feedback(((path, ordinal, row) for ordinal, row in parent_rows(stream, parent)),
+                           parent, children)
+
+
+def decode_feedback(rows, parent, children):
     assignments = {child: [dict(outcome="unknown")] for child in children}
+    profiles = {}
     by_key = {}
     calls = {}
     pending = {}
     gaps = Counter()
 
-    def apply_marks(marks, ordinal, turn, target=None):
+    def locate(record, field, path, ordinal):
+        record[f"{field}_ordinal"] = ordinal
+        if path is not None:
+            record[f"{field}_rollout"] = str(path)
+
+    def dispatch(record, key, path, ordinal, turn):
+        locate(record, "dispatch", path, ordinal)
+        record["dispatch_turn"] = turn
+        record["key"] = key
+        record["lead_model"], record["lead_effort"] = profiles.get(turn, (None, None))
+
+    def apply_marks(marks, path, ordinal, turn, target=None):
         for key, action in marks:
             name = key.partition("#")[0]
             if name not in by_key:
@@ -166,7 +195,7 @@ def parent_feedback(stream, parent, children):
             child, record = by_key[key]
             if target is not None and target != child:
                 continue
-            record["feedback_ordinal"] = ordinal
+            locate(record, "feedback", path, ordinal)
             if action == "correction_requested":
                 record["correction_requested"] = True
                 record["outcome"] = "unknown"
@@ -175,20 +204,31 @@ def parent_feedback(stream, parent, children):
             else:
                 record["outcome"] = action
 
-    for ordinal, line in enumerate(stream, 1):
-        row = json.loads(line)
+    for path, ordinal, row in rows:
         data = row["payload"]
+        if row["type"] == "turn_context" and data.get("turn_id"):
+            # A parent can switch models between turns, even on the same assignment thread.
+            profiles[data["turn_id"]] = data.get("model"), data.get("effort")
+            continue
         if row["type"] == "response_item":
             if (data.get("type") == "function_call" and data.get("namespace") == "collaboration"
                     and data.get("name") in ("followup_task", "send_message")):
+                call_id = data.get("call_id")
+                if not call_id:
+                    gaps["missing collaboration call_id"] += 1
+                    continue
                 try:
                     message = json.loads(data["arguments"])["message"]
                     marks = list(feedback_marks(message))
                 except (ValueError, KeyError, TypeError, AttributeError):
                     marks = []
-                calls[data["call_id"]] = data["name"], ordinal, marks
+                calls[call_id] = data["name"], path, ordinal, marks
             elif data.get("type") == "function_call_output":
-                calls.pop(data["call_id"], None)
+                call_id = data.get("call_id")
+                if call_id:
+                    calls.pop(call_id, None)
+                else:
+                    gaps["missing tool output call_id"] += 1
             continue
         if (row["type"] != "event_msg" or data.get("type") != "item_completed"
                 or data.get("thread_id") != parent):
@@ -198,7 +238,7 @@ def parent_feedback(stream, parent, children):
         if item["type"] == "AgentMessage":
             for part in item["content"]:
                 if part["type"] == "Text":
-                    apply_marks(feedback_marks(part["text"]), ordinal, turn)
+                    apply_marks(feedback_marks(part["text"]), path, ordinal, turn)
             continue
         if (item["type"] != "SubAgentActivity" or item["agent_thread_id"] not in children
                 or item["kind"] not in ("started", "interacted")):
@@ -207,10 +247,12 @@ def parent_feedback(stream, parent, children):
         name = item["agent_path"].rsplit("/", 1)[-1]
         if item["kind"] == "started":
             record = assignments[child][0]
-            record.update(key=name, dispatch_ordinal=ordinal)
+            if "dispatch_ordinal" in record:
+                continue
+            dispatch(record, name, path, ordinal, turn)
             by_key[name] = child, record
         else:
-            tool, call_ordinal, instruction_marks = calls.get(item["id"], (None, ordinal, []))
+            tool, call_path, call_ordinal, instruction_marks = calls.pop(item.get("id"), (None, path, ordinal, []))
             if name not in by_key or by_key[name][0] != child:
                 if tool != "send_message":
                     gaps["unclassified follow-up"] += 1
@@ -222,7 +264,8 @@ def parent_feedback(stream, parent, children):
             new_keys = {key for key, action in marks if action == "new" and key.startswith(name + "#")}
             if len(new_keys) == 1 and new_keys.isdisjoint(by_key):
                 key = new_keys.pop()
-                record = dict(key=key, dispatch_ordinal=ordinal, outcome="unknown")
+                record = dict(outcome="unknown")
+                dispatch(record, key, path, ordinal, turn)
                 assignments[child].append(record)
                 by_key[key] = child, record
             else:
@@ -231,13 +274,69 @@ def parent_feedback(stream, parent, children):
                 # known-limit: classifying unmarked follow-ups needs inspection of the original assignment.
                 if new_keys or tool is None or (tool == "followup_task" and not correction):
                     gaps["unclassified follow-up"] += 1
-            apply_marks(instruction_marks, call_ordinal, turn, child)
+            apply_marks(instruction_marks, call_path, call_ordinal, turn, child)
     gaps["missing indexed child start in parent rollout"] += sum(
         "key" not in records[0] for records in assignments.values())
     return assignments, +gaps
 
 
+def find_parent_rollouts(home, parents):
+    paths = defaultdict(set)
+    for directory in ("sessions", "archived_sessions"):
+        for path in (home / directory).rglob("rollout-*.jsonl*"):
+            match = ROLLOUT_NAME.fullmatch(path.name)
+            if match and match[1] in parents and path.is_file():
+                paths[match[1]].add(path.with_suffix("") if path.suffix == ".zst" else path)
+    return paths
+
+
+def split_parent_rows(paths, indexed, parent, gaps):
+    segments = []
+    for path in paths:
+        rows = []
+        first = last = None
+        try:
+            with rollout(path) as stream:
+                for ordinal, row in parent_rows(stream, parent):
+                    stamp = datetime.fromisoformat(row["timestamp"].replace("Z", "+00:00"))
+                    if stamp.tzinfo is None:
+                        raise Gap("parent rollout segment timestamp has no timezone")
+                    if last is not None and stamp < last:
+                        raise Gap("parent rollout segment timestamps out of order")
+                    if first is None:
+                        first = stamp
+                    last = stamp
+                    kind = row["type"]
+                    data = row["payload"]
+                    if kind == "response_item":
+                        if data.get("type") == "function_call_output":
+                            row = dict(type=kind, payload=dict(type=data["type"], call_id=data.get("call_id")))
+                        elif data.get("namespace") != "collaboration":
+                            continue
+                    elif kind == "event_msg":
+                        if (data.get("type") != "item_completed"
+                                or data["item"].get("type") not in ("AgentMessage", "SubAgentActivity")):
+                            continue
+                    elif kind != "turn_context":
+                        continue
+                    rows.append((path, ordinal, row))
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+            gaps[str(error) if isinstance(error, Gap) else "unreadable parent rollout segment"] += 1
+            continue
+        segments.append((first, last, rows))
+    # Use the physical record times, since a resumed segment can retain the session's original start time.
+    segments.sort(key=lambda segment: segment[0])
+    if any(left[1] >= right[0] for left, right in zip(segments, segments[1:])):
+        gaps["overlapping parent rollout segments"] += 1
+        with rollout(indexed) as stream:
+            yield from ((indexed, ordinal, row) for ordinal, row in parent_rows(stream, parent))
+        return
+    for _, _, rows in segments:
+        yield from rows
+
+
 def collect_feedback(home, cases):
+    home = home.resolve()
     parents = defaultdict(dict)
     gaps = Counter()
     for case in cases:
@@ -246,14 +345,24 @@ def collect_feedback(home, cases):
             parents[case["parent"]][case["thread"]] = case
         else:
             gaps["missing parent"] += 1
+    discovered = find_parent_rollouts(home, parents) if parents else {}
     with database(home / "state_5.sqlite") as state:
         for parent, children in parents.items():
             row = state.execute("SELECT rollout_path FROM threads WHERE id = ?", (parent,)).fetchone()
             try:
                 if not row or not row[0]:
                     raise Gap("missing parent rollout")
-                with rollout(Path(row[0])) as stream:
-                    assignments, missing = parent_feedback(stream, parent, children)
+                indexed = rollout_file(Path(row[0]).resolve())
+                paths = {rollout_file(path) for path in discovered.get(parent, ())}
+                if indexed.suffix == ".zst":
+                    paths.discard(indexed.with_suffix(""))
+                paths.add(indexed)
+                if len(paths) == 1:
+                    with rollout(indexed) as stream:
+                        assignments, missing = parent_feedback(stream, parent, children, indexed)
+                else:
+                    rows = split_parent_rows(paths, indexed, parent, gaps)
+                    assignments, missing = decode_feedback(rows, parent, children)
             except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
                 gaps[str(error) if isinstance(error, Gap) else type(error).__name__] += 1
                 continue
@@ -261,29 +370,41 @@ def collect_feedback(home, cases):
             for child, records in assignments.items():
                 children[child]["assignments"] = records
     totals = dict(assignments=0, with_feedback=0, corrections_requested=0, outcomes=Counter(), gaps=gaps)
+    groups = defaultdict(Counter)
     for case in cases:
-        for record in case["assignments"]:
+        for index, record in enumerate(case["assignments"]):
             totals["assignments"] += 1
             totals["with_feedback"] += "feedback_ordinal" in record
             totals["corrections_requested"] += bool(record.get("correction_requested"))
             totals["outcomes"][record["outcome"]] += 1
+            # Only the initial dispatch has attributable child profile and usage.
+            executor = (case.get("model"), case.get("effort")) if index == 0 else (None, None)
+            key = (case.get("parent_source"), record.get("lead_model"), record.get("lead_effort"),
+                   "initial" if index == 0 else "reassigned", *executor)
+            groups[key][record["outcome"]] += 1
+    totals["by_dispatch"] = [
+        dict(parent_source=source, lead_model=model, lead_effort=effort, assignment=kind,
+             child_model=worker, child_effort=level, assignments=sum(outcomes.values()), outcomes=outcomes)
+        for (source, model, effort, kind, worker, level), outcomes in groups.items()
+    ]
     return totals
 
 
 def collect(home, since, until, selected_threads=()):
     query = """
-        SELECT t.id, t.rollout_path, e.parent_thread_id
+        SELECT t.id, t.rollout_path, e.parent_thread_id, p.thread_source
         FROM threads t LEFT JOIN thread_spawn_edges e ON e.child_thread_id = t.id
+        LEFT JOIN threads p ON p.id = e.parent_thread_id
         WHERE (t.thread_source = 'subagent' OR e.child_thread_id IS NOT NULL)
           AND t.created_at >= ? AND t.created_at < ? ORDER BY t.created_at, t.id
     """
     remaining = set(selected_threads)
     with database(home / "state_5.sqlite") as state, database(home / "thread_history_1.sqlite") as history:
-        for thread, path, parent in state.execute(query, (since, until)):
+        for thread, path, parent, parent_source in state.execute(query, (since, until)):
             if selected_threads and thread not in selected_threads:
                 continue
             remaining.discard(thread)
-            case = dict(thread=thread, parent=parent)
+            case = dict(thread=thread, parent=parent, parent_source=parent_source)
             first = history.execute("""
                 SELECT turn_id, status, duration_ms, final_agent_item_id, rollout_ordinal, rollout_end_ordinal
                 FROM thread_turns

@@ -1,11 +1,13 @@
 # Routing delegated work
 
-Choose an available profile for the whole assignment within the current role, permissions and budget. Weigh elapsed time and cost per accepted result, including context transfer, final checks, and rework.
+Honor explicit model, role, effort and permission constraints. Choose an available profile for the whole assignment. Spend extra reasoning where a missed issue changes the result. For equivalent coverage, prefer the lower total cost including handoff, verification and rework.
 
-- **gpt-6-luna / high** — use for independent fact-finding, established checks, and routine authorized changes when the question or expected behavior and the method of checking it are clear at dispatch. Verify the result from source, command output, tests, or a diff.
-- **gpt-6-luna / max** — optionally trace a deep but bounded call chain when each finding can be checked against source and the extra latency is acceptable. In code review, both Luna profiles supply evidence for the reviewer.
-- **gpt-6.2-sol / medium** — use when the executor must select an implementation approach, design a check that distinguishes correct behavior from a plausible failure, reconcile conflicting evidence, or coordinate behavior across callers. Also use for an independent reading of a short explanation against established sources. Keep investigation, implementation, and verification with one owner when they depend on the same engineering decision. A Sol lead can delegate writing to Sol when write scopes are disjoint and the lead has useful parallel work.
-- **gpt-6.2-sol / xhigh** — use for independent correctness review of a fixed target and a bounded question under an established contract, or for resolving competing explanations when a wrong choice would cause significant rework.
-- **gpt-6.2-astra / high** — use for authorized independent judgment when the review risk or breadth warrants stronger reasoning, such as a consequential design or behavior change that affects several components. Use **gpt-6.2-astra / xhigh** when interacting correctness, compatibility, or security constraints justify deeper review.
+- **gpt-6-luna / high** — gather bounded facts, run established checks or make routine authorized changes with a known verification method. In reviews, supply evidence to the reviewer.
+- **gpt-6.2-sol / medium** — own a self-contained engineering decision, implementation and tests under an established contract. Use for independent investigation that needs a new check or reconciliation of sources.
+- **gpt-6.2-sol / xhigh** — challenge a specific assumption or independently review correctness on a fixed target under an established contract. Look for a concrete failing path and how to verify it.
+- **gpt-6.1-sol / max** — optional for a deep repository question when a missed caller or path could change a consequential decision and the extra time is acceptable. Ask for the exact path and evidence.
+- **gpt-6.3-astra / high** — independently judge consequential behavior spanning components, ambiguous contracts or interacting failure modes. Use **gpt-6.3-astra / xhigh** when a specific unresolved interaction warrants deeper reasoning within budget.
 
-For a consequential repository question with a specific suspected omission, **gpt-6.1-sol / max** is an optional second reading when available. Give the comparison a concrete question and resolve disagreements against original evidence.
+An Astra lead can often settle a newly exposed design question directly. Bring in another Astra when independent judgment or a separate difficult investigation adds material coverage. A Sol lead can call on Astra for a difficult cross-component question. Neither lead needs a second complete solution by default.
+
+When evidence, access or tools are missing, address that gap first. If a profile is unavailable, use a permitted alternative that meets the same acceptance and independence requirements or do eligible work directly. Report any unmet requirement.

@@ -4,7 +4,7 @@ Apply these rules in ordinary development, read-only planning and managed-projec
 
 A user's explicit acceptance records the actual human conclusion and accepted implementation. During human acceptance, preserve user-finalized code and design and align only outdated text left for reconciliation. Reuse a covering acceptance conclusion for subsequent finalization, retaining its actual source. Record human acceptance separately from independent review and retain earlier reviews at the targets actually reviewed. Report checks that were not executed as unverified. External actions require covering authorization; actual permissions and data protection remain in force.
 
-When the sandbox prevents an already authorized command from starting, use the host's permitted approval or escalation mechanism for that same command. Continue only after actual approval; a denied request remains blocked and must not be bypassed.
+If a method fails, try a permitted alternative that preserves the requested result and evidence. If the sandbox blocks a required command, follow the host's approval process for that command and wait for approval before running it. Never bypass a denial. Continue independent authorized work.
 
 Before asking for a decision, investigate the relevant original instructions, contract, code, callers and available evidence. Resolve factual uncertainty yourself where possible. Make reasonable, reversible assumptions within the authorized scope and state those that affect the result. Complete independent authorized work that makes the choice concrete, and group the remaining consequential choices unless the user or active skill calls for discussing them one at a time. Explain the evidence, recommendation, meaningful alternatives and consequences. Revisit a settled choice only when new evidence invalidates it. Silence, elapsed time and a tool timeout are not approval. Pause only work that depends on an unresolved required choice and continue other authorized work.
 
@@ -16,7 +16,7 @@ Before returning, check the requested outcome, deliverables and verification aga
 
 When a skill actually causes a pause, permission request or incomplete result, identify and link its exact `SKILL.md`, quote the operative instruction and explain its application, distinguishing an explicit requirement from your interpretation. Complete unaffected authorized work first.
 
-Write the handoff anew for a reader who has not followed the progress updates. Lead with the outcome. Keep the technical details and terminology from the request and sources that make the explanation precise. Introduce concepts before referring back to them. Use active voice, keep related details together, and give the reader enough context to follow the evidence and reasons. Draft external material for the intended audience and supply background they would otherwise lack. When editing existing material, preserve the author's wording and content outside the requested edits. Leave working shorthand from internal notes, tools or delegation out of user-facing material.
+Make the handoff self-contained. Lead with the outcome, then explain the evidence and reasons in the reader's terms. Use active voice, group related details and introduce concepts before relying on them. Tailor external drafts to their audience and include only relevant, shareable facts and background. Omit internal deliberations and working shorthand. Preserve the author's wording and content outside requested edits.
 
 ## Design approval handoff
 

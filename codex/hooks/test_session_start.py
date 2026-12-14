@@ -28,6 +28,7 @@ class DelegationHookTests(unittest.TestCase):
     def test_model_matrix(self):
         for model, family in [
             ("gpt-6-astra", "astra"), ("gpt-6.1-sol", "sol"),
+            ("gpt-6.3-astra", "astra"),
             ("gpt-6.2-astra", "astra"), ("gpt-6.2-sol", "sol"),
             ("gpt-6-luna", "luna"), ("gpt-99-astra-preview", "astra"),
             ("gpt-99-sol-preview", "sol"), ("gpt-99-luna-preview", "luna"),
@@ -60,9 +61,9 @@ class DelegationHookTests(unittest.TestCase):
     def test_routing_profiles(self):
         profiles = set(re.findall(r"\b(gpt-[\w.-]+ / \w+)\b", (PROMPTS / CARD).read_text()))
         self.assertEqual(profiles, {
-            "gpt-6-luna / high", "gpt-6-luna / max",
-            "gpt-6.2-sol / medium", "gpt-6.2-sol / xhigh",
-            "gpt-6.2-astra / high", "gpt-6.2-astra / xhigh", "gpt-6.1-sol / max",
+            "gpt-6-luna / high",
+            "gpt-6.2-sol / medium", "gpt-6.2-sol / xhigh", "gpt-6.1-sol / max",
+            "gpt-6.3-astra / high", "gpt-6.3-astra / xhigh",
         })
 
     def test_unrelated_event_produces_no_output(self):
@@ -78,7 +79,7 @@ class DelegationHookTests(unittest.TestCase):
             shutil.copyfile(SESSION_START, hook)
             entry = root / "prompts" / "delegation.md"
             entry.parent.mkdir()
-            for model in ["unknown", "gpt-6.2-astra", "gpt-6.2-sol"]:
+            for model in ["unknown", "gpt-6.3-astra", "gpt-6.2-sol"]:
                 event = {"hook_event_name": "SessionStart", "model": model}
                 for content in [None, " \n\t"]:
                     with self.subTest(model=model, content=content):
@@ -91,6 +92,9 @@ class DelegationHookTests(unittest.TestCase):
                 shutil.copyfile(PROMPTS / entry.name, entry)
                 result = invoke(event, hook)
                 self.assertEqual(result.returncode, 0, result.stderr)
+                if model == "gpt-6.3-astra":
+                    prompt = json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"]
+                    self.assertIn("When leading with GPT-6.3 Astra", prompt)
                 entry.unlink()
 
             result = invoke({"hook_event_name": "SessionStart", "model": "gpt-6-luna"}, hook)
@@ -107,7 +111,7 @@ class DelegationHookTests(unittest.TestCase):
                 self.assertIn("Unable to load", result.stderr)
 
     def test_installed_entry_resolves_prompts_from_its_source(self):
-        event = {"hook_event_name": "SessionStart", "model": "gpt-6.2-astra"}
+        event = {"hook_event_name": "SessionStart", "model": "gpt-6.3-astra"}
         startup = invoke(event)
         self.assertEqual(startup.returncode, 0, startup.stderr)
         with tempfile.TemporaryDirectory() as directory:

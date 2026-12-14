@@ -14,7 +14,7 @@ input = "/model gpt-6.2-sol --reasoning=high --speed=standard"
 label = ""
 
 [tui.presets.2]
-input = "/model gpt-6.2-astra --reasoning=high --speed=standard"
+input = "/model gpt-6.3-astra --reasoning=high --speed=standard"
 label = ""
 
 [tui.presets.3]
@@ -22,11 +22,11 @@ input = "/model gpt-6.2-sol --reasoning=xhigh --speed=standard"
 label = ""
 
 [tui.presets.4]
-input = "/model gpt-6.2-astra --reasoning=xhigh --speed=standard"
+input = "/model gpt-6.3-astra --reasoning=xhigh --speed=standard"
 label = ""
 
 [tui.presets.5]
-input = "/model gpt-6.2-astra --reasoning=max --speed=standard"
+input = "/model gpt-6.3-astra --reasoning=max --speed=standard"
 label = ""
 
 [tui.presets.6]

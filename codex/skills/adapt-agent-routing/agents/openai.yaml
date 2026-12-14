@@ -1,6 +1,6 @@
 interface:
   display_name: "Adapt Agent Routing"
-  short_description: "Evaluate multi-agent routing after model updates"
-  default_prompt: "Use $adapt-agent-routing to evaluate our Codex delegation rules against the latest model evidence and representative local work."
+  short_description: "Balance team capability and cost using local outcomes"
+  default_prompt: "Use $adapt-agent-routing to assess our Codex multi-agent workflow with OpenAI data first, Artificial Analysis for gaps and local outcome labels."
 policy:
   allow_implicit_invocation: true

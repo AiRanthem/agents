@@ -33,7 +33,7 @@ Read and apply the shared [code quality criteria](references/code-quality.md) th
 - Handle relevant errors, cancellation, cleanup, uncertain outcomes, partial failure and concurrency according to the contract.
 - Remove superseded task changes. Whenever you confirm code is dead, remove it, including pre-existing code. Remove tests that exercise only the deleted behavior and preserve coverage for supported behavior. Keep other cleanup within the task's scope.
 
-When implementing a user interface, follow the approved design and project conventions for imagery and typography, including a specified typeface. For new visuals, generally prefer realistic imagery suited to the product, using image generation or image search when available. Use SVGs when the user requests them. Keep text that informs users, helps them navigate or act, or fulfills a content requirement, including labels, instructions and status feedback. Remove filler badges, decorative numbering, redundant headings and copy that repeats what the interface already conveys. For visual work, use a supplied design reference or generate one within the approved direction when useful and feasible. Render the result where possible and refine it against the reference when available.
+For UI changes, follow the approved design, project conventions and requested typography and assets, including SVGs. For new imagery, prefer product-appropriate realistic visuals from generation or search when available. Keep required content, labels, guidance and status feedback. Remove decorative filler and repetition within scope. Use the supplied reference or create one within the approved direction when useful and feasible. Render when possible and refine against the reference.
 
 ## Verify the agreed behavior
 

@@ -4,7 +4,7 @@ From the physical skill directory, choose a window by child creation time. The e
 
 ```sh
 python3 -B scripts/replay_history.py \
-  --since 2026-11-01T00:00:00+08:00 --until 2026-11-16T00:00:00+08:00
+  --since 2026-11-01T00:00:00+08:00 --until 2026-11-16T00:00:00+08:00 --feedback
 ```
 
 The default report describes all indexed child threads in the window, grouped by actual model and reasoning effort. It shows indexed children, missing observations, token totals, terminal statuses, final items and median elapsed time among completed turns with timing. Add `--cases` for local parent, thread and turn IDs to locate the original assignments and results. Keep that output local. A missing index, schema change or archive is a coverage gap.
@@ -19,7 +19,13 @@ The first-turn window includes follow-through of that turn after the creation cu
 
 ## Delegation feedback
 
-Add `--feedback` to read the selected children's parent rollouts locally. The window still selects children by creation time. The report follows those children through the latest recorded feedback, including later assignments on the same thread. Use `--cases` to locate each assignment and its latest feedback by zero-based ordinal in the parent rollout. Reports omit conversation text.
+Use `--feedback` to read the selected children's parent rollouts locally. The window selects children by creation time. Record the time of the replay separately. The report follows those children through the latest recorded feedback, including later assignments on the same thread. With `--cases`, pair each `dispatch_rollout` or `feedback_rollout` path with its own zero-based ordinal. Keep paths and keys local. Reports omit conversation text.
+
+The decoder searches the local sessions and archived sessions for segments of indexed parents. It checks physical identities, orders non-overlapping segments by record time and reports unreadable segments. Overlap falls back to the indexed file. Missing tool call IDs are reported without discarding unrelated marks. Check gaps before comparing windows.
+
+Read `feedback.by_dispatch` by `parent_source` first. Use `user` for a main agent's direct assignments and report `subagent` separately for nested work. The lead model and effort come from the dispatch turn's preceding `turn_context`. A thread's current settings may differ. Missing evidence stays null. Only initial assignments carry the observed child profile. Reassignments can change lead or executor settings and have separate outcomes.
+
+For a new lead, compare the retained decision, work done concurrently, acceptance checks and subsequent corrections with similar turns where the lead worked alone. Inspect main sessions without children separately. For lead usage, count each `(parent, dispatch_turn)` once across assignments in `--cases`. Check that turn's indexed boundaries and response usage in `dispatch_rollout`. Report the whole turn separately because it includes the lead's own work. For long chains, trace the final user outcome and count descendants' costs once. A nested assignment's label describes its immediate parent's use.
 
 The parent appends a short mark to the relevant line of a progress update or final answer. Repeating the mark in the final answer records the latest disposition for the same assignment. Use the child's task name for its first assignment. When reusing it for distinct work, append a fresh key such as `[sample#schema 新任务]` to the reassignment update before dispatch. The next delivery to that child in the same parent turn confirms the new assignment. Marks in delivered instructions are also read when the transcript preserves their text. End a prose line with one or more unquoted marks, for example:
 
