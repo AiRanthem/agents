@@ -6,7 +6,7 @@ development:
   branch: fix/e2b-snapshot-create-latency-261214
   worktree: worktrees/2-e2b-snapshot-create-latency
   baseline_commit: c4549dc98cd13c66638fbce3bf1535223af9167b
-  diff_sha256: 0cc485e68a9a1776f484f984c9c7be677a3b3ac5073a848c081b43917a8443a1
+  diff_sha256: c51ebc492134be9869bf3985cb3323ee25ef62270a590e536fcab24e47ff67f9
   author: Qoder
   verification: passed-targeted-and-race-tests
   independent_review: not-performed

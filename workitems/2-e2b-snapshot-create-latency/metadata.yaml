@@ -11,7 +11,7 @@ archived: false
 design:
   status: approved
   author: Qoder
-  approval_source: 用户在 2026-12-14 会话中确认修订设计和两项边界，并授权开始实现
+  approval_source: 用户在 2026-12-14 会话中确认修订设计和边界，随后明确授权彻底重构并统一 cache 有限等待
   independent_review: not-performed
 documents:
   requirement: requirement.md
