@@ -1,15 +1,18 @@
 id: 2-e2b-snapshot-create-latency
-status: awaiting_review
+status: changes_required
 development:
   status: implemented
   repository: agents
   branch: fix/e2b-snapshot-create-latency-261214
   worktree: worktrees/2-e2b-snapshot-create-latency
   baseline_commit: c4549dc98cd13c66638fbce3bf1535223af9167b
-  diff_sha256: c51ebc492134be9869bf3985cb3323ee25ef62270a590e536fcab24e47ff67f9
+  diff_sha256: 62755a7ae2fde55749c4d514305d2c1b212f49a1b29d76daca5d0a120e2117fe
   author: Qoder
   verification: passed-targeted-and-race-tests
-  independent_review: not-performed
+  independent_review: changes-required
+  reviewer: Codex
+  review_mode: single-agent
+  reviewed_at: '2026-12-14'
   evidence: workitems/2-e2b-snapshot-create-latency/context.md
 acceptance: {status: not-performed}
 delivery:

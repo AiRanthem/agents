@@ -10,7 +10,7 @@
 
 | 工作项 | 当前进展 |
 | --- | --- |
-| [2-e2b-snapshot-create-latency](../workitems/2-e2b-snapshot-create-latency/context.md) | Issue #1386 已彻底重构为 E2B 并行查找和 cache 私有函数统一有限等待，移除跳过等待开关及外层查询重试。定向回归、五轮竞态检测和静态检查通过；源码保持本地未提交，待独立评审、人工验收和源码交付。 |
+| [2-e2b-snapshot-create-latency](../workitems/2-e2b-snapshot-create-latency/context.md) | Issue #1386 的并行查找和统一等待通过定向回归及竞态检测。单代理独立终审要求处理 clone 二次查询缺失从 500 变为 400 的兼容性问题。源码在本地暂存，待复审、人工验收和源码交付。 |
 | [4-sandbox-api-config-secret-wait](../workitems/4-sandbox-api-config-secret-wait/context.md) | 源码已交付，[PR #1237](https://github.com/openkruise/agents/pull/1237) 已合入 master。原人工验收对应首次 PR 提交，最终版本待确认。完整请求头日志问题仍开放。本地工作树及分支已清理。 |
 | [5-sandbox-manager-cancel-source](../workitems/5-sandbox-manager-cancel-source/context.md) | 变基后的未提交实现保留在本地，已登记当前基线和内容指纹。待核对当前快照的验证结果、独立复审和人工验收。 |
 | [6-e2b-metadata-filter](../workitems/6-e2b-metadata-filter/context.md) | [PR #1291](https://github.com/openkruise/agents/pull/1291) 开放，GitHub 检查通过，Tide 待合并。工作树保留供跟进，独立实现审查和人工验收待完成。 |

@@ -1,14 +1,31 @@
 # 当前进展
 
-Qoder 已按用户“进行彻底重构”的授权完成本地实现和验证。模板与 checkpoint 的有限等待完全位于 cache，E2B 只经 Manager 并行选择来源，Infra 不再维护查询等待。独立评审、人工验收、源码提交、推送、PR 和实际集群验证均未进行。
+Qoder 完成本地实现。2026-12-14，Codex 对当前暂存版本进行单代理独立终审，结论为 `changes-required`。待处理 clone 错误分类后复审。人工验收、源码提交、推送、PR 和实际集群验证均未进行。
 
 ## 源码身份
 
 - 工作树：`worktrees/2-e2b-snapshot-create-latency`。
 - 分支：`fix/e2b-snapshot-create-latency-261214`。
 - 基线和当前 HEAD：`c4549dc98cd13c66638fbce3bf1535223af9167b`。沿用原有隔离工作树，本轮未另建分支或变基。
-- 源码为本地未提交差异。`git diff --binary HEAD` 的 SHA-256：`c51ebc492134be9869bf3985cb3323ee25ef62270a590e536fcab24e47ff67f9`。
-- 相对基线共 15 文件，536 行新增、284 行删除，含两份保留的 harness 改动。原测试 cache 文件和具体 Infra 文件均恢复至基线；没有保留旧 `SkipWait` 或 Infra 轮询实现。
+- 终审目标为 18 个已暂存文件，新增 599 行、删除 359 行，无其他未暂存或未跟踪源码。`git diff --binary HEAD` 的 SHA-256 为 `62755a7ae2fde55749c4d514305d2c1b212f49a1b29d76daca5d0a120e2117fe`。
+
+## 独立实现终审
+
+Codex 未参与实现或修复，按 [2026-12-14 批准的需求与决定](requirement.md) 对照基线审查全部差异。并行选择、独立取消、缓存末次观察、读取失败、命名空间与 selector、授权、配额、业务重试和删除清理均已核对。沿用同一范围内两类标识不重名的前提。
+
+**中等，需修改**。首次 `HasCheckpoint` 已命中，随后快照被并发删除，clone 再查满 5 秒仍缺失时，`pkg/sandbox-manager/infra/sandboxcr/clone.go:289-290` 新增的包装把错误改为 `ErrorNotFound`。基线由 `infra.go:322` 的 `buildCloneError` 归为 `ErrorInternal`。经 `pkg/servers/e2b/create.go:352-355,66-67`，响应从 500 变为 400 和 `NotFound: checkpoint <id> not found`。按首次查找未命中保留 400 的约定，无法推断已同意更改 clone 阶段的错误分类。按 E2B 仓库兼容要求应保留基线分类，或由用户明确批准新行为并更新约定。
+
+`pkg/sandbox-manager/api_test.go:1397` 已改为期待新分类。Manager 测试与 HTTP 映射测试分别验证了两段行为，未在同一请求中模拟并发删除。建议补充首次命中、二次缺失的 HTTP 回归，区分首次双未命中的 400。
+
+终审在上述工作树使用 Go 1.26.3 执行以下定向检查，均通过。源码指纹在审查前后相同。未运行集群 E2E。
+
+```sh
+go test -mod=readonly -race ./pkg/cache ./pkg/servers/e2b ./pkg/sandbox-manager/infra/sandboxcr ./pkg/sandbox-manager -run '^(TestCacheLookupWait|TestGetCheckpointIndependentCalls|TestPickSandboxSetIndependentCalls|TestCache_GetCheckpoint.*|TestCreateSandboxWaitsForEitherSource|TestCreateSandbox_TopLevelLookupErrors|TestInfra_HasCheckpoint.*|TestInfra_CloneSandboxTinyTimeoutStillAttempts|TestFindCheckpointAndTemplateById_NamespaceScoped|TestInfra_DeleteCheckpoint.*|TestSandboxManager_CloneSandbox|TestSandboxManager_DeleteCheckpoint|TestCloneSandbox|TestCreateSandboxMemoryPersistence|TestDeleteTemplate|TestGetTemplate|TestE2BNetworkLegacyRejectsWildcardAllowOut)$' -count=1
+go test -mod=readonly -race ./pkg/cache ./pkg/servers/e2b ./pkg/sandbox-manager/infra/sandboxcr -run '^(TestCacheLookupWait|TestGetCheckpointIndependentCalls|TestPickSandboxSetIndependentCalls|TestCreateSandboxWaitsForEitherSource|TestCreateSandbox_TopLevelLookupErrors|TestInfra_HasCheckpointWait|TestInfra_CloneSandboxTinyTimeoutStillAttempts|TestInfra_DeleteCheckpoint_MissingTemplateDeletesCheckpoint)$' -count=5
+go test -mod=readonly ./pkg/servers/e2b ./pkg/sandbox-manager/infra/sandboxcr ./pkg/lifecycle/claim -run '^(TestMapInfraErrorToApiError|TestCreateSandbox_MemoryOverridePropagatedToClaimedSandbox|TestInfra_CloneSandbox|TestInfra_CloneSandboxRetriesWaitReadyFailure|TestInfra_CloneSandboxDoesNotRetry.*|TestInfra_ClaimSandboxWithNamespace|TestCloneSandbox_AdmissionQuotaExceededIsTerminalBeforeCreate|TestCloneSandbox_CleansFailedCreatedSandbox|TestClaimCreationOutcomes|TestNewSandboxFromSandboxSet_TemplateRef|TestPickAnAvailableSandbox_.*)$' -count=1
+git diff HEAD --check
+git diff --name-only HEAD -- '*.go' | xargs gofmt -l
+```
 
 ## 实际行为与决定
 
@@ -22,12 +39,12 @@ E2B 独立兜底仍为 6 秒，避免与底层 5 秒窗口同时截止而丢掉�
 
 保留现有 E2B 和 Infra harness：同一查询范围内两类标识不重名，由具体 Infra 保证，E2B 不处理冲突或优先级。测试后两份 harness 的文字调整未改变 Go 源码或上述行为，不使 Go 验证结果失效。本轮未增加冲突防御机制。有限等待不保证任意传播延迟下成功，也不证明资源在权威存储中不存在。
 
-## 验证
+## 实现阶段验证
 
-命令均在上述源码工作树执行，工具链 `go1.26.3 darwin/arm64`。以下检查实际通过，绑定上述最终源码差异。
+原实现记录对应 15 文件、530 行新增、288 行删除的旧快照 `9315d487edf19137b3c4da07d2a66e721eed5a3ba12348bf99ba232623ebbbf3`。以下命令使用 `go1.26.3 darwin/arm64`，仅保留为该快照的记录，终审使用上方重新执行的检查。
 
 ```sh
-go test -mod=readonly ./pkg/cache ./pkg/servers/e2b ./pkg/sandbox-manager/infra/sandboxcr -run '^(TestCacheLookupWait|TestGetCheckpointIndependentCalls|TestPickSandboxSetIndependentCalls|TestCreateSandboxWaitsForEitherSource|TestInfra_HasCheckpointWait|TestInfra_HasCheckpointIndependentCalls|TestInfra_CloneSandboxTinyTimeoutStillAttempts|TestFindCheckpointAndTemplateById_NamespaceScoped|TestInfra_DeleteCheckpoint_MissingTemplateDeletesCheckpoint)$' -count=1
+go test -mod=readonly ./pkg/cache ./pkg/servers/e2b ./pkg/sandbox-manager/infra/sandboxcr -run '^(TestCacheLookupWait|TestGetCheckpointIndependentCalls|TestPickSandboxSetIndependentCalls|TestCreateSandboxWaitsForEitherSource|TestInfra_HasCheckpointWait|TestInfra_HasCheckpointIndependentCalls|TestInfra_CloneSandboxTinyTimeoutStillAttempts|TestInfra_DeleteCheckpoint_MissingTemplateDeletesCheckpoint)$' -count=1
 go test -mod=readonly -race ./pkg/cache ./pkg/servers/e2b ./pkg/sandbox-manager/infra/sandboxcr -run '^(TestCacheLookupWait|TestGetCheckpointIndependentCalls|TestPickSandboxSetIndependentCalls|TestCreateSandboxWaitsForEitherSource|TestCreateSandbox_TopLevelLookupErrors|TestInfra_HasCheckpointWait|TestInfra_HasCheckpointIndependentCalls|TestInfra_CloneSandboxTinyTimeoutStillAttempts|TestFindCheckpointAndTemplateById_NamespaceScoped|TestInfra_DeleteCheckpoint_MissingTemplateDeletesCheckpoint)$' -count=5
 go test -mod=readonly ./pkg/cache ./pkg/cache/cachetest -count=1
 go test -mod=readonly ./pkg/servers/e2b -run '^(TestCloneSandbox|TestCreateSandboxMemoryPersistence|TestDeleteTemplate|TestGetTemplate|TestE2BNetworkLegacyRejectsWildcardAllowOut)$' -count=1
