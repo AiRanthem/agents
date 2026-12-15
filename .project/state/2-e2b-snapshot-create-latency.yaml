@@ -38,3 +38,12 @@ delivery:
   closes_issue: https://github.com/openkruise/agents/issues/1386
   issue_state: closed
   created_at: '2026-12-14'
+cleanup:
+  status: removed
+  recorded_at: '2026-12-15'
+  worktree: worktrees/2-e2b-snapshot-create-latency
+  removed_local_ref: refs/heads/fix/e2b-snapshot-create-latency-261214
+  recovery_url: git@github.com:AiRanthem/agents.git
+  recovery_ref: refs/heads/fix/e2b-snapshot-create-latency-261214
+  recovery_commit: 95a59ec32355127c487579bb4b1b86da105abc3f
+  evidence: workitems/2-e2b-snapshot-create-latency/context.md

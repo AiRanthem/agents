@@ -66,4 +66,10 @@ go vet ./pkg/cache ./pkg/sandbox-manager/infra/sandboxcr ./pkg/servers/e2b
 - 用户的完成确认覆盖最终 PR 源提交 `95a59ec32355127c487579bb4b1b86da105abc3f`。Qoder 完成初始实现，Codex 完成评审修正并快进推送至 `AiRanthem/agents:fix/e2b-snapshot-create-latency-261214`，已回读源分支。
 - GitHub 记录 PR 于 `2026-12-15T03:24:59Z` 合入上游 `master`，合并提交 `9bf6415eeeefb1e1d8bc006285c4511f8333d9a8` 的文件树与最终源提交的本地合并预检结果一致。已核验上游 `master` 包含该提交，关联 Issue 状态为已完成关闭。[合并提交](https://github.com/openkruise/agents/commit/9bf6415eeeefb1e1d8bc006285c4511f8333d9a8)
 - 初次交付相对终审版本仅增加两行注释，说明快照可能在初查与 clone 之间消失，此时仍归类为 `NotFound`。初次交付差异的 SHA-256 为 `25cd0fbaa98d95fb39d253e657bd2d535268256d7411bb36332081c032263581`。
-- 保留源码工作树和分支。集群部署及现场验证无登记结果。
+- 集群部署及现场验证无登记结果。
+
+## 本地清理与恢复
+
+2026-12-15 按用户要求，移除 `worktrees/2-e2b-snapshot-create-latency` 和本地 `refs/heads/fix/e2b-snapshot-create-latency-261214`。清理前核对工作树没有未提交源码或未完成的 Git 操作，清理后确认工作树路径、Git 注册与本地分支均已移除。
+
+`AiRanthem/agents` 的 `refs/heads/fix/e2b-snapshot-create-latency-261214` 保留，清理后回读仍指向 `95a59ec32355127c487579bb4b1b86da105abc3f`。在 Agents 源码仓库中执行 `git fetch airanthem refs/heads/fix/e2b-snapshot-create-latency-261214` 可取回该提交。
