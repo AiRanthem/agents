@@ -2,7 +2,7 @@
 
 ## 实现交接
 
-Codex 于 2026-12-15 实现用户批准的[设计 v1](spec.md)。独立设计评审、独立实现评审和人工验收均待进行。源码在本地保留为未提交差异。
+Codex 于 2026-12-15 实现用户批准的[设计 v1](spec.md)。[独立实现评审](#独立实现评审)要求修改。独立设计评审和人工验收均未进行。源码在本地保留为未提交差异。
 
 - 源码为 OpenKruise Agents，开发树 `worktrees/3-e2b-unit-test-speed`，分支 `test/e2b-unit-test-speed-261215`。刷新 `upstream/master` 后核验基线与 HEAD 均为 `f6a88387a2ec5ae6f9c65c4b619ad1d3e35318ea`。相较设计调查使用的基线，`pkg/cache`、`pkg/servers/e2b` 和 `pkg/sandbox-manager/infra/sandboxcr` 没有上游差异。
 - 变更覆盖 E2B 测试与 `pkg/cache/cachetest`。Clone 使用本地 Runtime 完成挂载，并从已创建的 Sandbox 读取鉴权注解。生命周期模拟成功写入 Sandbox 状态后通知对应等待方，等待条件由现有实现判断。同步可见的 fake cache 结果直接检查。
@@ -15,6 +15,20 @@ Codex 于 2026-12-15 实现用户批准的[设计 v1](spec.md)。独立设计评
 - `go test -mod=readonly -race -count=1 -timeout=2m ./pkg/servers/e2b/... ./pkg/cache/cachetest` 全部通过。并发连接期限、手动暂停保留、恢复期限以及状态通知四组场景另以 `-race -count=20` 通过。
 - 共享测试设施的调用包以 `go test -mod=readonly -count=1 -timeout=3m` 回归，范围为 `pkg/cache/...`、`pkg/controller/sandboxclaim` 及其 `core`、`pkg/lifecycle/claim`、`pkg/sandbox-gateway/{filter,wake}`、`pkg/sandbox-manager` 及其 `infra/sandboxcr`、`pkg/utils/csiutils`。Manager 与 E2B 并发执行时共用 7789 端口，Manager 单独重跑通过，其余包均在首轮通过。
 - 状态通知回归覆盖状态先写入、等待先开始、写入冲突、恢复未就绪、同名对象隔离、同对象多个等待方及取消与超时。用临时 Go overlay 去掉通知后，该用例因活跃等待方超时而失败。最终源码通过 `gofmt` 和 `git diff --check`。
+
+## 独立实现评审
+
+2026-12-15，Codex 在未参与实现或修复的独立会话中按用户指定的单 agent 模式审查设计 v1 对应的全部 10 个文件。评审前后核对的基线与差异指纹均与[实现交接](#实现交接)一致。结论为 **changes-required**。
+
+**中等 · Checkpoint 查找失败时的等待上限变长。** 基线的 `CreateCheckpointAndTemplateInNamespace` 用 `require.Eventually` 将检查限制在 1 秒。当前 `pkg/servers/e2b/core_test.go:958` 直接传入 `t.Context()`。如果写入的 Checkpoint 无法按 ID 查到，`pkg/cache/cache.go:375–416` 的 `GetCheckpoint` 会轮询 5 秒才返回未找到。每次失败会多等约 4 秒，未保留[设计要求的失败等待上限](spec.md#其余等待)。建议只给这次测试查询设置 1 秒的 context 超时，保留直接检查和生产缓存行为。修正后按单 agent 模式复审。
+
+静态对照了调用链和基线。另以 `go test -mod=readonly -count=1 -race -v -run '^TestCacheLookupWait$/^checkpoint$' ./pkg/cache` 验证了已有虚拟时间断言，立即可见、延迟可见和持续不可见三个场景均通过，持续不可见时为 5 秒。未修改 E2B 夹具来制造索引故障。
+
+本轮在开发树使用 Go 1.26.3 重新验证。Clone 通过真实创建结果检查鉴权注解，保留 400 和 500 错误断言。状态通知沿用现有等待条件和版本检查，取消、冲突、跨命名空间隔离、模拟协程回收及并发延长期限未发现其他阻塞问题。变更限于测试和测试设施。
+
+- 按[实现验证](#实现验证)的主包计时命令连续运行三次，均通过，耗时 13.511、13.521、13.413 秒，中位数 **13.511 秒**。
+- `go test -mod=readonly -race -count=1 -timeout=2m ./pkg/servers/e2b/... ./pkg/cache/cachetest` 通过。状态通知、暂停后并发连接、Connect 和 Resume 的期限下限及占位值测试各以 `-race -count=20` 通过。
+- 另外 9 个直接调用包用 `go test -mod=readonly -count=1 -timeout=3m` 通过，范围同上文调用方清单，其中缓存包只跑 `pkg/cache`。变更文件的 `gofmt -l` 和 `git diff --check HEAD` 均无输出。
 
 ## 计时证据
 

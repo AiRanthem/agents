@@ -21,7 +21,7 @@ design:
   spec_sha256: 24ffb817611be4c48e37af2d2a2aaaf8f66ef347140fe05926e6724c88bd731f
   requirement_sha256: 29e95338edc375bce027602713cc0e52ce6427b8c851af0365ed664f16a05556
   source_baseline: eeb8f2ac1eb20ee2661b60a563029496f58c2a3a
-  next_action: await-independent-review
+  next_action: address-implementation-review
   authors: [Codex]
   user_approval:
     status: approved
@@ -40,4 +40,5 @@ development:
   implementation_commit: null
   worktree_diff_sha256: 701bb9ba0675ed82ca8b30180f7dbceff4f8baa2e9c9172833a5ac8f41409c15
   evidence: context.md#实现验证
-  independent_review: not-performed
+  independent_review: changes-required
+  review_report: context.md#独立实现评审
