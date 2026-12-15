@@ -1,6 +1,20 @@
 # E2B 单测提速调查与进展
 
-2026-12-15 已批准[设计 v1](spec.md)。待独立设计评审授权。尚未创建开发分支或工作树，20 秒目标尚未验证。
+## 实现交接
+
+Codex 于 2026-12-15 实现用户批准的[设计 v1](spec.md)。独立设计评审、独立实现评审和人工验收均待进行。源码在本地保留为未提交差异。
+
+- 源码为 OpenKruise Agents，开发树 `worktrees/3-e2b-unit-test-speed`，分支 `test/e2b-unit-test-speed-261215`。刷新 `upstream/master` 后核验基线与 HEAD 均为 `f6a88387a2ec5ae6f9c65c4b619ad1d3e35318ea`。相较设计调查使用的基线，`pkg/cache`、`pkg/servers/e2b` 和 `pkg/sandbox-manager/infra/sandboxcr` 没有上游差异。
+- 变更覆盖 E2B 测试与 `pkg/cache/cachetest`。Clone 使用本地 Runtime 完成挂载，并从已创建的 Sandbox 读取鉴权注解。生命周期模拟成功写入 Sandbox 状态后通知对应等待方，等待条件由现有实现判断。同步可见的 fake cache 结果直接检查。
+- 在源码开发树执行 `git diff --binary --no-ext-diff HEAD | shasum -a 256` 得到 `701bb9ba0675ed82ca8b30180f7dbceff4f8baa2e9c9172833a5ac8f41409c15`。差异包含 10 个跟踪文件，无未跟踪源码文件。
+
+## 实现验证
+
+本机 Go 1.26.3、darwin/arm64。预热 Go 构建缓存后，在开发树分别执行三次 `go test -mod=readonly -count=1 -json -timeout=75s ./pkg/servers/e2b`，均通过，包耗时为 13.909、13.940、15.343 秒，中位数 **13.940 秒**。同一上游基线通过一次完整主包测试，包耗时 103.279 秒。Clone 鉴权由 60.02 秒降到约 0.02 秒。
+
+- `go test -mod=readonly -race -count=1 -timeout=2m ./pkg/servers/e2b/... ./pkg/cache/cachetest` 全部通过。并发连接期限、手动暂停保留、恢复期限以及状态通知四组场景另以 `-race -count=20` 通过。
+- 共享测试设施的调用包以 `go test -mod=readonly -count=1 -timeout=3m` 回归，范围为 `pkg/cache/...`、`pkg/controller/sandboxclaim` 及其 `core`、`pkg/lifecycle/claim`、`pkg/sandbox-gateway/{filter,wake}`、`pkg/sandbox-manager` 及其 `infra/sandboxcr`、`pkg/utils/csiutils`。Manager 与 E2B 并发执行时共用 7789 端口，Manager 单独重跑通过，其余包均在首轮通过。
+- 状态通知回归覆盖状态先写入、等待先开始、写入冲突、恢复未就绪、同名对象隔离、同对象多个等待方及取消与超时。用临时 Go overlay 去掉通知后，该用例因活跃等待方超时而失败。最终源码通过 `gofmt` 和 `git diff --check`。
 
 ## 计时证据
 

@@ -1,7 +1,7 @@
 id: 3-e2b-unit-test-speed
 title: 提高 sandbox-manager E2B API 层单元测试速度
 kind: enhancement
-status: designing
+status: developing
 repository: agents
 created_at: '2026-12-15'
 recorded_by: Codex
@@ -21,7 +21,7 @@ design:
   spec_sha256: 24ffb817611be4c48e37af2d2a2aaaf8f66ef347140fe05926e6724c88bd731f
   requirement_sha256: 29e95338edc375bce027602713cc0e52ce6427b8c851af0365ed664f16a05556
   source_baseline: eeb8f2ac1eb20ee2661b60a563029496f58c2a3a
-  next_action: await-design-review-authorization
+  next_action: await-independent-review
   authors: [Codex]
   user_approval:
     status: approved
@@ -30,3 +30,14 @@ design:
     approved_at: '2026-12-15'
     basis: 用户收到完整设计和验收要求后回复“批准”。
   review: {status: not-performed, version: 1}
+development:
+  status: implemented
+  authors: [Codex]
+  repository: agents
+  branch: test/e2b-unit-test-speed-261215
+  worktree: worktrees/3-e2b-unit-test-speed
+  baseline_commit: f6a88387a2ec5ae6f9c65c4b619ad1d3e35318ea
+  implementation_commit: null
+  worktree_diff_sha256: 701bb9ba0675ed82ca8b30180f7dbceff4f8baa2e9c9172833a5ac8f41409c15
+  evidence: context.md#实现验证
+  independent_review: not-performed

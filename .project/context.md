@@ -11,7 +11,7 @@
 | 工作项 | 当前进展 |
 | --- | --- |
 | [2-e2b-snapshot-create-latency](../workitems/2-e2b-snapshot-create-latency/context.md) | 用户确认完成。[PR #1390](https://github.com/openkruise/agents/pull/1390) 已合入上游 `master`（`9bf6415e`），[Issue #1386](https://github.com/openkruise/agents/issues/1386) 已关闭。本地工作树和分支已清理，原提交可从远端源分支恢复。 |
-| [3-e2b-unit-test-speed](../workitems/3-e2b-unit-test-speed/context.md) | 用户已批准设计 v1。目标为本机 E2B 主包连续三次成功运行的耗时中位数不超过 20 秒。独立设计评审和实现尚未开始。 |
+| [3-e2b-unit-test-speed](../workitems/3-e2b-unit-test-speed/context.md) | 已实现用户批准的设计 v1。E2B 主包连续三次通过，耗时中位数 13.940 秒，达到 20 秒目标。源码保留在本地开发树，待独立评审和人工验收。 |
 | [4-sandbox-api-config-secret-wait](../workitems/4-sandbox-api-config-secret-wait/context.md) | 源码已交付，[PR #1237](https://github.com/openkruise/agents/pull/1237) 已合入 master。原人工验收对应首次 PR 提交，最终版本待确认。完整请求头日志问题仍开放。本地工作树及分支已清理。 |
 | [5-sandbox-manager-cancel-source](../workitems/5-sandbox-manager-cancel-source/context.md) | 变基后的未提交实现保留在本地，已登记当前基线和内容指纹。待核对当前快照的验证结果、独立复审和人工验收。 |
 | [6-e2b-metadata-filter](../workitems/6-e2b-metadata-filter/context.md) | [PR #1291](https://github.com/openkruise/agents/pull/1291) 开放，GitHub 检查通过，Tide 待合并。工作树保留供跟进，独立实现审查和人工验收待完成。 |
