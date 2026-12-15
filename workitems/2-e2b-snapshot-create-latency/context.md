@@ -1,6 +1,6 @@
 # 当前进展
 
-Qoder 完成初始实现，[PR #1390](https://github.com/openkruise/agents/pull/1390) 于 2026-12-14 创建。2026-12-15，Codex 完成评审修正并快进推送 `95a59ec32355127c487579bb4b1b86da105abc3f`，已回读 `AiRanthem/agents` 的源分支核验。待上游评审确认、合并和整体验收。
+2026-12-15，用户确认「已经合入，工作项2完成」。[PR #1390](https://github.com/openkruise/agents/pull/1390) 已合入 `openkruise/agents:master`，[Issue #1386](https://github.com/openkruise/agents/issues/1386) 已关闭。工作项已验收并结项。
 
 ## 2026-12-15 评审修正
 
@@ -61,8 +61,9 @@ go vet ./pkg/cache ./pkg/sandbox-manager/infra/sandboxcr ./pkg/servers/e2b
 
 `gofmt` 和 `git diff --check` 通过。统一的缓存表驱动测试覆盖模板和 checkpoint 的已有及延迟可见、末次观察、完整窗口未命中、读取错误和取消。短期限 clone 测试验证实际执行一次查找并按 context 结束，不依赖跳过等待开关；删除测试通过真实延迟发布 checkpoint 验证缓存等待和缺失模板行为，不再模拟接口连续返回未命中。
 
-## 交付边界
+## 验收与交付
 
-- [PR #1390](https://github.com/openkruise/agents/pull/1390) 从 `AiRanthem/agents` 的 `fix/e2b-snapshot-create-latency-261214` 指向 `openkruise/agents:master`，关闭关联为 [#1386](https://github.com/openkruise/agents/issues/1386)。2026-12-15 推送前核验 PR 开放、非草稿，推送后回读源分支确认修正提交已到达。
+- 用户的完成确认覆盖最终 PR 源提交 `95a59ec32355127c487579bb4b1b86da105abc3f`。Qoder 完成初始实现，Codex 完成评审修正并快进推送至 `AiRanthem/agents:fix/e2b-snapshot-create-latency-261214`，已回读源分支。
+- GitHub 记录 PR 于 `2026-12-15T03:24:59Z` 合入上游 `master`，合并提交 `9bf6415eeeefb1e1d8bc006285c4511f8333d9a8` 的文件树与最终源提交的本地合并预检结果一致。已核验上游 `master` 包含该提交，关联 Issue 状态为已完成关闭。[合并提交](https://github.com/openkruise/agents/commit/9bf6415eeeefb1e1d8bc006285c4511f8333d9a8)
 - 初次交付相对终审版本仅增加两行注释，说明快照可能在初查与 clone 之间消失，此时仍归类为 `NotFound`。初次交付差异的 SHA-256 为 `25cd0fbaa98d95fb39d253e657bd2d535268256d7411bb36332081c032263581`。
-- 保留源码工作树和分支供跟进。集群验证及整体验收尚待完成。
+- 保留源码工作树和分支。集群部署及现场验证无登记结果。
