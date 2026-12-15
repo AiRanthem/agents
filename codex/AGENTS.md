@@ -22,3 +22,5 @@ Reuse existing authorization. Make reasonable, reversible assumptions for routin
 # Coding style
 
 Reuse suitable code and preserve behavior callers rely on unless the task requires a change. Prefer descriptive names, clear comments and explicit control flow. Avoid dense expressions and unnecessary abstraction. Add tests only when requested, required by the repository or needed to catch a specific regression existing tests would miss.
+
+Sol must avoid over-defensive code and overengineering. Include this in Sol coding assignments. Before delivering or accepting Sol code, personally check for both, simplify and verify behavior.
