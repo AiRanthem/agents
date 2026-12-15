@@ -1,15 +1,21 @@
 # 当前进展
 
-Qoder 完成实现。2026-12-14，用户确认 clone 阶段快照缺失返回 400，Codex 单代理独立终审通过。按用户要求补充两行注释并创建 [PR #1390](https://github.com/openkruise/agents/pull/1390)。待上游评审、合并与整体验收。
+Qoder 完成初始实现，[PR #1390](https://github.com/openkruise/agents/pull/1390) 于 2026-12-14 创建。2026-12-15，Codex 完成评审修正并快进推送 `95a59ec32355127c487579bb4b1b86da105abc3f`，已回读 `AiRanthem/agents` 的源分支核验。待上游评审确认、合并和整体验收。
 
-## 源码身份
+## 2026-12-15 评审修正
+
+- furykerry 的两轮评审指出同名约束未被强制执行，以及查找预算耗尽时返回 400 的含义。用户确认保留接口层的 400 兜底，并要求说明 E2B 可以在 Infra 查询仍运行时结束等待。已在代码内分别说明末次读取与预算到期行为，并将两处同名约束文档对齐到实际查找。 [第一轮评审](https://github.com/openkruise/agents/pull/1390#pullrequestreview-6342991196) · [第二轮评审](https://github.com/openkruise/agents/pull/1390#pullrequestreview-6343062774)
+- 独立 Codex 会话按仓库 `code-review` 技能对照合并基线审查完整 18 文件差异，结论为 pass，严重问题和警告均为零。评审差异 SHA-256 为 `368877a24196aacb97a5b1ee57651e010825ece49d9d823471d596ac9b2422cc`，与已推送提交一致。
+- Cache、E2B、SandboxCR Infra、Manager 四包定向竞态测试通过，`TestCacheLookupWait` 和 `TestCreateSandboxWaitsForEitherSource` 在最终版本重复五次通过。`gofmt`、`goimports`、`git diff --check` 通过。对最新上游 `master` `cd45be7b8470128931b30e1375f1579b9e2a65c2` 的本地合并预检通过。
+
+## 初始交付的源码身份
 
 - 工作树：`worktrees/2-e2b-snapshot-create-latency`。
 - 分支：`fix/e2b-snapshot-create-latency-261214`。
 - 基线为 `c4549dc98cd13c66638fbce3bf1535223af9167b`，源码提交为 `dc9efbf96fc86bf5847b4e5c21cd98bf0dc76710`。沿用原有隔离工作树，保留终审基线。
 - 终审目标为 18 个已暂存文件，新增 599 行、删除 359 行，无其他未暂存或未跟踪源码。`git diff --binary HEAD` 的 SHA-256 为 `62755a7ae2fde55749c4d514305d2c1b212f49a1b29d76daca5d0a120e2117fe`。
 
-## 独立实现终审
+## 初始实现独立终审
 
 Codex 未参与实现或修复，按 [2026-12-14 批准的需求与决定](requirement.md) 对照基线审查全部差异。并行选择、独立取消、缓存末次观察、读取失败、命名空间与 selector、授权、配额、业务重试和删除清理均已核对。沿用同一范围内两类标识不重名的前提。
 
@@ -37,7 +43,7 @@ E2B 经 Manager 并行、各一次查询模板和 checkpoint。任一命中即�
 
 E2B 独立兜底仍为 6 秒，避免与底层 5 秒窗口同时截止而丢掉末次观察；正常持续未命中仍在约 5 秒返回。有读取错误且没有可用来源时返回 500，正常未命中和无已观察读取错误的兜底结束保持 400。父请求取消或超时不转换成未找到。删除的正常缺失仍映射为 204，关联 SandboxTemplate 缺失不阻止 checkpoint 删除。
 
-保留现有 E2B 和 Infra harness：同一查询范围内两类标识不重名，由具体 Infra 保证，E2B 不处理冲突或优先级。测试后两份 harness 的文字调整未改变 Go 源码或上述行为，不使 Go 验证结果失效。本轮未增加冲突防御机制。有限等待不保证任意传播延迟下成功，也不证明资源在权威存储中不存在。
+并行选择以同一查询范围内两类标识不重名为前提。当前查找没有跨类型重名校验，两路都命中时使用最先收到的匹配结果。有限等待提供预算内的缓存可见性，未命中只反映本次选择的结果。
 
 ## 实现阶段验证
 
@@ -57,6 +63,6 @@ go vet ./pkg/cache ./pkg/sandbox-manager/infra/sandboxcr ./pkg/servers/e2b
 
 ## 交付边界
 
-- [PR #1390](https://github.com/openkruise/agents/pull/1390) 从 `AiRanthem/agents` 的 `fix/e2b-snapshot-create-latency-261214` 指向 `openkruise/agents:master`。已回读核验开放、非草稿、可合并，关闭关联为 [#1386](https://github.com/openkruise/agents/issues/1386)。PR head、fork 分支和本地提交一致。
-- 相对终审版本仅增加两行注释，说明快照可能在初查与 clone 之间消失，此时仍归类为 `NotFound`。提交前在 cache、E2B、SandboxCR Infra 和 Manager 四个包重跑定向竞态测试，均通过，具体命令见 PR。当前 diff 的 SHA-256 为 `25cd0fbaa98d95fb39d253e657bd2d535268256d7411bb36332081c032263581`。
+- [PR #1390](https://github.com/openkruise/agents/pull/1390) 从 `AiRanthem/agents` 的 `fix/e2b-snapshot-create-latency-261214` 指向 `openkruise/agents:master`，关闭关联为 [#1386](https://github.com/openkruise/agents/issues/1386)。2026-12-15 推送前核验 PR 开放、非草稿，推送后回读源分支确认修正提交已到达。
+- 初次交付相对终审版本仅增加两行注释，说明快照可能在初查与 clone 之间消失，此时仍归类为 `NotFound`。初次交付差异的 SHA-256 为 `25cd0fbaa98d95fb39d253e657bd2d535268256d7411bb36332081c032263581`。
 - 保留源码工作树和分支供跟进。集群验证及整体验收尚待完成。

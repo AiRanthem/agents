@@ -6,11 +6,11 @@
 
 原工作项 `1-gateway-wakeup-lifecycle` 于 2026-11-03 迁入“IM 自动唤醒”项目。用户于 2026-12-04 确认由本项目工作项 8 承接其需求，原项结项，旧工作树及未提交改动已清理。本项目继续保留原编号 1。[原工作项结项记录](https://github.com/AiRanthem/agents/commit/18bd407ad35c28b3a4fe703d19151540874a093d)
 
-## 工作项状态（最近更新于 2026-12-14）
+## 工作项状态（最近更新于 2026-12-15）
 
 | 工作项 | 当前进展 |
 | --- | --- |
-| [2-e2b-snapshot-create-latency](../workitems/2-e2b-snapshot-create-latency/context.md) | [PR #1390](https://github.com/openkruise/agents/pull/1390) 已创建并关联 Issue #1386。提交含用户确认的 clone 快照缺失返回 400 及其说明注释，定向竞态测试通过。待上游评审与合并，整体验收待确认。 |
+| [2-e2b-snapshot-create-latency](../workitems/2-e2b-snapshot-create-latency/context.md) | [PR #1390](https://github.com/openkruise/agents/pull/1390) 的评审修正 `95a59ec32` 已推送并回读。六秒查找兜底按用户决定返回 400，完整 PR 独立复审和定向竞态测试通过。待上游评审确认、合并与整体验收。 |
 | [4-sandbox-api-config-secret-wait](../workitems/4-sandbox-api-config-secret-wait/context.md) | 源码已交付，[PR #1237](https://github.com/openkruise/agents/pull/1237) 已合入 master。原人工验收对应首次 PR 提交，最终版本待确认。完整请求头日志问题仍开放。本地工作树及分支已清理。 |
 | [5-sandbox-manager-cancel-source](../workitems/5-sandbox-manager-cancel-source/context.md) | 变基后的未提交实现保留在本地，已登记当前基线和内容指纹。待核对当前快照的验证结果、独立复审和人工验收。 |
 | [6-e2b-metadata-filter](../workitems/6-e2b-metadata-filter/context.md) | [PR #1291](https://github.com/openkruise/agents/pull/1291) 开放，GitHub 检查通过，Tide 待合并。工作树保留供跟进，独立实现审查和人工验收待完成。 |
