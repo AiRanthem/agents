@@ -2,7 +2,7 @@
 
 ## 实现交接
 
-Codex 于 2026-12-15 实现用户批准的[设计 v1](spec.md)。[独立实现评审](#独立实现评审)指出的问题已修复，待独立复审。独立设计评审和人工验收均未进行。源码在本地保留为未提交差异。
+Codex 于 2026-12-15 实现用户批准的[设计 v1](spec.md)。[独立实现评审](#独立实现评审)指出的问题已修复，[独立实现复审通过](#独立实现复审)。独立设计评审和人工验收均未进行。源码在本地保留为未提交差异。
 
 - 源码为 OpenKruise Agents，开发树 `worktrees/3-e2b-unit-test-speed`，分支 `test/e2b-unit-test-speed-261215`。刷新 `upstream/master` 后核验基线与 HEAD 均为 `f6a88387a2ec5ae6f9c65c4b619ad1d3e35318ea`。相较设计调查使用的基线，`pkg/cache`、`pkg/servers/e2b` 和 `pkg/sandbox-manager/infra/sandboxcr` 没有上游差异。
 - 变更覆盖 E2B 测试与 `pkg/cache/cachetest`。Clone 使用本地 Runtime 完成挂载，并从已创建的 Sandbox 读取鉴权注解。生命周期模拟成功写入 Sandbox 状态后通知对应等待方，等待条件由现有实现判断。同步可见的 fake cache 结果直接检查。
@@ -12,7 +12,21 @@ Codex 于 2026-12-15 实现用户批准的[设计 v1](spec.md)。[独立实现�
 
 2026-12-15，用户要求修复评审发现的问题。Codex 仅在 `CreateCheckpointAndTemplateInNamespace` 为直接查询设置 1 秒超时，生产缓存未改动。用临时 Go overlay 只将查询 ID 换为不存在的值，`TestListSnapshotsNamespaceIsolationWithSameCheckpointID` 修复前耗时 5.06 秒，修复后耗时 1.06 秒，均按预期报错。移除故障后定向测试通过。
 
-按下方主包计时命令连续三次通过，耗时 13.863、13.946、13.961 秒，中位数 **13.946 秒**。`go test -mod=readonly -race -count=1 -timeout=2m ./pkg/servers/e2b ./pkg/cache/cachetest` 通过。修复后的差异待单 agent 独立复审。
+按下方主包计时命令连续三次通过，耗时 13.863、13.946、13.961 秒，中位数 **13.946 秒**。`go test -mod=readonly -race -count=1 -timeout=2m ./pkg/servers/e2b ./pkg/cache/cachetest` 通过。
+
+## 独立实现复审
+
+2026-12-15，Codex 独立主审 `review`（GPT-6.2 Sol，xhigh）按用户指定的单 agent 模式，在未参与实现或修复、未接收旧评审结论的新会话中，依据需求及设计 v1 审查[实现交接](#实现交接)所列基线 `f6a88387a` 和完整未提交差异 `2bb71078…`。复核前后 10 个文件的差异指纹一致。结论为 **pass**。
+
+Checkpoint 测试查询保留 1 秒上限。Clone 成功分支要求创建成功并回读实例，失败分支保留 400、500 及错误内容断言。模拟器沿用真实等待条件，覆盖通知先后顺序、未就绪、冲突、多个等待方、对象隔离、取消与超时，并保留并发延长期限和协程回收检查。未发现生产行为、安全或测试覆盖方面的阻塞问题。
+
+**低 · 非阻塞。** `pkg/cache/cachetest/cachetest.go:101–110` 在状态更新返回成功后向等待方传递入参。controller-runtime v0.25.3 的 fake client 对 `DryRunAll` 返回成功却不保存状态，传入 `WithSubResourceBody` 时还可能写入另一对象。因此等待方可能误判已就绪或错过实际状态。当前 E2B 用例均使用普通更新。此项根据源码确认，未运行这两种特殊选项的复现。建议让等待方收到通知后重读已保存的状态。
+
+复审在开发树使用 Go 1.26.3、darwin/arm64 重新验证。
+
+- 构建缓存预热后按[实现验证](#实现验证)的主包命令连续三次通过，耗时 13.719、13.896、14.032 秒，中位数 **13.896 秒**。
+- `go test -mod=readonly -race -count=1 -timeout=120s ./pkg/servers/e2b/... ./pkg/cache/cachetest` 通过。状态通知、暂停后并发 Connect、Resume 防止过期 Connect 缩短期限三个用例另以 `-race -count=20` 通过。
+- 另 9 个直接调用包按[独立实现评审](#独立实现评审)所列范围使用 `go test -mod=readonly -p=1 -count=1 -timeout=180s` 通过。变更文件的 `gofmt -l` 和 `git diff --check HEAD` 均无输出。
 
 ## 实现验证
 
