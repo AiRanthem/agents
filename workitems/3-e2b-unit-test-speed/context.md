@@ -2,13 +2,21 @@
 
 ## 实现交接
 
-Codex 于 2026-12-15 实现用户批准的[设计 v1](spec.md)。[独立实现评审](#独立实现评审)要求修改。独立设计评审和人工验收均未进行。源码在本地保留为未提交差异。
+Codex 于 2026-12-15 实现用户批准的[设计 v1](spec.md)。[独立实现评审](#独立实现评审)指出的问题已修复，待独立复审。独立设计评审和人工验收均未进行。源码在本地保留为未提交差异。
 
 - 源码为 OpenKruise Agents，开发树 `worktrees/3-e2b-unit-test-speed`，分支 `test/e2b-unit-test-speed-261215`。刷新 `upstream/master` 后核验基线与 HEAD 均为 `f6a88387a2ec5ae6f9c65c4b619ad1d3e35318ea`。相较设计调查使用的基线，`pkg/cache`、`pkg/servers/e2b` 和 `pkg/sandbox-manager/infra/sandboxcr` 没有上游差异。
 - 变更覆盖 E2B 测试与 `pkg/cache/cachetest`。Clone 使用本地 Runtime 完成挂载，并从已创建的 Sandbox 读取鉴权注解。生命周期模拟成功写入 Sandbox 状态后通知对应等待方，等待条件由现有实现判断。同步可见的 fake cache 结果直接检查。
-- 在源码开发树执行 `git diff --binary --no-ext-diff HEAD | shasum -a 256` 得到 `701bb9ba0675ed82ca8b30180f7dbceff4f8baa2e9c9172833a5ac8f41409c15`。差异包含 10 个跟踪文件，无未跟踪源码文件。
+- 在源码开发树执行 `git diff --binary --no-ext-diff HEAD | shasum -a 256` 得到 `2bb71078a92d67563552792235749a2a8d571e9ba5c223bc5d4fb2558ccc44b4`。差异包含 10 个跟踪文件，无未跟踪源码文件。
+
+## 评审修复
+
+2026-12-15，用户要求修复评审发现的问题。Codex 仅在 `CreateCheckpointAndTemplateInNamespace` 为直接查询设置 1 秒超时，生产缓存未改动。用临时 Go overlay 只将查询 ID 换为不存在的值，`TestListSnapshotsNamespaceIsolationWithSameCheckpointID` 修复前耗时 5.06 秒，修复后耗时 1.06 秒，均按预期报错。移除故障后定向测试通过。
+
+按下方主包计时命令连续三次通过，耗时 13.863、13.946、13.961 秒，中位数 **13.946 秒**。`go test -mod=readonly -race -count=1 -timeout=2m ./pkg/servers/e2b ./pkg/cache/cachetest` 通过。修复后的差异待单 agent 独立复审。
 
 ## 实现验证
+
+以下为修复前差异 `701bb9ba0675ed82ca8b30180f7dbceff4f8baa2e9c9172833a5ac8f41409c15` 的验证。
 
 本机 Go 1.26.3、darwin/arm64。预热 Go 构建缓存后，在开发树分别执行三次 `go test -mod=readonly -count=1 -json -timeout=75s ./pkg/servers/e2b`，均通过，包耗时为 13.909、13.940、15.343 秒，中位数 **13.940 秒**。同一上游基线通过一次完整主包测试，包耗时 103.279 秒。Clone 鉴权由 60.02 秒降到约 0.02 秒。
 
@@ -18,9 +26,9 @@ Codex 于 2026-12-15 实现用户批准的[设计 v1](spec.md)。[独立实现�
 
 ## 独立实现评审
 
-2026-12-15，Codex 在未参与实现或修复的独立会话中按用户指定的单 agent 模式审查设计 v1 对应的全部 10 个文件。评审前后核对的基线与差异指纹均与[实现交接](#实现交接)一致。结论为 **changes-required**。
+2026-12-15，Codex 在未参与实现或修复的独立会话中按用户指定的单 agent 模式审查设计 v1 对应的全部 10 个文件。评审基线为 `f6a88387a`，对象为[实现验证](#实现验证)中的修复前差异。结论为 **changes-required**。
 
-**中等 · Checkpoint 查找失败时的等待上限变长。** 基线的 `CreateCheckpointAndTemplateInNamespace` 用 `require.Eventually` 将检查限制在 1 秒。当前 `pkg/servers/e2b/core_test.go:958` 直接传入 `t.Context()`。如果写入的 Checkpoint 无法按 ID 查到，`pkg/cache/cache.go:375–416` 的 `GetCheckpoint` 会轮询 5 秒才返回未找到。每次失败会多等约 4 秒，未保留[设计要求的失败等待上限](spec.md#其余等待)。建议只给这次测试查询设置 1 秒的 context 超时，保留直接检查和生产缓存行为。修正后按单 agent 模式复审。
+**中等 · Checkpoint 查找失败时的等待上限变长。** 基线的 `CreateCheckpointAndTemplateInNamespace` 用 `require.Eventually` 将检查限制在 1 秒。修复前 `pkg/servers/e2b/core_test.go:958` 直接传入 `t.Context()`。如果写入的 Checkpoint 无法按 ID 查到，`pkg/cache/cache.go:375–416` 的 `GetCheckpoint` 会轮询 5 秒才返回未找到。每次失败会多等约 4 秒，未保留[设计要求的失败等待上限](spec.md#其余等待)。建议只给这次测试查询设置 1 秒的 context 超时，保留直接检查和生产缓存行为。修正后按单 agent 模式复审。
 
 静态对照了调用链和基线。另以 `go test -mod=readonly -count=1 -race -v -run '^TestCacheLookupWait$/^checkpoint$' ./pkg/cache` 验证了已有虚拟时间断言，立即可见、延迟可见和持续不可见三个场景均通过，持续不可见时为 5 秒。未修改 E2B 夹具来制造索引故障。
 
