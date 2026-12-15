@@ -2,11 +2,15 @@
 
 ## 实现交接
 
-Codex 于 2026-12-15 实现用户批准的[设计 v1](spec.md)。[独立实现评审](#独立实现评审)指出的问题已修复，[独立实现复审通过](#独立实现复审)。独立设计评审和人工验收均未进行。源码在本地保留为未提交差异。
+Codex 于 2026-12-15 实现用户批准的[设计 v1](spec.md)。[独立实现评审](#独立实现评审)指出的问题已修复，[独立实现复审通过](#独立实现复审)。独立设计评审和人工验收均未进行。源码已提交至 [PR #1398](https://github.com/openkruise/agents/pull/1398)。
 
 - 源码为 OpenKruise Agents，开发树 `worktrees/3-e2b-unit-test-speed`，分支 `test/e2b-unit-test-speed-261215`。刷新 `upstream/master` 后核验基线与 HEAD 均为 `f6a88387a2ec5ae6f9c65c4b619ad1d3e35318ea`。相较设计调查使用的基线，`pkg/cache`、`pkg/servers/e2b` 和 `pkg/sandbox-manager/infra/sandboxcr` 没有上游差异。
 - 变更覆盖 E2B 测试与 `pkg/cache/cachetest`。Clone 使用本地 Runtime 完成挂载，并从已创建的 Sandbox 读取鉴权注解。生命周期模拟成功写入 Sandbox 状态后通知对应等待方，等待条件由现有实现判断。同步可见的 fake cache 结果直接检查。
-- 在源码开发树执行 `git diff --binary --no-ext-diff HEAD | shasum -a 256` 得到 `2bb71078a92d67563552792235749a2a8d571e9ba5c223bc5d4fb2558ccc44b4`。差异包含 10 个跟踪文件，无未跟踪源码文件。
+- 提交前的 10 个跟踪文件差异 SHA-256 为 `2bb71078a92d67563552792235749a2a8d571e9ba5c223bc5d4fb2558ccc44b4`，无未跟踪源码文件。提交相对基线的差异指纹与复审一致。
+
+## 源码交付
+
+2026-12-15，按用户要求将源码提交 `7ed437b9928bcb35c274ab1183e89c60f7dfa418` 推送到 `AiRanthem/agents:test/e2b-unit-test-speed-261215`，创建指向 `openkruise/agents:master` 的普通 [PR #1398](https://github.com/openkruise/agents/pull/1398)。已回读远端分支和 PR，提交 SHA 一致，PR 开放，CI 正在运行。人工验收待确认。
 
 ## 评审修复
 
