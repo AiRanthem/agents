@@ -14,4 +14,4 @@ Qoder 的 pass 对应 [v1 审查对象](https://github.com/AiRanthem/agents/blob
 
 ## 子需求
 
-[91-e2b-create-idempotency-proposal（单独提交 proposal 评审）](../91-e2b-create-idempotency-proposal/context.md) 承接正式设计 v1 的上游文档交付。[文档 PR #1322](https://github.com/openkruise/agents/pull/1322) 关联 Issue #1129，当前 proposal 内容对应 v1。现行设计复审后再同步上游文档。
+[91-e2b-create-idempotency-proposal（单独提交 proposal 评审）](../91-e2b-create-idempotency-proposal/context.md) 的英文 proposal 已更新到正式设计 v3。用户于 2026-12-16 取消该子项，[文档 PR #1322](https://github.com/openkruise/agents/pull/1322) 已关闭且未合并。

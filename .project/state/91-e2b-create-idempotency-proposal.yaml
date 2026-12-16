@@ -1,5 +1,5 @@
 id: 91-e2b-create-idempotency-proposal
-status: awaiting_review
+status: cancelled
 development:
   status: proposal-updated
   repository: agents
@@ -13,7 +13,7 @@ development:
   evidence: workitems/91-e2b-create-idempotency-proposal/context.md
 acceptance: {status: not-performed}
 delivery:
-  status: pr-open
+  status: pr-closed
   source_pushed: true
   source_remote: airanthem
   source_commit: cbad3fd466338ad3b5e0be2f19697914ea7be1d5
@@ -21,7 +21,8 @@ delivery:
   draft: false
   merged: false
   description_updated: true
-  checked_at: '2026-12-07'
+  closed_at: '2026-12-16T06:17:38Z'
+  checked_at: '2026-12-16'
 cleanup:
   status: retained
-  reason: PR 仍开放，保留工作树供跟进。
+  reason: 按本次取消范围保留工作树和源分支。

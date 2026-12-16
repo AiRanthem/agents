@@ -1,5 +1,7 @@
 # 单独提交 proposal 评审 · 上下文
 
+2026-12-16，用户要求取消本子项并关闭 [PR #1322](https://github.com/openkruise/agents/pull/1322)。GitHub 已确认 PR 关闭，关闭时的源提交为 `cbad3fd466338ad3b5e0be2f19697914ea7be1d5`，未合并。保留文档工作树和源分支。父项 9 的上游 [Issue #1129](https://github.com/openkruise/agents/issues/1129) 仍开放。
+
 2026-12-04，用户要求给需求 9 新建子需求，用 `explain-design` 将已经完成的设计写成 proposal，先单独提交 PR 评审。
 
 文档依据为父项[正式设计 v1](https://github.com/AiRanthem/agents/blob/9037fa77c8fe1add7bb547fc88f6ecadac081abe/workitems/9-e2b-create-idempotency/spec.md)、[v1 用户批准记录](https://github.com/AiRanthem/agents/blob/9037fa77c8fe1add7bb547fc88f6ecadac081abe/workitems/9-e2b-create-idempotency/decision.md)和 [Qoder 独立设计评审](../9-e2b-create-idempotency/records/design-review.md)。[父项现行设计](../9-e2b-create-idempotency/spec.md)已修订为 v3；本子项的 proposal 已于 2026-12-07 更新为 v3。
@@ -14,7 +16,7 @@ Codex 用 `explain-design` 编写英文 proposal `docs/proposals/20261204-e2b-cr
 
 工作树 `worktrees/91-e2b-create-idempotency-proposal` 从当日刷新并核验的 `upstream/master` 创建。分支 `doc/e2b-create-idempotency-proposal-261204` 已推送到 `AiRanthem/agents` 并设置跟踪，远端分支与上述审查提交一致。
 
-[PR #1322](https://github.com/openkruise/agents/pull/1322) 已提交至 `openkruise/agents:master`，仅包含该英文 proposal，关联 Issue #1129。截至 2026-12-04，PR 开放并等待上游维护者评审。保留工作树供跟进。
+[PR #1322](https://github.com/openkruise/agents/pull/1322) 于 2026-12-04 提交至 `openkruise/agents:master`，仅包含该英文 proposal，关联 Issue #1129。
 
 ## v3 更新
 
