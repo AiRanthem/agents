@@ -16,14 +16,15 @@ documents:
   decision: decision.md
 design:
   file: spec.md
-  version: 3
-  state: implementable
+  version: 4
+  state: review-pending
   authors: [用户, Codex]
-  spec_sha256: 37035f2c7b0350060bda552ddffe3d9ab4820220236da3b3cf9b6e258cf97ff1
+  spec_sha256: 9b79abe31243f5c3b2fd50eac1e63a3c2d7637bbccc7a25052bfe1a6bf1a8218
   requirement_sha256: fb16c9a811132d84cf54d9a50b73a156bd9f4e6cf536ae5ae80641b562ae4ef5
-  source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
-  user_approval: {status: approved, source: decision.md, approved_at: '2026-12-07'}
-  review:
+  source_baseline: ee698860865b8ffb9cf0b439d5efe9fd78886c47
+  user_approval: {status: approved, source: decision.md, approved_at: '2026-12-16'}
+  review: {status: pending, version: 4}
+  previous_review:
     status: passed
     version: 3
     reviewer: Qoder
@@ -34,17 +35,4 @@ design:
     requirement_sha256: fb16c9a811132d84cf54d9a50b73a156bd9f4e6cf536ae5ae80641b562ae4ef5
     source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
     report: records/design-review-v3.md
-  previous_review:
-    status: changes-required
-    version: 2
-    reviewer: lease_v2_review
-    model: gpt-6.2-astra
-    reasoning_effort: xhigh
-    independent: true
-    reviewed_at: '2026-12-07'
-    project_candidate: 9e8029e8fa57b621b97c880cbcb79dd779e913ff
-    spec_sha256: 26260325474cf3366ba2e8c832a2f8da1010af30630453b5d63770226c91da4b
-    requirement_sha256: 9b5f7016cc7193a6b50d638be9aab57bdfc01d8973be143cb294f3401896d03f
-    source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
-    report: records/design-review-v2.md
-  next_action: address-implementation-review
+  next_action: clarify-cross-replica-progress

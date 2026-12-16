@@ -1,9 +1,9 @@
 ---
-design_version: 3
+design_version: 4
 design_status: review-pending
 ---
 
-# E2B Sandbox 创建幂等 · 正式设计 v3
+# E2B Sandbox 创建幂等 · 正式设计 v4
 
 ## 目标
 
@@ -35,6 +35,10 @@ Manager 先查 informer。缓存中的原文相符且记录有效时，处理该
 ## Sandbox 交付完成
 
 Manager 发起新交付时计算本次创建的待交付截止时间，同时遵守调用方取消及更短的显式创建超时。现有绑定或创建写入一并标记待交付并保存截止时间，带 key 时附上本轮 Lease UID。所有新 Claim 和 Clone 都用这个边界，包括不带 key 的请求。已交付的存量实例沿用原有识别规则。Sandbox Controller 的生命周期状态仍用于判断当前运行健康。
+
+启用 `--sandbox-label-selector` 时，Claim 和 Clone 写入后的待交付和已交付实例都必须匹配本部署的筛选条件。若最终标签不匹配，在配额准入和 Sandbox 绑定或创建写入前返回 400，不放宽缓存隔离。带 key 时仍沿用原有 Lease 占用规则。
+
+**升级影响**　此限制也适用于无 key 请求。升级前需核对旧调用的标签。例如部署只管理 `env=prod` 时，热领取不得把标签改为 `env=dev`。Clone 不自动继承来源的普通标签，若缺少该标签，需在创建请求的 metadata 中提供 `"label:env": "prod"`。未启用筛选的部署不增加这一限制。
 
 同一轮沿用现有的分配、配额准入、内部重试和失败清理。只有最终成功交付的 Sandbox 才写完成记录。Manager 等所有必要步骤成功后，由 sandboxcr 在同一个 Sandbox 上追加一次有身份前提的写入，将待交付改为已交付，并保留原 Lease UID。该写入须匹配同一个 Sandbox UID 和本次待交付状态，且对象尚未进入删除。只有确认完成记录已提交，首次请求才能返回 201。失败的内部尝试 A 即使已就绪或保留作诊断，也缺少完成记录。成功交付 B 后，同 key 重试才能按 B 重建结果。 [Claim 后处理](https://github.com/openkruise/agents/blob/e607a483c021fbb2ae4249743f13c07065a0a10f/pkg/lifecycle/claim/engine.go#L415-L519) · [内部重试用例](https://github.com/openkruise/agents/blob/e607a483c021fbb2ae4249743f13c07065a0a10f/pkg/sandbox-manager/infra/sandboxcr/claim_test.go#L2474-L2496)
 
@@ -69,6 +73,7 @@ Manager 复用现有主副本选举运行回收循环。失去主身份时停止
 
 ## 验收场景
 
+- 启用标签筛选后，热领取覆盖筛选标签和 Clone 缺少必需标签均在写入 Sandbox 前返回 400，包括不带 key 的请求。匹配筛选条件的创建仍能按轮次找回，未交付实例仍可到期回收。
 - 两个副本同时收到同 group、同 key 的请求，只启动一轮创建。重试经过别名仍能查到同一轮。不同 group 可独立使用相同 key；同 group 换 API key ID 得到 403，原调用方换创建参数得到 409。
 - 暂停首次请求的初始化、挂载或网络策略创建。同 key 重试在 75 秒内得到 409，过界仍未知时得到 422。List 尚无这台新 Sandbox，已知 ID 的 Connect 尚未成功且未更改超时。放行后两次请求返回同一个已交付 Sandbox。首个 HTTP 响应延迟时，重试可先收到这一成功结果。
 - A 清理或保留时，B 尚未完成，重试得到 409 或 422。B 完成且取得所需凭据后应得到完整 201。B 随后被删除时，再次用原 key 查询仍得到 409 或 422。

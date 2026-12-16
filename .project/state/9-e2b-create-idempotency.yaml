@@ -1,13 +1,15 @@
 id: 9-e2b-create-idempotency
 status: developing
 design:
-  version: 3
-  state: implementable
+  version: 4
+  state: review-pending
   user_approved: true
+  source_baseline: ee698860865b8ffb9cf0b439d5efe9fd78886c47
   approval_source: workitems/9-e2b-create-idempotency/decision.md
-  spec_sha256: 37035f2c7b0350060bda552ddffe3d9ab4820220236da3b3cf9b6e258cf97ff1
+  spec_sha256: 9b79abe31243f5c3b2fd50eac1e63a3c2d7637bbccc7a25052bfe1a6bf1a8218
   requirement_sha256: fb16c9a811132d84cf54d9a50b73a156bd9f4e6cf536ae5ae80641b562ae4ef5
-  independent_review:
+  independent_review: {status: pending, version: 4}
+  previous_independent_review:
     status: passed
     version: 3
     reviewer: Qoder
@@ -18,21 +20,7 @@ design:
     requirement_sha256: fb16c9a811132d84cf54d9a50b73a156bd9f4e6cf536ae5ae80641b562ae4ef5
     source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
     report: workitems/9-e2b-create-idempotency/records/design-review-v3.md
-  previous_independent_review:
-    version: 2
-    status: changes-required
-    reviewer: lease_v2_review
-    model: gpt-6.2-astra
-    reasoning_effort: xhigh
-    independent: true
-    reviewed_at: '2026-12-07'
-    project_candidate: 9e8029e8fa57b621b97c880cbcb79dd779e913ff
-    spec_sha256: 26260325474cf3366ba2e8c832a2f8da1010af30630453b5d63770226c91da4b
-    requirement_sha256: 9b5f7016cc7193a6b50d638be9aab57bdfc01d8973be143cb294f3401896d03f
-    source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
-    report: workitems/9-e2b-create-idempotency/records/design-review-v2.md
-  source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
-  next_action: address-implementation-review
+  next_action: clarify-cross-replica-progress
 development:
   status: implemented
   repository: agents
@@ -40,23 +28,23 @@ development:
   worktree: worktrees/9-e2b-create-idempotency
   baseline_commit: ee698860865b8ffb9cf0b439d5efe9fd78886c47
   implementation_commit: null
-  worktree_content_sha256: baf31c5a3a36ecd458d356dc16ca7f75defefe989d9be63c2229ae4ea7bd9f00
+  worktree_content_sha256: 683fd84ee9c19fefe8375dc43e68f96cc8e4acf526212282d8c7e573c0a77a30
   evidence: workitems/9-e2b-create-idempotency/context.md
   verification: local-tests-passed-baseline-lint-findings
   independent_review: changes-required
   review:
     status: changes-required
     mode: single-agent
-    design_version: 3
+    design_version: 4
     reviewed_at: '2026-12-16'
-    reviewer: /root/astra_review
-    model: gpt-6.3-astra
+    reviewer: /root/sol_review_6
+    model: gpt-6.2-sol
     reasoning_effort: xhigh
     independent: true
     baseline_commit: ee698860865b8ffb9cf0b439d5efe9fd78886c47
-    worktree_content_sha256: baf31c5a3a36ecd458d356dc16ca7f75defefe989d9be63c2229ae4ea7bd9f00
-    findings: {high: 2, medium: 1, low: 1}
-    report: workitems/9-e2b-create-idempotency/records/implementation-review-v3-1.md
+    worktree_content_sha256: 89ca63db6ab4c98fc526cadee3449a64a2a815eb36b2704f7e9e90615d964f8b
+    findings: {high: 1, medium: 1}
+    report: workitems/9-e2b-create-idempotency/records/implementation-review-v4-5.md
 acceptance: {status: not-performed}
 delivery: {status: not-started}
 upstream_issue:

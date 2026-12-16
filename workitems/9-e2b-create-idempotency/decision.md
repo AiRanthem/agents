@@ -2,7 +2,9 @@
 
 ## 当前决定
 
-2026-12-07，用户收到包括 30 分钟待交付期限在内的整案摘要后回复“批准”。批准对象为[正式设计 v3](spec.md)，作者为用户与 Codex。
+2026-12-07，用户收到包括 30 分钟待交付期限在内的整案摘要后回复“批准”。批准对象为[正式设计 v3](https://github.com/AiRanthem/agents/blob/b425d57f2bce71c10c04f5a5af99dbad6376191d/workitems/9-e2b-create-idempotency/spec.md)，作者为用户与 Codex。
+
+2026-12-16，用户在得知旧请求（包括无 key 的 Clone）可能受影响后，明确选择“接受 400，保留筛选隔离，并明确升级说明（推荐）”。[正式设计 v4](spec.md) 在 v3 基础上补充该兼容性决定。启用 Sandbox 标签筛选时，最终标签会使待交付或已交付实例脱离管理范围的 Claim 和 Clone，在绑定或创建 Sandbox 前拒绝。其余决定沿用 v3。
 
 - 通用创建幂等留在 Manager。Lease 按 `(group, key)` 命名，E2B 使用规范 team 作为 group。沿用完整摘要、原文校验、`AlreadyExists` 后的按名直读和确认撞名后的换 key 提示。
 - 每个成功的新 Claim 和 Clone 多一次 Sandbox 完成写入，包括不带 key 的请求。完成记录供幂等成功重试和 E2B List、Describe、Connect 判断是否已交付。首次创建必要步骤完成后才能返回 201，HTTP 回包各自发送。网络策略编排下沉到 Manager 单独交付，是启用该交付边界的前置条件。
