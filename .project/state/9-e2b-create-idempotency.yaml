@@ -1,14 +1,14 @@
 id: 9-e2b-create-idempotency
 status: developing
 design:
-  version: 4
+  version: 5
   state: review-pending
   user_approved: true
   source_baseline: ee698860865b8ffb9cf0b439d5efe9fd78886c47
   approval_source: workitems/9-e2b-create-idempotency/decision.md
-  spec_sha256: 9b79abe31243f5c3b2fd50eac1e63a3c2d7637bbccc7a25052bfe1a6bf1a8218
+  spec_sha256: 5785a8e53d524df2ba342e2f3d2410b4290ad5b1fa0cf5a3fed469672f45e9f2
   requirement_sha256: fb16c9a811132d84cf54d9a50b73a156bd9f4e6cf536ae5ae80641b562ae4ef5
-  independent_review: {status: pending, version: 4}
+  independent_review: {status: pending, version: 5}
   previous_independent_review:
     status: passed
     version: 3
@@ -20,7 +20,7 @@ design:
     requirement_sha256: fb16c9a811132d84cf54d9a50b73a156bd9f4e6cf536ae5ae80641b562ae4ef5
     source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
     report: workitems/9-e2b-create-idempotency/records/design-review-v3.md
-  next_action: clarify-cross-replica-progress
+  next_action: await-user-direction
 development:
   status: implemented
   repository: agents
@@ -28,23 +28,24 @@ development:
   worktree: worktrees/9-e2b-create-idempotency
   baseline_commit: ee698860865b8ffb9cf0b439d5efe9fd78886c47
   implementation_commit: null
-  worktree_content_sha256: 683fd84ee9c19fefe8375dc43e68f96cc8e4acf526212282d8c7e573c0a77a30
+  worktree_content_sha256: ea22314be5951ce26d29d9cfb802e7502b9ad9a9e134d25760ec2a2fee98c5fa
   evidence: workitems/9-e2b-create-idempotency/context.md
   verification: local-tests-passed-baseline-lint-findings
-  independent_review: changes-required
+  independent_review: fixed-not-rereviewed
   review:
     status: changes-required
     mode: single-agent
-    design_version: 4
+    design_version: 5
     reviewed_at: '2026-12-16'
-    reviewer: /root/sol_review_6
+    reviewer: /root/sol_review_8
     model: gpt-6.2-sol
     reasoning_effort: xhigh
     independent: true
     baseline_commit: ee698860865b8ffb9cf0b439d5efe9fd78886c47
-    worktree_content_sha256: 89ca63db6ab4c98fc526cadee3449a64a2a815eb36b2704f7e9e90615d964f8b
-    findings: {high: 1, medium: 1}
-    report: workitems/9-e2b-create-idempotency/records/implementation-review-v4-5.md
+    worktree_content_sha256: 83fc0d9e21d55e0ff7a96add060d7d19dcedb19bd74487b53142b31573d1336d
+    findings: {high: 1, medium: 3, low: 1}
+    report: workitems/9-e2b-create-idempotency/records/implementation-review-v5-2.md
+    follow_up: fixed-and-verified-stop-after-fixes-by-user-request
 acceptance: {status: not-performed}
 delivery: {status: not-started}
 upstream_issue:

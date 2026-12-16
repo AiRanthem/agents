@@ -4,7 +4,7 @@
 
 ## 审查对象与范围
 
-[需求](../requirement.md) SHA-256 为 `fb16c9a811132d84cf54d9a50b73a156bd9f4e6cf536ae5ae80641b562ae4ef5`，[v4 设计](../spec.md) 为 `9b79abe31243f5c3b2fd50eac1e63a3c2d7637bbccc7a25052bfe1a6bf1a8218`。源码目录为 `worktrees/9-e2b-create-idempotency`，基线和 HEAD 均为 `ee698860865b8ffb9cf0b439d5efe9fd78886c47`，暂存为空，38 个修改和 12 个新文件，内容指纹为 `a358885826c1fc396b347b98210fc93dc44461a811539c660ec8386b208192d6`。计算命令见[上下文](../context.md)。
+[需求](../requirement.md) SHA-256 为 `fb16c9a811132d84cf54d9a50b73a156bd9f4e6cf536ae5ae80641b562ae4ef5`，[v4 设计](https://github.com/AiRanthem/agents/blob/7d7b783d26a3d7e8fbdeb90660c58021a9f913c9/workitems/9-e2b-create-idempotency/spec.md) 为 `9b79abe31243f5c3b2fd50eac1e63a3c2d7637bbccc7a25052bfe1a6bf1a8218`。源码目录为 `worktrees/9-e2b-create-idempotency`，基线和 HEAD 均为 `ee698860865b8ffb9cf0b439d5efe9fd78886c47`，暂存为空，38 个修改和 12 个新文件，内容指纹为 `a358885826c1fc396b347b98210fc93dc44461a811539c660ec8386b208192d6`。计算命令见[上下文](../context.md)。
 
 审查者检查全量改动、生命周期及异常、日志与权限、配置、分层、升级和测试断言，核对[上游接口](https://github.com/e2b-dev/E2B/blob/main/spec/openapi.yml)中的 Header、error_code、409 和 422。v4 的标签筛选及 400 规则符合[用户决定](../decision.md)。网络策略已由基线 Manager 编排。保留期内只查询该轮、按当前状态重建成功结果属于批准的兼容性差异。以上判断仅用于实现评审，v4 单独设计评审仍待进行。
 

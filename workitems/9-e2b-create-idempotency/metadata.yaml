@@ -16,14 +16,14 @@ documents:
   decision: decision.md
 design:
   file: spec.md
-  version: 4
+  version: 5
   state: review-pending
   authors: [用户, Codex]
-  spec_sha256: 9b79abe31243f5c3b2fd50eac1e63a3c2d7637bbccc7a25052bfe1a6bf1a8218
+  spec_sha256: 5785a8e53d524df2ba342e2f3d2410b4290ad5b1fa0cf5a3fed469672f45e9f2
   requirement_sha256: fb16c9a811132d84cf54d9a50b73a156bd9f4e6cf536ae5ae80641b562ae4ef5
   source_baseline: ee698860865b8ffb9cf0b439d5efe9fd78886c47
   user_approval: {status: approved, source: decision.md, approved_at: '2026-12-16'}
-  review: {status: pending, version: 4}
+  review: {status: pending, version: 5}
   previous_review:
     status: passed
     version: 3
@@ -35,4 +35,4 @@ design:
     requirement_sha256: fb16c9a811132d84cf54d9a50b73a156bd9f4e6cf536ae5ae80641b562ae4ef5
     source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
     report: records/design-review-v3.md
-  next_action: clarify-cross-replica-progress
+  next_action: await-user-direction

@@ -2,25 +2,28 @@
 
 2026-12-07，用户批准[正式设计 v3](https://github.com/AiRanthem/agents/blob/b425d57f2bce71c10c04f5a5af99dbad6376191d/workitems/9-e2b-create-idempotency/spec.md)。Manager 继续以 Lease 裁决创建占用，所有新交付增加一次 Sandbox 完成写入，默认 30 分钟回收待交付实例。[决定](decision.md)记录批准来源。Qoder 在同日独立只读会话中完成 v3 评审，结论为 pass，见 [v3 审查报告](records/design-review-v3.md)；用户随后授权登记为可实现状态。
 
-## 2026-12-16 v4 实现交接
+## 2026-12-16 v5 实现交接
 
-基线与 HEAD 为 `ee698860865b8ffb9cf0b439d5efe9fd78886c47`，工作树 `worktrees/9-e2b-create-idempotency`，分支 `feat/e2b-create-idempotency-261216`。46 个已跟踪修改和 13 个新文件，指纹 `683fd84ee9c19fefe8375dc43e68f96cc8e4acf526212282d8c7e573c0a77a30`。源码未暂存、未提交或推送。升级时除下方 Lease 命名空间和 RBAC 外，启用 `--sandbox-label-selector` 的部署需要预先检查标签。无 key 的 Claim、Clone 也必须匹配，详见[用户决定](decision.md)。
+基线与 HEAD 均为 `ee698860865b8ffb9cf0b439d5efe9fd78886c47`，工作树 `worktrees/9-e2b-create-idempotency`，分支 `feat/e2b-create-idempotency-261216`。48 个已跟踪修改和 13 个新文件，指纹 `ea22314be5951ce26d29d9cfb802e7502b9ad9a9e134d25760ec2a2fee98c5fa`。源码未暂存、未提交或推送。部署前需准备下方 Lease 命名空间和 RBAC。启用 `--sandbox-label-selector` 的部署需检查请求标签，包括无 key 的 Claim 和 Clone。v5 统一按 Lease 年龄解释暂无可返回结果的重试，详见[用户决定](decision.md)和[当前设计](spec.md)。
 
-主代理在该源码目录核验 `git diff --check`、变更文件 gofmt、`go build ./...` 和 `go vet ./...`，均通过。golangci-lint 2.13.2 扫描下列常规测试的包，仍报基线 10 条告警，无新增。在第六轮 Sol 评审快照 `89ca63db` 上，12 个有测试的包及 6 包定向竞态检测通过，inlinepolicy 解码由调用方测试覆盖。常规包测试启动后补齐了 `claim_test.go` 的一个冷启动用例输入，随后在该评审快照上单独复跑该用例通过。修正显式 null 规则后，在当前快照上重跑了 sandboxcr 和 E2B 两包常规测试、构建、vet、lint 及格式检查。两包通过，lint 仍有相同的 10 条告警。两个 envtest 用例分别验证了真实 Lease API 下两份独立缓存的重试，以及实际 Sandbox CRD 在标签筛选下的轮次查询和回收。前者使用模拟 Sandbox 和网络策略后端，后者使用真实 Sandbox informer。尚未在业务集群验证双副本完整链路、初始化及挂载阻塞、滚动升级、时钟偏差和 RBAC，未人工验收。
+用户要求第八轮 Sol 评审为最后一轮，按要求修复后停止。末轮结论为需要修改，主代理已处理并本地验证。修正后的快照未再独立复审，v5 未单独进行设计评审，尚未人工验收或交付。普通缓存延迟和等待就绪统一按 75 秒规则处理。后端不可用仍返回 503。
+
+主代理在该源码目录核验 `git diff --check`、变更文件 gofmt、`go build ./...` 和 `go vet ./...`，均通过。相关 12 包常规测试通过，inlinepolicy 和 consts 无独立测试文件（68693，1ed328，指纹 `ce493aa2`）。随后统一 `claimedSandboxLookup.staleReason` 的方法接收者类型。最终快照通过 8 包定向竞态检测（4754，f61f4b）、构建和 vet，golangci-lint 2.13.2 退出 1，保留基线的 10 条告警，未新增（12771，2bc16d）。
+
+两个 envtest 用例分别验证真实 Lease API 下两份独立缓存的重试，以及实际 Sandbox CRD 在标签筛选下的轮次查询和回收。前者使用模拟 Sandbox 和网络策略后端，后者使用真实 Sandbox informer。尚未在业务集群验证双副本完整链路、初始化及挂载阻塞、滚动升级、时钟偏差和 RBAC，未人工验收。
 
 ```sh
 export KUBEBUILDER_ASSETS="$HOME/Library/Application Support/io.kubebuilder.envtest/k8s/1.35.0-darwin-arm64"
-go test -p 1 -count=1 ./cmd/sandbox-manager ./pkg/cache ./pkg/lifecycle/claim ./pkg/sandbox-manager ./pkg/sandbox-manager/config ./pkg/sandbox-manager/errors ./pkg/sandbox-manager/infra ./pkg/sandbox-manager/infra/sandboxcr ./pkg/proxy ./pkg/servers/web ./pkg/servers/e2b ./pkg/sandboxroute ./pkg/inlinepolicy
-go test -p 1 -race -count=1 -run '^Test(NewSandboxWaitReadyTask.*|RepeatedPeerDeleteDoesNotExtendRecoveryFence|Store.*|RefreshDeletionForNewerObservationOfSameUID|NewServeMuxRefresh|RecoverCreate.*|CreateLease.*|ReapPendingDelivery|SandboxDelivery.*|CreateIdempotencyAcrossReplicas)$' ./pkg/sandbox-manager ./pkg/sandbox-manager/infra/sandboxcr ./pkg/servers/e2b ./pkg/proxy ./pkg/cache ./pkg/sandboxroute
-go test -p 1 -count=1 -run '^TestInfra_ClaimSandbox$/^create_on_no_stock_with_inplace_update$' -v ./pkg/sandbox-manager/infra/sandboxcr
-go test -p 1 -count=1 ./pkg/sandbox-manager/infra/sandboxcr ./pkg/servers/e2b
+go test -p 1 -count=1 ./cmd/sandbox-manager ./pkg/cache ./pkg/lifecycle/claim ./pkg/sandbox-manager ./pkg/sandbox-manager/config ./pkg/sandbox-manager/errors ./pkg/sandbox-manager/infra ./pkg/sandbox-manager/infra/sandboxcr ./pkg/proxy ./pkg/servers/web ./pkg/servers/e2b ./pkg/sandboxroute ./pkg/inlinepolicy ./pkg/sandbox-manager/consts
+go test -p 1 -race -count=1 -run '^Test(DeleteSandbox.*|Infra_ClaimSandbox|Infra_CloneSandbox|Infra_GetSandbox.*|ManagerClientLogBodies|CreateRequestDigest|CreateReservationErrors|ConnectCannotAdoptPendingReplacement|NewDeliveryProvisioningVisibility|RetryWriteRejectsReplacementAfterConflict|InfraIssueTrafficAccessToken.*|ReloadCreateTiming|NewSandboxWaitReadyTask.*|RepeatedPeerDeleteDoesNotExtendRecoveryFence|Store.*|RefreshDeletionForNewerObservationOfSameUID|NewServeMuxRefresh|RecoverCreate.*|CreateLease.*|ReapPendingDelivery|SandboxDelivery.*|CreateIdempotencyAcrossReplicas)$' ./pkg/sandbox-manager ./pkg/sandbox-manager/infra/sandboxcr ./pkg/servers/e2b ./pkg/proxy ./pkg/cache ./pkg/sandboxroute ./cmd/sandbox-manager ./pkg/lifecycle/claim
+bin/golangci-lint run ./cmd/sandbox-manager ./pkg/cache ./pkg/lifecycle/claim ./pkg/sandbox-manager ./pkg/sandbox-manager/config ./pkg/sandbox-manager/errors ./pkg/sandbox-manager/infra ./pkg/sandbox-manager/infra/sandboxcr ./pkg/proxy ./pkg/servers/web ./pkg/servers/e2b ./pkg/sandboxroute ./pkg/inlinepolicy ./pkg/sandbox-manager/consts
 ```
 
 ## 2026-12-16 独立实现评审
 
 用户指定一名 Astra 以 xhigh 独立评审。GPT-6.3 Astra（`/root/astra_review`）在干净上下文审查下方交接快照，结论为[需要修改](records/implementation-review-v3-1.md)。两项高严重性问题涉及 Connect 初查后同名替换和标签筛选下的交付恢复与回收。另有一项中严重性的内联 JSON 摘要问题和一项低严重性的错误诊断建议。四项均采纳。主代理新增回归用例，修正前复现了 Connect 改写替代实例、出界标签被接受和等价 JSON 摘要不同。修正后，刷新和重试写入绑定原 UID，网络更新保留原有未找到错误；内联策略只在摘要计算时规范化；交付失败按脱敏原因分类。相关回归、网络更新、冲突后替换及错误脱敏检查均通过。
 
-用户要求每轮由一名 GPT-6.2 Sol 以 xhigh 在独立上下文完整审查，主代理按 `receiving-code-review` 核实并修正。[第一轮 Sol 评审](records/implementation-review-v3-2.md)要求修改，目标指纹为 `91eab3e6a810725f8e564d3a6b5edbfbd23d2340215eb51521caa9f4293029d4`。四项均采纳。用户明确接受筛选范围外请求返回 400，已更新[设计 v4](spec.md)及升级说明。其余三项已修正，覆盖 JWT 签发前删除和替换的 75 秒边界、缓存延迟一秒后的完成写入、两个时长配置独立更新。
+用户要求每轮由一名 GPT-6.2 Sol 以 xhigh 在独立上下文完整审查，主代理按 `receiving-code-review` 核实并修正。[第一轮 Sol 评审](records/implementation-review-v3-2.md)要求修改，目标指纹为 `91eab3e6a810725f8e564d3a6b5edbfbd23d2340215eb51521caa9f4293029d4`。四项均采纳。用户明确接受筛选范围外请求返回 400，已更新[设计 v4](https://github.com/AiRanthem/agents/blob/7d7b783d26a3d7e8fbdeb90660c58021a9f913c9/workitems/9-e2b-create-idempotency/spec.md)及升级说明。其余三项已修正，覆盖 JWT 签发前删除和替换的 75 秒边界、缓存延迟一秒后的完成写入、两个时长配置独立更新。
 
 [第二轮 Sol 评审](records/implementation-review-v4-1.md)对 v4 提出 3 高、3 中和 1 低，均采纳。主代理补上客户端日志脱敏、策略摘要和长度限制、已删除实例的重试判定、存储操作超时与筛选测试，收窄 Clone 接口。用户批准的 400 行为保留。v4 尚未单独开展独立设计评审。
 
@@ -28,9 +31,13 @@ go test -p 1 -count=1 ./pkg/sandbox-manager/infra/sandboxcr ./pkg/servers/e2b
 
 [第四轮 Sol 评审](records/implementation-review-v4-3.md)后，主代理复现并修正了超过 75 秒仍有就绪等待证据时的响应和已收到删除通知的副本重放问题。用 HTTP 路由接收端模拟对端删除。保留导出的单次 Clone 兼容入口，筛选部署走 Infra 实例方法。源码 proposal 已说明 E2E 编排也需要预置 Lease 命名空间和权限，该编排按仓库约定另行处理。
 
-[第五轮 Sol 审查](records/implementation-review-v4-4.md)在形成发现后接触了历史结论，仅用于源码修复。主代理复现并修正了新版规格观察与实际就绪等待的差异、JWT 复核后返回旧信息、重复删除通知延长 UID 保留期限三项问题。等待要求随绑定写入，随交付完成清除，不增加写入次数。
+[第五轮 Sol 审查](records/implementation-review-v4-4.md)在形成发现后接触了历史结论，仅用于源码修复。主代理复现并修正了新版规格观察与实际就绪等待的差异、JWT 复核后返回旧信息、重复删除通知延长 UID 保留期限三项问题。当时采用的等待标记已随 v5 简化移除。
 
-[第六轮 Sol 独立评审](records/implementation-review-v4-5.md)提出 1 高、1 中。显式 null 安全规则与缺省值混同已复现并修正。尚待决定原请求存活证据的口径。其他副本只能看到未就绪的实例和绑定时的等待要求，无法区分真实等待和进程退出遗留。当前实现可能在 75 秒后仍答 409，直至总交付截止时间。建议只有能确认原请求仍活跃时才继续答 409，缺少活跃证据时答 422，保留 Lease。确认后继续修正并用全新上下文的单名 Sol xhigh 完整复审。
+[第六轮 Sol 独立评审](records/implementation-review-v4-5.md)提出 1 高、1 中。显式 null 安全规则与缺省值混同已复现并修正。等待标记无法区分真实等待和进程退出遗留，用户决定简化。v5 删除了 v4 的就绪等待标记与进度推断逻辑。只要原调用方与参数匹配、查询正常却暂无可返回的结果，未满 75 秒答 409，满 75 秒起答 422，保留 Lease。首次创建照常执行，之后仍能查询成功交付的结果。新增测试在修改前复现了等待就绪及交付后暂不可用两种场景越过阈值仍返回 409，修改后均通过。
+
+[第七轮 Sol 独立评审](records/implementation-review-v5-1.md)提出 2 高、1 中。主代理已复现并修正启动中的待交付实例无法删除、调低创建超时上限影响已有轮次查询、已知缓存落后仍返回旧状态三项问题。新建请求仍受当前上限约束。带 key 的新轮次在占用后因超过上限返回 400 时保留 Lease。该轮修正中把已知缓存延迟归为 503，已在末轮按 v5 更正。
+
+[第八轮 Sol 独立评审](records/implementation-review-v5-2.md)针对 `83fc0d9e`，提出 1 高、3 中和 1 低。主代理复现并修正前四项，正常同步延迟按 409／422 分流，重试签发 JWT 前后只查 Sandbox 缓存，空网络参数与省略等价，调试日志遮蔽完整 Lease 名称。已有 Infra 实例的单次 Clone 测试改用生产方法，原导出函数按已发布的 Go 接口保留。
 
 ## 2026-12-16 v3 初始实现交接
 
