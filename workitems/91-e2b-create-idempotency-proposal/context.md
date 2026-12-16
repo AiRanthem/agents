@@ -1,6 +1,8 @@
 # 单独提交 proposal 评审 · 上下文
 
-2026-12-16，用户要求取消本子项并关闭 [PR #1322](https://github.com/openkruise/agents/pull/1322)。GitHub 已确认 PR 关闭，关闭时的源提交为 `cbad3fd466338ad3b5e0be2f19697914ea7be1d5`，未合并。保留文档工作树和源分支。父项 9 的上游 [Issue #1129](https://github.com/openkruise/agents/issues/1129) 仍开放。
+2026-12-16，用户要求取消本子项并关闭 [PR #1322](https://github.com/openkruise/agents/pull/1322)。GitHub 已确认 PR 关闭且未合并。父项 9 的上游 [Issue #1129](https://github.com/openkruise/agents/issues/1129) 仍开放。
+
+同日，按用户要求移除工作树 `worktrees/91-e2b-create-idempotency-proposal` 和本地分支 `doc/e2b-create-idempotency-proposal-261204`。清理前确认工作树无未提交改动，清理后确认目录、Git 工作树登记和本地分支均已移除。远端 `git@github.com:AiRanthem/agents.git` 的 `refs/heads/doc/e2b-create-idempotency-proposal-261204` 已回读，仍指向 PR 关闭时的源提交 `cbad3fd466338ad3b5e0be2f19697914ea7be1d5`，可从该引用恢复。
 
 2026-12-04，用户要求给需求 9 新建子需求，用 `explain-design` 将已经完成的设计写成 proposal，先单独提交 PR 评审。
 

@@ -24,5 +24,11 @@ delivery:
   closed_at: '2026-12-16T06:17:38Z'
   checked_at: '2026-12-16'
 cleanup:
-  status: retained
-  reason: 按本次取消范围保留工作树和源分支。
+  status: removed
+  recorded_at: '2026-12-16'
+  worktree: worktrees/91-e2b-create-idempotency-proposal
+  removed_local_ref: refs/heads/doc/e2b-create-idempotency-proposal-261204
+  recovery_url: git@github.com:AiRanthem/agents.git
+  recovery_ref: refs/heads/doc/e2b-create-idempotency-proposal-261204
+  recovery_commit: cbad3fd466338ad3b5e0be2f19697914ea7be1d5
+  evidence: workitems/91-e2b-create-idempotency-proposal/context.md
