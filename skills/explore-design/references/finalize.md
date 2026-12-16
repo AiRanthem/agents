@@ -1,4 +1,4 @@
-# Completeness and approval
+# Completeness and handoff
 
 ## Define observable Why and What
 
@@ -18,14 +18,8 @@ State the complete design in ordinary language with rationale, non-goals and acc
 
 ## Self-check
 
-Assess the design directly against the shared [implementable criteria](../../independent-review/references/implementable-gate.md). The first formal check covers the whole design. For local revisions, reuse checks whose evidence and assumptions still hold, and recheck the changed behavior, affected guarantees and interactions with callers and dependencies. Broaden the check when the impact cannot be bounded or earlier coverage is missing or invalidated.
+Use the shared [implementable criteria](../../independent-review/references/implementable-gate.md) to challenge the complete proposal. Simplify safeguards and abstractions made redundant by later decisions. For revisions, recheck changed behavior and affected guarantees, retaining valid evidence. Finalize only when the intended outcome is clear enough to implement and no blocker or essential gap remains.
 
-Revisit the original requirements and intended outcome using the [discussion lenses](discussion.md). Trace representative success and consequential failure scenarios through the affected flow. Try to find a counterexample to each critical guarantee in scope and check it against primary evidence and existing safeguards. Use the shared criteria to check for both missing behavior and avoidable complexity, and distinguish blockers from Low improvements, baseline warnings and implementation choices.
+## Handoff
 
-Resolve blockers within the agreed scope and recheck the affected behavior after each substantive change. If essential evidence or a user-owned decision is missing, state what is missing and continue unaffected work. Finalize only when the consequential Why/What is clear enough to implement and no blocking problem or essential evidence gap remains. Low improvements and baseline warnings may remain.
-
-## Approval
-
-For ordinary standalone execution, settle the destination under the [path rules](design-document.md#confirm-the-path) with the design. Keep read-only planning free of path proposals.
-
-Ask for approval with a brief, self-contained summary. Lead with the outcome in the user’s terms, then give only the observable behavior and tradeoffs they need to judge whether the design meets their requirements. Use short bullets if helpful. Ask whether they approve the whole design. If they request changes, resume discussion and seek approval of the revised design when ready.
+Summarize the outcome, observable behavior and significant tradeoffs in the user's terms. For a requested checkpoint, identify exactly what needs agreement. Once settled, continue to the requested result.

@@ -1,11 +1,13 @@
 # Design review
 
-Read the original requirements and relevant entry points first. Identify observable promises, constraints and consequential failure cases before reading the proposal's rationale. Then assess the complete candidate against that evidence and the [implementable criteria](implementable-gate.md). Include the actual approval state, language, candidate identity and comparison baseline. A conversational contract can be assessed without a file or formal status.
+Read the original request and relevant entry points before the proposal's rationale. Separate the user's goal from the requirements and decisions chosen to achieve it. Assess the complete candidate against the [implementable criteria](implementable-gate.md). Include the actual approval state, language, candidate identity and comparison baseline. A conversational contract can be assessed without a file or formal status.
+
+Challenge even an approved requirement or decision when evidence undermines its premise. Show the counterexample or avoidable cost, trace it to the choice and recommend the smallest effective correction. A design that demonstrably defeats the agreed goal requires changes even if it follows the decision exactly. Respect informed tradeoffs unless new evidence invalidates them. The user decides whether to change the contract.
 
 - For a managed item, follow [project review](design-project.md), including registration and delegated report limits.
 - For standalone work, follow [execution modes and status](design-status.md).
 
-A design review request authorizes an independent reviewer. Use a clean reviewer outside the cumulative substantive authors. If already independent, no extra reviewer is required. An eligible original reviewer may reassess changes using the [coverage rules](implementable-gate.md#reuse-independent-coverage). Without an independent reviewer, report the gap.
+Use a clean reviewer independent of all substantive authors. If already independent, assess directly. Apply the [coverage rules](implementable-gate.md#reuse-independent-coverage) on reassessment.
 
 ## Scope
 
@@ -15,6 +17,4 @@ For separate child items assess the complete parent contract, child outcomes, in
 
 ## Decision
 
-For a permitted mechanical correction, report the exact diff, determining evidence and unchanged contract. Assess the final corrected candidate in this round. Otherwise report the correction without writing. Route substantive blockers to a separate author via `$explore-design` and independently reassess changed and affected coverage. Preserve prior decisions unless invalidated.
-
-Report **Independent review passed**, **Design changes required** or **Unable to conclude** with the actual gate assessment, checks, coverage and uncertainty. Distinguish design quality from user approval and official status persistence. End review before separately authorized implementation. A reviewer who later implements cannot independently accept that code.
+Report **Independent review passed**, **Design changes required** or **Unable to conclude** with evidence, coverage and uncertainty. Return the verdict to the task owner. Review alone ends here.

@@ -9,7 +9,7 @@ Resolve the selected project and items from [current local records](references/p
 
 - Find an item or [report progress](references/commands.md#progress-report) from actual evidence.
 - [Create, update or archive](references/commands.md#operations) records. Registration ends after publication unless the user requested further work.
-- [Split an approved, independently reviewed design](references/workflow.md#child-work-items) into separately managed outcomes.
+- [Split a design that passed independent review](references/workflow.md#child-work-items) into separately managed outcomes.
 - [Start or resume design, implementation or review](references/development.md). For a stalled change whose scope or design may no longer fit, [reassess it](references/reassess-existing-change.md).
 - [Record acceptance or delivery, close, complete or clean up](references/complete-workitem.md). Closing or completing includes dedicated local cleanup and active record removal. For separate removal of completed records, use [removal rules](references/remove-completed.md).
 - [Recover interrupted work](references/recovery.md) or handle an authorized [Aone mirror](references/aone.md).

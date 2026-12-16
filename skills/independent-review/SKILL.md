@@ -1,6 +1,6 @@
 ---
 name: independent-review
-description: Independently review a design for implementation readiness or a completed implementation against its approved requirements. Use for authorized assessments, including re-review after changes.
+description: Independently review a design for implementation readiness or an implementation against the user's requirements. Use for standalone review and independent checks during development.
 ---
 
 # Independent review

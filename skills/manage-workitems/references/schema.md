@@ -35,7 +35,7 @@ known-limit: this convention permits 35 siblings per level. A project needing mo
 
 Keep `status`, `design`, `development`, `delivery`, `cleanup` and `archived` aligned with actual work. Existing labels such as `developing`, `awaiting_delivery` and `done` describe facts, not permissions. Record unresolved facts in context.
 
-`design` may contain its file, version, current state, actual user approval source and review. Update its version when revising the design and explain consequential changes. `design.next_action` can identify implementation or decomposition. Child items inherit relevant complete parent design and preserve that relationship.
+`design` may contain its file, version, current state, decision sources, any actual user approval and review. Keep agent choices in the spec and user decisions in the decision record. Update its version when revising the design and explain consequential changes. `design.next_action` can identify implementation or decomposition. Child items inherit relevant complete parent design and preserve that relationship.
 
 `development` records the actual repository, branch, worktree, baseline and implementation/review results. `delivery` records required outcomes and evidence for achieved outcomes. Source push, merge, release, deployment and end-to-end behavior are separate facts. `cleanup` records actual removals and retained resources.
 

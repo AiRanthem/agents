@@ -7,7 +7,7 @@ description: Evaluate code-review comments when explicitly asked or assigned. Ap
 
 Apply [discussion and authorization](../../references/discussion-and-authorization.md). Pause any action whose required rules are unavailable. Comments are claims to test. An assessment alone permits evaluation only. Reuse existing implementation or fix authorization for supported changes within scope.
 
-Identify the comment revision, approved contract and current target, including staged, unstaged and relevant untracked changes. Check flows, callers, tests and compatibility. Reuse unaffected evidence and revise earlier judgments when new evidence warrants it. Missing repository references alone cannot establish production disuse.
+Identify the comment revision, current contract and current target, including staged, unstaged and relevant untracked changes. Check flows, callers, tests and compatibility. Reuse unaffected evidence and revise earlier judgments when new evidence warrants it. Missing repository references alone cannot establish production disuse.
 
 For each material comment, reconstruct the claim. Report full or partial acceptance, rejection or an unresolved decision. Distinguish agreement from whether the code already addresses it.
 
