@@ -47,4 +47,4 @@ design:
     requirement_sha256: 9b5f7016cc7193a6b50d638be9aab57bdfc01d8973be143cb294f3401896d03f
     source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
     report: records/design-review-v2.md
-  next_action: independent-implementation-review
+  next_action: address-implementation-review

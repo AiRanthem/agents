@@ -2,9 +2,13 @@
 
 2026-12-07，用户批准[正式设计 v3](spec.md)。Manager 继续以 Lease 裁决创建占用，所有新交付增加一次 Sandbox 完成写入，默认 30 分钟回收待交付实例。[决定](decision.md)记录批准来源。Qoder 在同日独立只读会话中完成 v3 评审，结论为 pass，见 [v3 审查报告](records/design-review-v3.md)；用户随后授权登记为可实现状态。
 
+## 2026-12-16 独立实现评审
+
+用户指定一名 Astra 以 xhigh 独立评审。GPT-6.3 Astra（`/root/astra_review`）在干净上下文审查下方交接快照，结论为[需要修改](records/implementation-review-v3-1.md)。两项高严重性问题涉及 Connect 初查后同名替换和标签筛选下的交付恢复与回收。另有一项中严重性的内联 JSON 摘要问题和一项低严重性的错误诊断建议。四项来自静态调用链，现有定向测试未直接覆盖。本轮未修改源码，待修正后按单代理模式独立复审。
+
 ## 2026-12-16 实现交接
 
-用户要求按 `implement-design` 实现工作项 9。Codex 主代理负责创建流程、重试结果、可见性、回收和整体验证，Codex 子代理分别实现 Lease（lease）、配置与缓存（settings）、请求摘要与日志（digest）、Sandbox 交付存储（delivery）。在核验开源远端并执行 `git fetch upstream master` 后，新建 `worktrees/9-e2b-create-idempotency`，分支 `feat/e2b-create-idempotency-261216`，初始和当前 HEAD 均为 `ee698860865b8ffb9cf0b439d5efe9fd78886c47`。34 个已跟踪文件修改，12 个新文件，内容指纹为 `baf31c5a3a36ecd458d356dc16ca7f75defefe989d9be63c2229ae4ea7bd9f00`。源码未暂存、未提交、未推送。独立实现评审、人工验收、业务集群 E2E 和部署均待完成。
+用户要求按 `implement-design` 实现工作项 9。Codex 主代理负责创建流程、重试结果、可见性、回收和整体验证，Codex 子代理分别实现 Lease（lease）、配置与缓存（settings）、请求摘要与日志（digest）、Sandbox 交付存储（delivery）。在核验开源远端并执行 `git fetch upstream master` 后，新建 `worktrees/9-e2b-create-idempotency`，分支 `feat/e2b-create-idempotency-261216`，初始和当前 HEAD 均为 `ee698860865b8ffb9cf0b439d5efe9fd78886c47`。34 个已跟踪文件修改，12 个新文件，内容指纹为 `baf31c5a3a36ecd458d356dc16ca7f75defefe989d9be63c2229ae4ea7bd9f00`。源码未暂存、未提交、未推送。人工验收、业务集群 E2E 和部署均待完成。
 
 设计及需求指纹与 Qoder 审查的 v3 一致。相对原基线 `e607a483c`，上游 [#1265](https://github.com/openkruise/agents/pull/1265) 已将 Claim 和 Clone 的网络策略安装与失败清理移入 Manager，交付前置条件已满足。新代码在该步骤成功后写入完成标记，保留原有配额与失败诊断规则。重试先于卷和来源查询，按原实例身份重验 JWT。待交付实例在生命周期检查前对 Describe 和 Connect 隐藏，存量实例沿用上游 Provisioning 行为。以上为实施时的适用性核对，原设计评审仍对应原审查对象。
 
