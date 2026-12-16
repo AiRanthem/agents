@@ -1,6 +1,8 @@
 # Project work
 
-Read current requirements, design, decisions, context and metadata. Perform the user's requested work and update those files directly with actual results. Commit affected project records and push the configured branch. Use installed `manage-workitems` for the layout and substantive skills for design, implementation, review and delivery.
+Read current requirements, design, decisions, context, metadata and item state. Perform the user's requested work and update necessary project facts at the recording boundaries in [AGENTS.md](../AGENTS.md). Use installed `manage-workitems` for the layout and substantive skills for design, implementation, review and delivery.
+
+Find item identity, relationships, document routes and design progress in `workitems/<id>/metadata.yaml`. Find current status and delivery obligations in `.project/state/<id>.yaml`.
 
 Follow each item’s recorded delivery obligations. Current items require the source change to be merged; record that outcome only from actual merge evidence.
 

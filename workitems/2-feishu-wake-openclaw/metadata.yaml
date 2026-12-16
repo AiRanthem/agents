@@ -1,24 +1,19 @@
 id: 2-feishu-wake-openclaw
 title: 基于 Webhook 事件的 Sandbox 自动唤醒
 kind: aggregate
-status: designing
 children:
 - 21-webhook-gateway-code
 - 22-webhook-ack-orchestration
 depends_on: []
-delivery:
-  required:
-  - merged
-  status: pending
 documents:
   requirement: requirement.md
   context: context.md
   decision: decision.md
   logs: logs.md
 design:
-  file: spec.md
   version: 0
   state: draft
+  author_session: 01a1a077-a71b-7352-8e1b-86a389906bcf
   review:
     result: unable_to_conclude
     record: records/design-review-20261104-r2.yaml
