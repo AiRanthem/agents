@@ -18,10 +18,12 @@ A PR, tests or an AI pass do not establish human acceptance. For an aggregate, a
 
 Record successful completion when the applicable acceptance and delivery obligations are established. Record cancellation when the user closes the item as cancelled. Preserve verified delivery history and record the user's actual decision. Verify requested and authorized PR, issue or mirror transitions separately and record any pending result.
 
+Once the selected item reaches its authorized terminal state, finish [local resource cleanup](#cleanup) and [remove the item directory and current project entries](workflow.md#remove-completed-work-items) in the same task. Publish the result in the same batch and retain the terminal decision, delivery and recovery evidence in Git history. If record removal is blocked, keep the item at its verified terminal state and record what remains.
+
 ## Cleanup
 
 An authorized close or completion includes cleanup of the selected item's dedicated local worktrees and local branches once the item reaches that terminal state. Perform it in the same task without a separate cleanup request. Acceptance, delivery in progress, and status reporting alone do not trigger cleanup. A standalone cleanup request covers the specified local resources.
 
-Identify resources from the item records and live Git state. Apply the [worktree removal contract](../../../references/worktree-removal.md) to each candidate. Honor explicit requests to retain resources. Keep active or shared resources, any source still needed for pending work, and any worktree or branch with unpreserved changes or insufficient recovery evidence. Preserve main-workspace roots, shared environments, repositories, sibling resources, and remote recovery refs. Remote ref deletion and removal of project records require separate authorization.
+Identify resources from the item records and live Git state. Apply the [worktree removal contract](../../../references/worktree-removal.md) to each candidate. Honor explicit requests to retain resources. Keep active or shared resources, any source still needed for pending work, and any worktree or branch with unpreserved changes or insufficient recovery evidence. Preserve main-workspace roots, shared environments, repositories, sibling resources, and remote recovery refs. Remote ref deletion requires separate authorization.
 
 Verify removals and record the actual results, retained recovery refs, and any blockers. A cleanup blocker leaves the item's verified closure or delivery intact. Keep requirements, designs and source history. If the user explicitly discards unfinished work, record that decision and its source. Apply [resource preservation](resource-lifecycle.md) to snapshots, caches and replacement workspaces.

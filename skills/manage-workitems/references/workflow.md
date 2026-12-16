@@ -12,14 +12,14 @@ Record delivery for outcomes actually established: source push, merge, release, 
 
 ## Remove completed work items
 
-An explicit removal request applies only to items already marked complete. Confirm completion before touching their records or worktrees.
+Apply record removal to the selected item during an authorized close or completion. A standalone removal request applies to selected items already marked complete.
 
-- **Git.** Read the item-level `status` in the current state record, or in metadata where the project stores status there. Require `done`. Check any other Git copies of the item status for agreement, including the current configured branch for a published item. PR merge, delivery, acceptance, and archival alone are insufficient.
-- **Aone.** When Aone is configured for the item or an Aone link exists, require completion in Git and in the linked Aone item. Use the recorded external ID to read the current service status and match it to the completion status defined for that space and item type. A generic closed state qualifies only if the workflow defines it as successful completion. Missing, unreadable, unmapped, or conflicting status blocks removal. See [Aone mirror](aone.md).
+- **Git.** During close or completion, establish the terminal decision against the current records and actual evidence. Include that decision in the same publication batch as removal. For standalone removal, require `done` in the item-level state or metadata and agreement across other Git copies, including the configured branch for a published item.
+- **Aone.** When Aone is configured for the item or an Aone link exists, verify that the linked item has the corresponding terminal status defined for that space and item type. Use the recorded external ID. Missing, unreadable, unmapped, or conflicting status blocks removal. See [Aone mirror](aone.md).
 
 Resolve references from surviving child items and other records within the authorized scope before cleanup. Keep any item those relationships still require. The removal request covers dedicated local source worktrees for the selected items. Apply the [worktree removal contract](../../../references/worktree-removal.md) to each confirmed worktree or verify its directory and registration are already absent. Preserve the item record and report the blocker when an associated worktree cannot be safely removed.
 
-Once completion, relationships, and worktree cleanup are verified, remove the selected documents, state, and index entries. Preserve the former records in Git history and record actual worktree removal and recovery evidence in the deletion commit or retained project records. Preserve unresolved synchronization evidence. Changes to external items or deletion of remote refs require their own authorization.
+Once the terminal decision, relationships, and worktree cleanup are verified, remove the selected `workitems/<id>/` directory, its current state, and its index entries. Preserve the former records in Git history and preserve any local-only records before removal. Record the terminal decision and its source, verified delivery, actual worktree removal, and recovery evidence in the deletion commit or retained project records. Preserve unresolved synchronization evidence. Changes to external items or deletion of remote refs require their own authorization.
 
 ## Child work items
 

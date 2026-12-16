@@ -1,6 +1,6 @@
 ---
 name: manage-workitems
-description: Create, find, update, close, complete or archive project work items. Record acceptance and delivery. Clean up dedicated local development resources when closing or completing an item or on request. Remove completed records or split a reviewed design when requested. Publish authorized record updates and report actual progress. Exclude routine internal code adjustments with no recording request.
+description: Create, find, update, close, complete or archive project work items. Record acceptance and delivery. On close or completion, clean up dedicated local development resources and remove the item from active project records. Remove previously completed records, clean up local resources, or split a reviewed design on request. Publish authorized record updates and report actual progress. Exclude routine internal code adjustments with no recording request.
 ---
 
 # Manage Work Items
@@ -15,7 +15,7 @@ For requested decomposition, use the [child work item rules](references/workflow
 
 For an update, change the complete current document and corresponding metadata together. Keep IDs, dependency references and document paths consistent. Archiving preserves identity and facts. A defect in delivered work gets a separate item with `fixes` pointing to the original; preserve its delivery history. [Workflow](references/workflow.md) describes the business facts to maintain.
 
-When asked to remove items, apply the [completion and worktree requirements](references/workflow.md#remove-completed-work-items) before removing records or releasing their codes.
+For an authorized close or completion, [finalize the item and remove its active records](references/complete-workitem.md#close-or-complete-an-item) in the same task. For a standalone request to remove previously completed items, apply the [record removal requirements](references/workflow.md#remove-completed-work-items).
 
 In necessary records, identify actual authors, reviewers, user decisions, verification and delivery. A registrar is not automatically an author or reviewer. Human acceptance records the user's actual conclusion about the current work. Preserve user-finalized code and design and distinguish acceptance from independent review. Unperformed work remains unverified.
 
