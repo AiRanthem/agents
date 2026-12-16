@@ -24,7 +24,7 @@ class SkillEntriesTest(unittest.TestCase):
             path.write_text('\n'.join(lines))
             self.assertTrue(skill_entries.check(home)['disk_ready'])
             for active in (home / '.codex/skills/adapt-agent-routing/SKILL.md',
-                           home / '.agents/skills/review-design/SKILL.md'):
+                           home / '.agents/skills/independent-review/SKILL.md'):
                 extra = ['[[skills.config]]', 'path = ' + json.dumps(str(active)), 'enabled = false']
                 path.write_text('\n'.join(lines + extra))
                 self.assertIn(f'skill must be enabled: {active}', skill_entries.check(home)['missing'])

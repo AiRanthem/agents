@@ -1,0 +1,15 @@
+# Rebase conflict recovery and verification
+
+Use the recorded original tip and stash OID if present. Establish a collision-free local safety branch outside the replayed branch at the **original** OID, verify it and retain its name and OID. Choose the timing according to the current state.
+
+- For known risk, create the safety branch first. Before replay, confirm the branch still points to the original tip and the worktree is clean after saving local changes. Stop if work cannot be recovered. Use a separate snapshot commit only on explicit request and keep it outside the replay.
+- Direct replay stopped on a conflict: abort the rebase and verify restoration of the original tip before creating the safety branch and restarting the replay. If abort fails to restore a stable state, stop with the original and stash OIDs recorded. Never back up the conflicted `HEAD` as the original.
+- Direct restoration conflict after successful replay: create the safety branch at the recorded original OID and finish restoration and verification on the already rebased tip.
+
+For each replay or restoration conflict, inspect the replayed commit, base stages, callers, tests, and both sides' current behavior. During rebase, `ours` and `theirs` have different roles from a normal merge. Resolve mechanical conflicts with one behavior-preserving result. When alternatives change behavior, ownership, compatibility, or scope, ask the user and summarize each viable option's local code and system behavior. Abort when an essential replay conflict cannot be resolved, preserving the safety branch and stash. Record decisions about any skipped, dropped, combined, or empty commits.
+
+Verify that the pinned target is an ancestor of the new tip and the safety branch still points to the original tip. Compare old and new series with `git range-diff` or equivalent evidence that accounts for every intended old commit. Verify retained merge topology and merge-specific changes separately when the comparison omits merges. Verify the restored work semantically, including conflict resolutions, check for unresolved conflict markers, and run checks appropriate to the affected behavior.
+
+Dispatch a fresh read-only subagent that did not perform the rebase for independent verification of the stable final snapshot, recovery refs, commit accounting, conflict resolutions, and local-state restoration. Apply [shared-context preparation](../../../references/delegation-context.md) and use clean verifier context. Give it the original tip and base, safety branch and OID, stash OID when present, pinned target and new tip, and the evidence already collected. It must not change refs, index, stash, or worktree. Resolve material findings before claiming independent verification. If no qualifying subagent is available, complete safe local checks and report that the rebase succeeded but correctness cannot be concluded without the independent gate.
+
+Include the safety branch's full local ref and OID, conflict decisions, commit comparison and actual independent verification outcome in the rebase report.

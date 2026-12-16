@@ -1,0 +1,3 @@
+# Production planning
+
+In read-only planning, do not create or modify source, designs, temporary drafts or delegated files. Return the settled executable TODO decomposition once as the final planning result. Include the approved contract, component and necessary function boundaries, failure handling, verification, independent acceptance and handoff requirements. Distinguish proposed checks from checks actually run. Do not include document creation or a second planning task. Tell the executor to load `$implement-design` for production implementation with the approved contract and TODOs and proceed in execution mode. Persistence performed by the surrounding runtime is permitted when its active permissions allow it.

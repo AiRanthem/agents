@@ -1,6 +1,6 @@
 ---
 name: install
-description: Install, update, repair, or verify this dev-kit's shared skills and applicable host configuration. Use the installation source from the skill's own checkout when invoked from another repository.
+description: Install, update, repair or verify this dev-kit's skills and selected host configuration from its own checkout.
 ---
 
 # Install
@@ -17,7 +17,7 @@ Use the selected installation documents as the contract for destination paths, m
 
 ## Data preservation
 
-Inspect every destination before changing it. Create an empty target and reconcile entries whose ownership is established by the selected contract. An unchanged copy of a previously shipped file is managed when its contents match a known installation revision. If ownership is unclear or the destination includes local changes, show the relevant difference and obtain the user's decision before replacement. Continue independent authorized work while waiting.
+Inspect every destination before changing it. Initialize empty destinations and reconcile only entries owned under the selected contract. An unchanged copy of a previously shipped file is managed when its contents match a known installation revision. If ownership is unclear or the destination includes local changes, show the relevant difference and obtain the user's decision before replacement. Continue independent authorized work while waiting.
 
 Merge structured configuration at the documented key or array boundary. Preserve unrelated entries and validate the complete result before replacing the destination file.
 

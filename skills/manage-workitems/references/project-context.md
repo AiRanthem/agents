@@ -1,19 +1,7 @@
-# Project context and routing
+# Project context
 
-A management project is the selected workspace containing its configuration, instructions and work-item records. A nested source repository keeps its own scope. Read the project's `AGENTS.md`, configuration and affected documents directly. Existing YAML or JSON records are usable working inputs.
+Locate the selected management root from its instructions and existing configuration. Read its `AGENTS.md`, configuration and affected work-item documents directly. Local files are the working state, including existing YAML or JSON. Use the [record layout](schema.md) when locating records.
 
-For business/code work, locate the actual main workspace and source repository and read their original instructions. Reuse covering authorization. Reading requirements alone does not request design, decomposition or implementation. Read-only tasks remain read-only.
+Resolve selectors against the actual inventory. Report full IDs and titles, such as `123-quota-lock（统一配额锁）`. Ask only when the intended target remains ambiguous. Project knowledge may apply independently of an item.
 
-| Requested task | Skill |
-| --- | --- |
-| Progress, requirements, metadata or archive updates | [manage-workitems](../SKILL.md) |
-| A separate project workspace | [create-project](../../create-project/SKILL.md) |
-| Refresh project layout or instructions | [upgrade-project](../../upgrade-project/SKILL.md) |
-| Split a reviewed design into separately managed child items | [manage-workitems](../SKILL.md) |
-| Requested design or implementation | [develop-workitem](../../develop-workitem/SKILL.md) |
-| Acceptance, delivery, closing, completion or cleanup | [manage-workitems and its completion reference](../SKILL.md) |
-| Remove a selected local project | [delete-project](../../delete-project/SKILL.md) |
-
-Resolve selectors from actual records and report full IDs/titles, such as `123-quota-lock（统一配额锁）`. Ask only when the intended target remains ambiguous. Hierarchy describes decomposition; dependencies describe prerequisites.
-
-Use [schema](schema.md) for locations, [workflow](workflow.md) for progress, [main-workspace association](main-workspace.md) for external context and [persistence](persistence.md) for commit/push behavior. Project knowledge can remain useful independently of an item.
+For business or code work, locate the actual [associated main workspace](main-workspace.md) and source repository and read their original instructions. Nested repositories keep their own scope. Reading requirements alone does not request design, decomposition or implementation. Read-only tasks remain read-only.

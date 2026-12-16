@@ -8,4 +8,4 @@ When records disagree with actual work, investigate the original contract and ev
 
 Before repeating an uncertain external action, inspect the service for its actual outcome. Preserve known IDs and useful response evidence. Identify a possibly created item before creating another.
 
-Read original main-workspace/source instructions before dependent work. Missing code or ambiguous locations require the actual location or user decision; project records alone do not restore an environment. Requested local removal follows [delete-project](../../delete-project/SKILL.md), preserving unrelated workspaces and external history.
+Read original main-workspace/source instructions before dependent work. Missing code or ambiguous locations require the actual location or user decision; project records alone do not restore an environment. Requested local removal follows [manage-project in delete mode](../../manage-project/SKILL.md), preserving unrelated workspaces and external history.

@@ -1,19 +1,21 @@
 # Direct project file maintenance
 
-The agent reads and edits the project's actual Markdown, YAML and configuration files in place using ordinary file and Git tools. [Schema](schema.md) gives the layout; [workflow](workflow.md) describes the business facts to record.
-
 ## Reading and setup
 
-Locate the selected management root from its instructions and existing project configuration. Read the affected requirement, design, context and metadata, plus original instructions for associated business/source workspaces. Resolve item names against the actual inventory; ask only if the intended target remains ambiguous.
+Resolve the [project context](project-context.md). Read the affected requirement, design, context and metadata, plus the original instructions for associated business and source workspaces. A request to change project records includes publication to the configured project branch. Preserve a read-only task's boundary.
 
-A status report reads existing facts. A requested project-record change includes the corresponding in-place edits and their project-branch commit and push. Preserve a read-only task's boundary.
+## Progress report
+
+Read the current project and selected item files. Write a self-contained report for the person tracking the work. Give each full ID and title, substantive status, design and implementation progress, dependencies, source branch/worktree, actual review and acceptance, delivery obligations and unresolved facts. Distinguish recorded evidence from facts verified live for the report. Reporting alone does not authorize changes or remote writes.
 
 ## Operations
 
-Create an item with an unused ID and supplied requirement/context. Update titles, dependencies, archive markers and document routes directly in metadata. Write design, review, implementation, acceptance and delivery records from actual work. Maintain complete current documents and use Git history for superseded versions.
+Maintain complete current documents and metadata together at their existing paths under the [record layout](schema.md). Keep IDs, document routes, hierarchy, dependencies and fix links consistent. Inspect actual prerequisite state when relevant and record concrete gaps in context. Use Git history for superseded versions.
 
-Keep hierarchy, dependency and fix links consistent. Inspect a prerequisite's actual state when relevant and record concrete missing facts in context. A command result alone grants no business approval or proof of completed work.
+- For creation, allocate a full ID using a free sibling code under the [identity rules](schema.md#identity-and-relationships). Create requirement and context documents with the supplied goal, known scope, acceptance and delivery obligations. Leave unknown facts unresolved. Stop after publication unless additional work was requested.
+- Update titles, dependencies, archive markers and document routes directly in metadata. Archiving preserves identity and facts. For a defect in delivered work, open a separate item with `fixes` pointing to the original and retain its delivery history.
+- Keep actual findings and [evidence](evidence.md) needed for decisions, resumption, review or delivery. Record real authors, reviewers, approvals, verification and outcomes. Recording a result alone establishes neither authorship nor review. Leave unperformed work unverified.
 
 ## Publication
 
-After writing, commit the affected project files and push the configured branch. Exclude unrelated changes and separate source repositories. If Git rejects the push, preserve the commit and resolve the actual issue within the authorized scope. Optional external synchronization has its own result under [Aone](aone.md).
+Apply [recording and publication rules](persistence.md) before edits. Commit and push related project updates in one authorized batch. Report changes, actual publication and any separate [Aone synchronization](aone.md).

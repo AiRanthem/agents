@@ -18,7 +18,7 @@ A PR, tests or an AI pass do not establish human acceptance. For an aggregate, a
 
 Record successful completion when the applicable acceptance and delivery obligations are established. Record cancellation when the user closes the item as cancelled. Preserve verified delivery history and record the user's actual decision. Verify requested and authorized PR, issue or mirror transitions separately and record any pending result.
 
-Once the selected item reaches its authorized terminal state, finish [local resource cleanup](#cleanup) and [remove the item directory and current project entries](workflow.md#remove-completed-work-items) in the same task. Publish the result in the same batch and retain the terminal decision, delivery and recovery evidence in Git history. If record removal is blocked, keep the item at its verified terminal state and record what remains.
+Once the selected item reaches its authorized terminal state, read the [record removal rules](remove-completed.md) before [local resource cleanup](#cleanup). Complete cleanup and removal of the item directory and current project entries in the same task. Publish the result in the same batch and retain the terminal decision, delivery and recovery evidence in Git history. If record removal is blocked, keep the item at its verified terminal state and record what remains.
 
 ## Cleanup
 

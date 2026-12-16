@@ -1,11 +1,11 @@
 ---
 name: adapt-agent-routing
-description: Evaluate and improve multi-agent workflows after model, reasoning, price or benchmark changes. Use historical outcome labels and current model evidence to balance capability and total cost. Ordinary delegation follows the active policy.
+description: Evaluate or revise multi-agent workflows after model, cost or benchmark changes. Ordinary delegation follows the active policy.
 ---
 
 # Adapt agent routing
 
-Maximize what the team can reliably solve within the user's budget. Seek gains on the hardest work and minimize total cost for equivalent outcomes. Keep alternatives visible when extra capability costs more. Propose concrete changes for analysis requests and apply them when requested.
+Optimize the hardest tasks within budget. Compare total cost for equivalent outcomes and show the tradeoff for additional capability. Propose changes for analysis requests and apply them only when requested.
 
 **Record the baseline before editing.** Trace the effective instructions, available profiles, roles and decision authority. All delegation rules are candidates for revision, including when to work directly, decomposition, parallelism, context sharing, model and effort, review, escalation, handoff and feedback. Preserve user choices, permissions, data protection, required independent checks and the lead's final responsibility.
 
@@ -19,4 +19,4 @@ Group results by lead model and effort at dispatch. Separate direct reports from
 
 Use observed token categories and the applicable tier. Count coordination, verification, discarded attempts and rework in cost per accepted result when attributable. Label partial costs and fixed-token repricing separately. For a matched execution comparison, use identical inputs, tools, acceptance criteria and agreed cost limits.
 
-**Decide and verify.** Explain each material trade-off, the evidence for changing or retaining the rule, and what would reverse the decision. Test representative assignments, a restricted role and an unavailable or unknown model. For implementation, update the owning instructions and affected checks. Verify installed behavior and distinguish policy replay, loaded instructions and actual executions. Record results against the baseline for follow-up.
+**Decide and verify.** Explain each material trade-off, the evidence for changing or retaining the rule, and what would reverse the decision. Test representative assignments, a restricted role and an unavailable or unknown model. When implementing changes, update owning instructions and checks. Verify installation, distinguish policy replay from loaded instructions and actual execution, and record results against the baseline.

@@ -1,36 +1,20 @@
 ---
 name: receiving-code-review
-description: Evaluate code-review feedback against the current contract and code. Use when explicitly requested or assigned within an authorized review-feedback task. Apply supported corrections within existing fix authorization and return evidence for independent re-review.
+description: Evaluate code-review comments when explicitly asked or assigned. Apply supported corrections within an authorized fix scope.
 ---
 
-# Receiving Code Review
+# Receive code review
 
-Turn comments into evidence-backed dispositions and corrections. Feedback is a claim to evaluate, not authority to expand the contract. Receiving comments or requesting an assessment may authorize evaluation alone; an existing implementation/fix scope or a request to fix authorizes supported corrections within that scope. Reuse that authorization without another accepted-target confirmation each round. External replies and thread resolution require explicit authorization.
+Apply [discussion and authorization](../../references/discussion-and-authorization.md). Pause any action whose required rules are unavailable. Comments are claims to test. An assessment alone permits evaluation only. Reuse existing implementation or fix authorization for supported changes within scope.
 
-## Load context and establish the target
+Identify the comment revision, approved contract and current target, including staged, unstaged and relevant untracked changes. Check flows, callers, tests and compatibility. Reuse unaffected evidence and revise earlier judgments when new evidence warrants it. Missing repository references alone cannot establish production disuse.
 
-Read [discussion and authorization](../../references/discussion-and-authorization.md). For a managed work item, follow the project workflow selected by `$implement-design` for authorized corrections.
+For each material comment, reconstruct the claim. Report full or partial acceptance, rejection or an unresolved decision. Distinguish agreement from whether the code already addresses it.
 
-Identify the comment revision, approved contract and current target, including relevant staged, unstaged and untracked changes. Inspect affected flows, callers, tests and compatibility evidence before deciding. Reuse prior decisions and unaffected valid verification.
+- For accepted portions, specify observable correction targets, constraints, non-goals and what is already satisfied.
+- For rejected portions only, explain the precise claim, evidence, reasoning and practical boundary.
+- For unresolved portions, identify missing evidence or the required decision and its consequences.
 
-## Evaluate and act within authorization
+If nothing needs fixing, report that and skip implementation. For evaluation alone, finish the assessment before identifying any edit authorization still needed. For authorized fixes, [apply the corrections](references/corrections.md). Return dispositions, current target identity including dirty content, actual changes and checks, remaining uncertainty and evidence for independent re-review. Fixes alone do not establish acceptance.
 
-For each material comment, reconstruct the claim and classify it as fully accepted, partially accepted or rejected against current evidence. If evidence or a material decision is missing, mark it unresolved; uncertainty is not rejection. Already addressed describes implementation state, not disposition. Correct prior disagreement when new evidence changes the conclusion. Missing repository references alone do not prove a feature is unused in production.
-
-Make the following clear in the evaluation and final handoff:
-
-- Rejected comments or portions: the exact rejected claim, evidence, reasoning and practical boundary. Do not invent rebuttals to fully accepted comments.
-- Accepted portions: concrete observable correction targets, relevant constraints/non-goals and whether current code already satisfies them. Exclude rejected portions.
-- Unresolved comments: missing evidence or the exact user decision and its consequences.
-
-Within an authorized implementation or fix scope, apply supported accepted targets directly. Internal implementation and private type choices belong to the executor. Changes to requirements, public or stored contracts, compatibility, key constraints, approved safety/correctness guarantees, acceptance criteria or explicit tradeoffs require the user's decision through the applicable owner. First investigate, combine related questions and reuse existing decisions; pause only dependent corrections while independent authorized work continues. Silence or elapsed time does not authorize a change.
-
-If authorization covers evaluation alone, finish the evidence-backed evaluation before requesting the specific edit authorization still needed. Do not imply that every review round requires confirmation. If no accepted target needs code changes, report that outcome without starting implementation.
-
-## Correct and return evidence
-
-Use `$implement-design` in the current conversation for authorized corrections, supplying accepted targets as the correction contract, supporting evidence, current target identity and rejected boundaries. Do not ask the user to invoke it separately or reconfirm unchanged targets. It owns decomposition, implementation self-review and verification.
-
-If implementation reveals a material contract defect, return the evidence and proposed correction to the applicable decision owner and continue independent authorized work. Review findings do not authorize extra features or weaker acceptance criteria.
-
-Report dispositions, already-satisfied targets, changes, actual checks, unresolved decisions and remaining uncertainty. Include the current dirty artifact identity and evidence needed for independent re-review. Fix completion does not establish independent implementation acceptance; return after the assigned corrections and affected behavior are addressed. For authorized external replies, follow the [PR thread reply rules](../maintain-prs/SKILL.md#交付) to check for existing replies before posting and verify the resulting thread state.
+External replies and resolving threads each require explicit authorization. Follow the [thread rules](../maintain-prs/references/reply.md) for those actions.

@@ -1,0 +1,11 @@
+# Additional implementation reviewers
+
+Apply [original context preparation](../../../references/delegation-context.md). Include the exclusive implementation review workflow and resolved mode in every assignment. Keep the lead's hypotheses and other reviewers' judgments out of each initial assessment.
+
+The qualified independent lead dispatches at least two read-only review subagents, with scopes and count determined by the prepared plan and actual change. Collectively assign every relevant review dimension; combine related aspects when coherent and expand for independent boundaries. Give implementation quality an explicit owner. Each named high-risk boundary needs a qualified targeted perspective distinct from general quality coverage. Add a specialist when the existing assignments cannot supply it. These targeted assignments supplement the lead's full review and must actually run.
+
+Give each reviewer the approved contract, stable target/base and diff, applicable conventions, original inputs or eligible shared context, assigned aspects, evidence requirements and stopping conditions. Ensure reviewers assigned implementation quality have read the shared code-quality standard before assessment. Ask for each reviewer's own supported findings, covered rules, test-oracle assessment, actual checks and remaining gaps. A facet assignment is scoped review work, not an instruction to recursively orchestrate the whole review. If a required reviewer cannot run, complete useful permitted checks and report the missing execution as Unable to conclude.
+
+In `multi-agent`, reviewers independently assess their assigned aspects against original code and test oracles. Establish the lead's own conclusions across all dimensions before synthesizing reviewer reports. Once both the lead's full review and all required assignments finish, validate their findings, resolve conflicting claims and check both the lead's coverage and the planned additional coverage before reporting. Reuse valid check results, but retain each reviewer's own judgment; do not decide by vote.
+
+A facet reviewer performs the assigned read-only assessment on original evidence, reports the requested evidence and gaps, and stops. Return conflicting or missing inputs to the caller.
