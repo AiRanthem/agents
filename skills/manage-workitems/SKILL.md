@@ -1,6 +1,6 @@
 ---
 name: manage-workitems
-description: Create, find, update or archive project work items. Remove completed items or split a reviewed design into child items when requested. Publish necessary authorized record updates and report progress from current project facts. Exclude routine internal code adjustments with no recording request.
+description: Create, find, update, close, complete or archive project work items. Record acceptance and delivery. Clean up dedicated local development resources when closing or completing an item or on request. Remove completed records or split a reviewed design when requested. Publish authorized record updates and report actual progress. Exclude routine internal code adjustments with no recording request.
 ---
 
 # Manage Work Items
@@ -19,7 +19,7 @@ When asked to remove items, apply the [completion and worktree requirements](ref
 
 In necessary records, identify actual authors, reviewers, user decisions, verification and delivery. A registrar is not automatically an author or reviewer. Human acceptance records the user's actual conclusion about the current work. Preserve user-finalized code and design and distinguish acceptance from independent review. Unperformed work remains unverified.
 
-Use [develop-workitem](../develop-workitem/SKILL.md) for requested design or implementation and [complete-workitem](../complete-workitem/SKILL.md) for acceptance, delivery and separately requested cleanup.
+Use [develop-workitem](../develop-workitem/SKILL.md) for requested design or implementation. Load [completion and cleanup](references/complete-workitem.md) for acceptance, delivery, closing or completing an item, or a standalone cleanup request.
 
 ## Progress report
 

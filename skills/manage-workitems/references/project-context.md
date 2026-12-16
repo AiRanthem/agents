@@ -11,7 +11,7 @@ For business/code work, locate the actual main workspace and source repository a
 | Refresh project layout or instructions | [upgrade-project](../../upgrade-project/SKILL.md) |
 | Split a reviewed design into separately managed child items | [manage-workitems](../SKILL.md) |
 | Requested design or implementation | [develop-workitem](../../develop-workitem/SKILL.md) |
-| Acceptance, delivery or separately requested cleanup | [complete-workitem](../../complete-workitem/SKILL.md) |
+| Acceptance, delivery, closing, completion or cleanup | [manage-workitems and its completion reference](../SKILL.md) |
 | Remove a selected local project | [delete-project](../../delete-project/SKILL.md) |
 
 Resolve selectors from actual records and report full IDs/titles, such as `123-quota-lock（统一配额锁）`. Ask only when the intended target remains ambiguous. Hierarchy describes decomposition; dependencies describe prerequisites.
