@@ -2,19 +2,17 @@
 
 ## 当前决定
 
-2026-12-07，用户收到包括 30 分钟待交付期限在内的整案摘要后回复“批准”。批准对象为[正式设计 v3](https://github.com/AiRanthem/agents/blob/b425d57f2bce71c10c04f5a5af99dbad6376191d/workitems/9-e2b-create-idempotency/spec.md)，作者为用户与 Codex。
+2026-12-16，用户确认首版用单条 Lease，不引入 Redis、额外 Secret 或分片 Lease；选择“以当前状态为准”，并接受不保存原始失败响应。用户要求仅在开启短 ID 时受理幂等 key，随后确认保留期内未记录成功的匹配重试直接按首次占用后的 75 秒分流，不再为安全失败重新授予执行权。
 
-2026-12-16，用户在得知旧请求（包括无 key 的 Clone）可能受影响后，明确选择“接受 400，保留筛选隔离，并明确升级说明（推荐）”。[正式设计 v4](https://github.com/AiRanthem/agents/blob/7d7b783d26a3d7e8fbdeb90660c58021a9f913c9/workitems/9-e2b-create-idempotency/spec.md) 在 v3 基础上补充该兼容性决定。启用 Sandbox 标签筛选时，最终标签会使待交付或已交付实例脱离管理范围的 Claim 和 Clone，在绑定或创建 Sandbox 前拒绝。其余决定沿用 v3。
+用户在过度设计检查后回复“可以”，接受首版使用具体 Lease 实现、以可选的成功短 ID 表示状态、固定 24 小时和 75 秒，以及同名但身份不符采用普通 503。随后，在说明下一步为写回现有工作项后回复“继续，你推进，我去吃饭”，授权登记[整案 v6](spec.md)。这次确认不涵盖独立评审、源码实现、验收或发布。
 
-2026-12-16，用户先选择根据活跃证据区分重试响应，随后要求“是否超过 75 秒无脑返回 422 更简单？选择更简单的方法”。[正式设计 v5](spec.md) 采用最新决定。原调用方和参数匹配、查询正常但暂无可返回的交付结果时，统一按 Lease 年龄返回 409 或 422。
-
-- 通用创建幂等留在 Manager。Lease 按 `(group, key)` 命名，E2B 使用规范 team 作为 group。沿用完整摘要、原文校验、`AlreadyExists` 后的按名直读和确认撞名后的换 key 提示。
-- 每个成功的新 Claim 和 Clone 多一次 Sandbox 完成写入，包括不带 key 的请求。完成记录供幂等成功重试和 E2B List、Describe、Connect 判断是否已交付。首次创建必要步骤完成后才能返回 201，HTTP 回包各自发送。网络策略编排下沉到 Manager 单独交付，是启用该交付边界的前置条件。
-- 同 key 的 Create 重试在暂无可返回结果时，未满 75 秒返回 409，满 75 秒起返回 422。正在执行、等待就绪和已删除的情况都适用。后来能确认成功交付时可以返回 201。一次 Lease 占用只授予一轮创建执行权。
-- Lease 默认保留 24 小时，各副本按对象记录自行判定到期，主副本延迟物理删除以覆盖正常时钟偏差。自动回收以自然到期为准。紧急删除保留核对原文和删除前提，人工提前删除后的旧缓存窗口作为已知限制记录。
-- 未交付 Sandbox 默认 30 分钟后由主 Manager 回收。到期配置由 Config Secret 热加载，创建时取值。完成写入和回收用资源身份与版本前提保护。
+- E2B 负责准入、占用及响应；用短 ID 查询原实例，沿用现有状态和令牌能力，接受暂时不可查的 404 及传播窗口。只保存短 ID，不保存 Sandbox Kubernetes UID；对象身份与观察细节仍封装在后端。
+- 去掉 v5 对 Sandbox 待交付／已交付状态、无 key 创建、读接口、待交付回收和配置热加载的扩展。保留原子占用、有前提的成功写入和自然到期回收。
+- 上游要求原响应重放及明确安全失败后的再次尝试。本项接受成功返回当前状态、不重放失败、保留期内同 key 永不重新执行三项差异。
 
 ## 历史批准与评审
+
+之前的 [v5 设计](https://github.com/AiRanthem/agents/blob/d0fce6972e03fe1ee6d7511c2e2ec4488a22c5d9/workitems/9-e2b-create-idempotency/spec.md) 和[批准记录](https://github.com/AiRanthem/agents/blob/d0fce6972e03fe1ee6d7511c2e2ec4488a22c5d9/workitems/9-e2b-create-idempotency/decision.md)保留在 Git。v5 末轮实现评审及验证按原目标记录，不延伸为 v6 的评审或验收。
 
 2026-12-07，Qoder 在本轮独立只读会话中对正式设计 v3 的评审结论为 pass，未修改设计正文。用户随后要求“登记 implementable”，授权登记[本轮评审](records/design-review-v3.md)及可实现状态；该登记不构成源码实施、发布或人工验收授权。
 

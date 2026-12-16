@@ -1,10 +1,16 @@
 # 工作项 9 上下文
 
+## 2026-12-16 v6 设计回写
+
+用户确认并授权回写[简化设计 v6](spec.md)：单 Lease、短 ID 准入、成功重试查原实例当前状态；未记录成功时按 75 秒分流，保留期内不重建。原始响应不重放，不对 Manager、Sandbox Infra、无 key 创建及读接口施加新的交付规则。[决定](decision.md)记录同一会话的授权和兼容性取舍。
+
+v6 源码未开始，独立设计评审未开展。旧 v5 工作树原地保留，基线和指纹均已核对不变；下文实现、评审及验证仅对应 v5，不构成 v6 的证据。后续按授权开展独立设计评审；获准重做源码时按项目规则核验新的上游基线，保留旧快照。
+
 2026-12-07，用户批准[正式设计 v3](https://github.com/AiRanthem/agents/blob/b425d57f2bce71c10c04f5a5af99dbad6376191d/workitems/9-e2b-create-idempotency/spec.md)。Manager 继续以 Lease 裁决创建占用，所有新交付增加一次 Sandbox 完成写入，默认 30 分钟回收待交付实例。[决定](decision.md)记录批准来源。Qoder 在同日独立只读会话中完成 v3 评审，结论为 pass，见 [v3 审查报告](records/design-review-v3.md)；用户随后授权登记为可实现状态。
 
-## 2026-12-16 v5 实现交接
+## 2026-12-16 v5 实现交接（历史保留快照）
 
-基线与 HEAD 均为 `ee698860865b8ffb9cf0b439d5efe9fd78886c47`，工作树 `worktrees/9-e2b-create-idempotency`，分支 `feat/e2b-create-idempotency-261216`。48 个已跟踪修改和 13 个新文件，指纹 `ea22314be5951ce26d29d9cfb802e7502b9ad9a9e134d25760ec2a2fee98c5fa`。源码未暂存、未提交或推送。部署前需准备下方 Lease 命名空间和 RBAC。启用 `--sandbox-label-selector` 的部署需检查请求标签，包括无 key 的 Claim 和 Clone。v5 统一按 Lease 年龄解释暂无可返回结果的重试，详见[用户决定](decision.md)和[当前设计](spec.md)。
+基线与 HEAD 均为 `ee698860865b8ffb9cf0b439d5efe9fd78886c47`，工作树 `worktrees/9-e2b-create-idempotency`，分支 `feat/e2b-create-idempotency-261216`。48 个已跟踪修改和 13 个新文件，指纹 `ea22314be5951ce26d29d9cfb802e7502b9ad9a9e134d25760ec2a2fee98c5fa`。源码未暂存、未提交或推送。部署前需准备下方 Lease 命名空间和 RBAC。启用 `--sandbox-label-selector` 的部署需检查请求标签，包括无 key 的 Claim 和 Clone。v5 统一按 Lease 年龄解释暂无可返回结果的重试，详见[当时的用户决定](https://github.com/AiRanthem/agents/blob/d0fce6972e03fe1ee6d7511c2e2ec4488a22c5d9/workitems/9-e2b-create-idempotency/decision.md)和[v5 设计](https://github.com/AiRanthem/agents/blob/d0fce6972e03fe1ee6d7511c2e2ec4488a22c5d9/workitems/9-e2b-create-idempotency/spec.md)。
 
 用户要求第八轮 Sol 评审为最后一轮，按要求修复后停止。末轮结论为需要修改，主代理已处理并本地验证。修正后的快照未再独立复审，v5 未单独进行设计评审，尚未人工验收或交付。普通缓存延迟和等待就绪统一按 75 秒规则处理。后端不可用仍返回 503。
 

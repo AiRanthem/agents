@@ -1,7 +1,7 @@
 id: 9-e2b-create-idempotency
 title: E2B Sandbox 创建幂等
 kind: enhancement
-status: developing
+status: designing
 repository: agents
 created_at: '2026-12-04'
 recorded_by: Qoder
@@ -16,14 +16,14 @@ documents:
   decision: decision.md
 design:
   file: spec.md
-  version: 5
+  version: 6
   state: review-pending
-  authors: [用户, Codex]
-  spec_sha256: 5785a8e53d524df2ba342e2f3d2410b4290ad5b1fa0cf5a3fed469672f45e9f2
-  requirement_sha256: fb16c9a811132d84cf54d9a50b73a156bd9f4e6cf536ae5ae80641b562ae4ef5
+  authors: [用户, Qoder]
+  spec_sha256: f9b3d66caa4cfa543f29c6c186ded481b6162e6b409e248fe3d6df229b25c06d
+  requirement_sha256: 7acd1c577356c975a4abc671ff7594057916bff81951cdcaa8778841ddc3127e
   source_baseline: ee698860865b8ffb9cf0b439d5efe9fd78886c47
   user_approval: {status: approved, source: decision.md, approved_at: '2026-12-16'}
-  review: {status: pending, version: 5}
+  review: {status: pending, version: 6}
   previous_review:
     status: passed
     version: 3
@@ -35,4 +35,4 @@ design:
     requirement_sha256: fb16c9a811132d84cf54d9a50b73a156bd9f4e6cf536ae5ae80641b562ae4ef5
     source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
     report: records/design-review-v3.md
-  next_action: await-user-direction
+  next_action: await-independent-review
