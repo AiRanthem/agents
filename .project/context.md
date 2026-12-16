@@ -10,15 +10,14 @@
 
 | 工作项 | 当前进展 |
 | --- | --- |
-| [2-e2b-snapshot-create-latency](../workitems/2-e2b-snapshot-create-latency/context.md) | 用户确认完成。[PR #1390](https://github.com/openkruise/agents/pull/1390) 已合入上游 `master`（`9bf6415e`），[Issue #1386](https://github.com/openkruise/agents/issues/1386) 已关闭。本地工作树和分支已清理，原提交可从远端源分支恢复。 |
-| [3-e2b-unit-test-speed](../workitems/3-e2b-unit-test-speed/context.md) | [PR #1398](https://github.com/openkruise/agents/pull/1398) 已创建，待上游评审、CI 和人工验收。单 agent 独立复审通过，主包中位数 13.896 秒。 |
-| [4-sandbox-api-config-secret-wait](../workitems/4-sandbox-api-config-secret-wait/context.md) | 源码已交付，[PR #1237](https://github.com/openkruise/agents/pull/1237) 已合入 master。原人工验收对应首次 PR 提交，最终版本待确认。完整请求头日志问题仍开放。本地工作树及分支已清理。 |
 | [5-sandbox-manager-cancel-source](../workitems/5-sandbox-manager-cancel-source/context.md) | 变基后的未提交实现保留在本地，已登记当前基线和内容指纹。待核对当前快照的验证结果、独立复审和人工验收。 |
 | [6-e2b-metadata-filter](../workitems/6-e2b-metadata-filter/context.md) | [PR #1291](https://github.com/openkruise/agents/pull/1291) 开放，GitHub 检查通过，Tide 待合并。工作树保留供跟进，独立实现审查和人工验收待完成。 |
 | [7-checkpoint-retry-and-auto-pause](../workitems/7-checkpoint-retry-and-auto-pause/context.md) | 用户确认 v9 热修审查通过，定向测试通过，已创建内部合并请求，待合入及人工验收。 |
 | [8-e2b-paused-retention](../workitems/8-e2b-paused-retention/context.md) | v27 计划分七片交付。第 2 片的工作树已移除，保留本地快照和完整开发树。待首片 [PR #1341](https://github.com/openkruise/agents/pull/1341) 合入上游 `master` 后重新提取第 2 片。 |
 | [9-e2b-create-idempotency](../workitems/9-e2b-create-idempotency/context.md) | Issue #1129 的 Lease 设计 v3 已获用户批准，Qoder 独立设计评审 pass，用户授权登记为可实现状态。新交付增加一次 Sandbox 完成写入，未交付实例默认 30 分钟回收。启用交付规则前需完成 Manager 网络策略编排。待源码实施授权。 |
 | [91-e2b-create-idempotency-proposal](../workitems/91-e2b-create-idempotency-proposal/context.md) | 用户已取消。英文 proposal 已更新到 v3 并通过独立内容评审，[PR #1322](https://github.com/openkruise/agents/pull/1322) 已关闭且未合并。本地工作树及分支已移除，保留远端源分支供恢复。 |
-| [92-e2b-sdk-paused-retention](../workitems/92-e2b-sdk-paused-retention/context.md) | 最小兼容修复已提交 [PR #1330](https://github.com/openkruise/agents/pull/1330)。定向 Go 测试及 CI 同版本 Python SDK 回放已通过，待上游评审和 GitHub 检查。 |
-| [A-e2b-provisioning-status](../workitems/A-e2b-provisioning-status/context.md) | Issue #296 的实现已提交并变基到最新上游 `master`（基线 `08a9f63c`），提交 `b71a4009e` 已推送到 `airanthem`。[PR #1346](https://github.com/openkruise/agents/pull/1346) 开放，正文写明 `fixes #296`。变基后 gofmt、vet、全模块构建和相关包完整测试通过。独立实现评审只覆盖 8 文件阶段，最终实现未经独立评审；人工验收未开始，待上游评审。 |
 | [B-peer-config-hot-reload](../workitems/B-peer-config-hot-reload/context.md) | 设计 v6 已获用户批准，用户明确不要求后续增量评审；v6 未经独立设计评审。v1 至 v5 的独立评审结论均为 `changes-required`（报告 `records/design-review-v1.md` 至 `v5.md`）。v6 写明线上 peer 保护由 Manager chart 的两个 peer 开关决定，route sync 开启而开关为假时 controller 永久明文；controller 的三项线上改动在 KDM meta-cluster 模板，只记录为外部依赖。源码实现未开始，待实现授权。 |
+
+## 待跟进的评审问题
+
+原工作项 4 的完整请求头日志问题仍开放。原评审发现 `pkg/proxy/ext_proc.go` 在相应日志级别记录完整请求头，现场日志尚未核验。[原审查报告](https://github.com/AiRanthem/agents/blob/cfbf66f1be1200d37395e4a00daf07e2ed6644ea/workitems/4-sandbox-api-config-secret-wait/records/code-review.md)
