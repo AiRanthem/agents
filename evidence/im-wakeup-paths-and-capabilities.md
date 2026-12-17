@@ -104,6 +104,14 @@ flowchart LR
 - 明确的确认时点和确认后保存责任，以及应用交付接口、重试和业务幂等。
 - 若要求应用原连接方式保持不变，还需协议代理和会话接续能力，并验证透明兼容范围。
 
+### 实现准备的固定版本依据
+
+- 飞书 Node SDK `b188be60134d409b61259546bcf69c731d2b0b7c`（`@larksuiteoapi/node-sdk` 1.76.0）在分片重组后等待事件分发入口返回，再发送业务 ACK。Go SDK `a3550335752a9af4662314e5838138562f04aa70` 的生命周期、handler 确认和原生载荷读取已在 [WebSocket 设计 v2 自审](../workitems/3-websocket-wakeup/records/design-self-review-20261117-v2.md) 核对。
+- OpenClaw `f7257f2c66884611f4f4043367eada029b704918` 提供进程内入站 SDK。已查范围内未发现通用跨频道外部 HTTP 注入入口，应用适配需使用实际频道与当前宿主生成入站授权证据。飞书原生入站按事件 ID 入队和去重，受保留时间与容量限制。飞书回复走消息 API；WhatsApp 与 IRC 的现有回复路径依赖活动会话。见 [入站 SDK](https://github.com/openclaw/openclaw/blob/f7257f2c66884611f4f4043367eada029b704918/docs/plugins/sdk-channel-inbound.md)、[入站授权](https://github.com/openclaw/openclaw/blob/f7257f2c66884611f4f4043367eada029b704918/docs/plugins/sdk-channel-ingress.md)、[飞书入站](https://github.com/openclaw/openclaw/blob/f7257f2c66884611f4f4043367eada029b704918/extensions/feishu/src/feishu-ingress.ts)、[持久入站约定](https://github.com/openclaw/openclaw/blob/f7257f2c66884611f4f4043367eada029b704918/docs/plugins/sdk-channel-plugins/durable-ingress.md)、[飞书回复](https://github.com/openclaw/openclaw/blob/f7257f2c66884611f4f4043367eada029b704918/extensions/feishu/src/message-send.ts)、[WhatsApp 会话](https://github.com/openclaw/openclaw/blob/f7257f2c66884611f4f4043367eada029b704918/extensions/whatsapp/src/inbound/socket-session.ts) 与 [IRC 接收](https://github.com/openclaw/openclaw/blob/f7257f2c66884611f4f4043367eada029b704918/extensions/irc/src/monitor.ts)。
+- Agents 固定提交 `cfbd102bc05c6df663965c5e23463a0eafd34948` 的原 Gateway 按 namespace/name 查找唤醒目标，初次 UID 检查本身无法覆盖后续刷新、重试写入及交付。该提交的 `pkg/servers/e2b/keys/` 是团队及 API Key 存储，`pkg/sandbox-manager/quota/redis.go` 与 `antidrift.go` 是配额记账及校正，两处均未提供通用消息队列。核验基于固定提交，排除了原生命周期工作树的未提交改动。
+
+探索期由 `im_adapter_evidence` 协助提取固定版本源码事实，主代理复核并负责设计判断。独立评审的范围见 [v1 原报告](../workitems/3-websocket-wakeup/records/design-review-20261117.md)。源码证据尚待在实际选定的 SDK、OpenClaw 构建和宿主中验证。
+
 ## 4. 独立性与共享边界
 
 两个入口可以分别配置、验证和独立交付。Webhook 唤醒不要求先具备 WebSocket 接收能力，WebSocket 唤醒也不要求先具备公网 Webhook 接收能力，因此可以拆成两个并列需求。

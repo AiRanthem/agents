@@ -1,5 +1,0 @@
-status: new
-delivery:
-  required:
-  - merged
-  status: pending

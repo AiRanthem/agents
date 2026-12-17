@@ -1,17 +1,10 @@
 id: 21-webhook-gateway-code
 title: Webhook 唤醒与优雅下线代码
-kind: development
+status: new
+repository: agents
 split_from: 2-feishu-wake-openclaw
-depends_on: []
-documents:
-  requirement: requirement.md
-  context: context.md
-  decision: decision.md
-  logs: logs.md
 design:
-  version: 0
-  state: draft
-  review:
-    result: unable_to_conclude
-    record: ../2-feishu-wake-openclaw/records/design-review-20261104-r2.yaml
-    target_commit: 5061001783fd3d9fd431c3e820f6862f7a5e4eb6
+  review: unable_to_conclude
+  review_record: ../2-feishu-wake-openclaw/records/design-review-20261104-r2.yaml
+delivery:
+  status: pending

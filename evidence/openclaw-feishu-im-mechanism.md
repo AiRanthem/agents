@@ -44,6 +44,10 @@ OpenClaw 使用官方 `@openclaw/feishu` 频道插件，通过飞书应用机器
 
 当前 OpenClaw Webhook 配置要求 `verificationToken` 和 `encryptKey`，校验请求签名及时间戳，允许的时钟偏差为一小时。转发时修改原始 body 会影响签名，长时间排队后原样重放可能超时；后续需明确外部接收层与 OpenClaw 的鉴权边界。[Schema](https://github.com/openclaw/openclaw/blob/main/extensions/feishu/src/config-schema.ts)、[验签代码](https://github.com/openclaw/openclaw/blob/main/extensions/feishu/src/monitor.transport.ts)
 
+在固定提交 `0a0d601bf12dfea5e4c94c3e8cd6d823c405d9a0`，标准队列的 completed/failed 各默认保留 30 天、各最多 20,000 条，数量限制可能先于时间上限清除记录。仍存在的 pending、claimed、completed 或 failed 记录均算重复，Feishu admission 将这些重复项视为已接收。这是应用接纳证据，不能据此认定业务执行或回复成功。见 [队列默认值](https://github.com/openclaw/openclaw/blob/0a0d601bf12dfea5e4c94c3e8cd6d823c405d9a0/src/channels/message/ingress-monitor.ts#L44-L51)、[重复事件入队](https://github.com/openclaw/openclaw/blob/0a0d601bf12dfea5e4c94c3e8cd6d823c405d9a0/src/channels/message/ingress-queue.ts#L348-L376) 和 [接纳判断](https://github.com/openclaw/openclaw/blob/0a0d601bf12dfea5e4c94c3e8cd6d823c405d9a0/src/channels/message/ingress-monitor-admission.ts#L197-L225)。
+
+此前用 Node 内置 crypto 与虚构密钥验证该签名公式的最小断言。两小时前的原签名因时间窗失效，保持原始 body 和事件 ID、更新签名后通过，修改 body 后失败。该实验范围是公式，未执行完整 SDK 或部署验证。Webhook 当前按已确认契约保留原始 body 和签名头。
+
 ## 配置存储与复用
 
 2026-11-04 补查：使用当前官方配置文档及此前固定源码 `0a0d601bf12dfea5e4c94c3e8cd6d823c405d9a0`，不读取用户真实配置或秘密，也不代表已核验实际部署版本。

@@ -1,36 +1,7 @@
 # IM 自动唤醒
 
-管理消息和流量唤醒相关需求，关联 OKAWorkspace。
-
-- 工作项 2：基于 Webhook 事件的 Sandbox 自动唤醒，保留既有 ID `2-feishu-wake-openclaw`，汇总两个子任务：`21-webhook-gateway-code` 负责 Gateway 代码，`22-webhook-ack-orchestration` 负责 ACK 编排，后者依赖前者代码交付。
-- 工作项 3：基于 WebSocket 事件的 Sandbox 自动唤醒，ID 为 `3-websocket-wakeup`；v1 已获用户批准并通过独立评审。2026-11-17 用户补充自包含 Golang 包／Builder／Start 及可迁移宿主要求，形成 v2，按其明确授权自审通过后保持 `implementable`，待相应授权下分解。
+本项目关联 [OKAWorkspace](main-workspace.md)，管理 IM 消息触发已暂停 Sandbox 恢复的需求。用户要求同时支持 Webhook 和 WebSocket。两项是可独立交付和验收的并列需求，既有 ID 为 `2-feishu-wake-openclaw` 和 `3-websocket-wakeup`。共同的目标映射、授权、恢复及就绪能力可按各自契约复用。见 [业务约束](business-instructions.md) 和 [两种入口的能力边界](../evidence/im-wakeup-paths-and-capabilities.md)。
 
 原工作项 `1-gateway-wakeup-lifecycle` 的需求由 OKA 日常开源开发工作项 `8-e2b-paused-retention` 承接。用户于 2026-12-04 确认原项结项，旧工作树已清理，未提交改动按用户决定丢弃。[原工作项结项记录](https://github.com/AiRanthem/agents/commit/18bd407ad35c28b3a4fe703d19151540874a093d)
 
-工作项 2、3 为并列需求，无相互前置依赖。用户已要求设计探索、两种方式都支持，并于 2026-11-03 要求保存原理分析和拆分需求。工作项 2 当前收敛为单独的飞书 IM Webhook 功能，采用标准飞书协议及 Gateway 内存接收；用户提出使用 E2B 数据面 URL 作为飞书请求地址。工作项 2 尚无完整正式 spec；工作项 3 当前为正式设计 v2，v1 独立评审与 v2 用户授权自审分别保留。两项尚无业务实现。2026-11-04 按用户要求再次独立复审提交 `5061001`：标准 HTTP 200 协议、原始载荷转交及 E2B 寻址已收敛；父项 2 与代码子项 21 因 ACK 后失败处置、入口配置/授权及启停变化语义未定，仍为 Unable to conclude；编排子项 22 继续 Independent review passed。新报告见 `workitems/2-feishu-wake-openclaw/records/design-review-20261104-r2.md`，前次原始报告保持不变。适配器窄测试通过，未执行新功能或真实集成验证。这些记录不建立代码、镜像或编排交付。
-
-Webhook 采用 Gateway 内存接收后确认、异步恢复与交付，用户接受该 Gateway 退出后事件丢失。首期每个接入绑定一个已有 Sandbox，自动唤醒开关开启时允许手动 Pause 后唤醒。2026-11-04，用户确认正常下线的细化方案，并指定业务排空最多等待 60 秒，排空后再执行原有 Envoy drain。编排按本地调用 65 秒、Envoy 调用 5 秒、连接等待 30 秒及退出余量 20 秒核算，目标总 grace 为 120 秒。实际 ack-components 编排仍是此前核验的 90 秒；项目记录不是编排变更。证据与当前约定见 `evidence/ack-gateway-webhook-shutdown.md`。Webhook 的选择不自动成为 WebSocket 的已批准契约。
-
-本轮源码核验确认完整 E2B 数据面 URL 可复用 Host 解析定位 Sandbox 和端口；域名不携带访问 token 或 Kubernetes UID，飞书专用入口的来源验证配置与异步任务身份约束仍需明确。应用接收确认采用标准 HTTP 200，不要求 OpenClaw 私有 durable 标记。详见 `evidence/feishu-e2b-webhook-entry.md`。
-
-具体契约、状态及交付义务以各工作项为准。
-
-用户随后确定入口由运维直接配置 Kubernetes、不调整 OpenClaw；关闭入口只拒绝新事件，已接收任务继续原有有限处理。Gateway 的入站验证信息可由运维另存到专用 Secret 并维护与应用一致，不要求共享注入。企业来源范围、换绑和密钥轮换当前由用户要求先解释背景，尚未批准具体策略。父项及代码子项已同步这些决定，不改变原独立报告的目标或结论。
-
-第二轮复审后，用户进一步确定：沿用当前默认等待唤醒配置，恢复后指数退避最多重试五次，失败记日志放弃。已同步父项和代码子项；实际 ACK Chart 默认值为 600 秒，二进制缺省为 60 秒，具体安装覆盖未查询。正常下线仍以 60 秒业务排空截止为准。飞书验证配置、入口授权及启停方案的信息输入见 `evidence/feishu-webhook-config-and-retry.md`，其中建议尚未全部由用户选择，本轮未登记新的独立通过或实施。
-
-2026-11-04，按用户要求扩展IM协议调查，排除Signal和iMessage，研究15个平台在WebSocket、HTTP Webhook、HTTP轮询及IRC原生TCP/TLS下，沙箱停止执行且旧连接全断后的消息接收与恢复。知识入口为 `evidence/im-platform-sandbox-sleep.md`，同名YAML记录逐模式来源、版本、重试与未知项。调查区分平台能力、所查插件和实际部署；不改变工作项2/3的批准范围、可靠性选择或实现状态，未做真实消息及Pause/Resume验证。
-
-工作项 3 采用“外部接收组件 + 各 IM 适配器 + 统一唤醒核心”，由暂停边界外的接收方感知消息，应用通过内部接口接收事件。用户于 2026-11-09 允许调整应用接入，并接受内存接收后及时平台确认、恢复后首次交付临时失败最多再重试 5 次且最终日志放弃，以及接收进程退出时已确认未交付消息可能丢失。该选择不改变 Webhook 工作项已确定的范围与兼容约束。
-
-2026-11-10，用户确定工作项 3 按每个平台账号/接入绑定一个已有 Sandbox，其用户和群聊消息均交给同一目标，不按用户或群聊分流；一个 Sandbox 可接入多个 IM 账号/接入。绑定配置、授权、变更及应用交付协议现已收敛于正式设计。
-
-同日，用户确认工作项 3 在自动唤醒开启时允许合法消息恢复手动 Pause 的 Sandbox；关闭自动唤醒时不因新消息恢复已暂停目标。用户进一步决定依赖 IM 平台自身权限控制，不增加外部发送者/群聊唤醒白名单，也不复制应用业务访问规则；平台来源认证、账号绑定和目标唤醒授权仍在恢复前校验。应用收到后继续原有业务访问逻辑，可能忽略或拒绝已经触发恢复的消息。
-
-工作项 3 首期交付范围已由用户确定为统一接收/唤醒/交付框架及飞书适配，其他平台后续扩展。用户比较操作流程后，确定由运维在沙箱外维护账号、接收凭据引用、固定目标与应用事件入口，不采用应用自行注册或持续续租。绑定与凭据保存在外部可恢复配置中，与内存消息队列分开。设计探索期间固定 OpenClaw 源码核验补充了进程内 SDK 与外部 HTTP 入口的区别，以及 WhatsApp/IRC 回复对活动会话的依赖，详见工作项上下文；这些是静态证据，不是运行验证。
-
-2026-11-13，用户要求停用消息处理采用最简单方式。主代理据此选定停收新消息，已接收消息按原目标继续既定的有限唤醒和交付，不增加清空队列或专门取消流程；进程退出仍适用已接受的消息丢失边界。换绑先结束旧绑定再新建，旧消息不迁移到新目标。
-
-2026-11-17，用户对完整首期候选及正式落位请求回答“确认”，工作项 3 形成 [正式设计 v1](../workitems/3-websocket-wakeup/spec.md)。完整契约补齐同账号单活／受控重启、目标不可复用实例身份、内部事件入口和 HTTP `202` 接纳回执、有限容量／期限与失败处理。同日按用户要求完成首次独立设计评审，结论为 Independent review passed，登记为 `implementable`，设计正文不变，见 [审查报告](../workitems/3-websocket-wakeup/records/design-review-20261117.md)。交付划分为公共能力、应用适配和依赖前两者的集成，后续分解方向为 `split`；当前尚无分解、源码实施或真实集成结果，代码合并义务仍待完成。
-
-同日用户进一步确定服务实现为自包含、可插拔的 Golang 包，经 Builder 构造并调用 Start 后独立运行，可按情况装配到单独容器、Gateway 容器、AdvancedTrafficManagement 等宿主，正式设计更新为 v2。首期具体宿主、包路径及接口签名在实施准备中选择；既定暂停边界、同账号单活和可靠性契约继续适用。用户明确本次补充自审通过即可 implementable、不返回独立审查阶段；[v2 自审](../workitems/3-websocket-wakeup/records/design-self-review-20261117-v2.md) 已通过，独立增量审查记为 `skipped_by_user`，当前状态保持 `implementable`。v1 原独立结论仅保留于其实际目标。
+[跨平台休眠调查](../evidence/im-platform-sandbox-sleep.md) 记录了排除 Signal 和 iMessage 后的 15 个平台。调查区分协议能力、插件实现和实际部署，覆盖 WebSocket、HTTP Webhook、HTTP 轮询及 IRC 原生 TCP/TLS。

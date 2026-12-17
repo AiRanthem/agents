@@ -1,19 +1,12 @@
 id: 22-webhook-ack-orchestration
 title: Webhook 唤醒 ACK 编排接入
-kind: development
+status: new
+repository: ack-components
 split_from: 2-feishu-wake-openclaw
 depends_on:
 - 21-webhook-gateway-code
-documents:
-  requirement: requirement.md
-  context: context.md
-  decision: decision.md
-  logs: logs.md
 design:
-  version: 0
-  state: draft
-  review:
-    result: pass
-    scope: 编排语义契约；实际变更仍依赖代码交付和匹配镜像。
-    record: ../2-feishu-wake-openclaw/records/design-review-20261104-r2.yaml
-    target_commit: 5061001783fd3d9fd431c3e820f6862f7a5e4eb6
+  review: pass
+  review_record: ../2-feishu-wake-openclaw/records/design-review-20261104-r2.yaml
+delivery:
+  status: pending
