@@ -1,9 +1,10 @@
 id: 9-e2b-create-idempotency
-status: designing
+status: ready
 design:
   version: 11
-  state: awaiting-approval
-  user_approved: false
+  state: implementable
+  user_approved: true
+  approval_source: workitems/9-e2b-create-idempotency/decision.md
   source_baseline: ee698860865b8ffb9cf0b439d5efe9fd78886c47
   spec_sha256: a8cfae715fc6fe179d64735df47fa741998d6e15e06f00ccc32b981fcf3c8c9e
   requirement_sha256: d666da435245638b2a8a32a9d73c9a5f6719107b449f785b138b1eb008fa4910
@@ -31,7 +32,7 @@ design:
     source_baseline: ee698860865b8ffb9cf0b439d5efe9fd78886c47
     findings: {high: 1}
     report: workitems/9-e2b-create-idempotency/context.md#2026-12-17-v10-独立设计复审
-  next_action: await-user-approval
+  next_action: await-implementation-authorization
 development:
   status: not-started
   design_version: 11

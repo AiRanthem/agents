@@ -2,7 +2,7 @@
 
 ## 2026-12-17 v11 独立设计评审
 
-**通过，整案待用户批准，未实施。** Codex 本会话独立主审完整核对了 [v11 需求与设计](https://github.com/AiRanthem/agents/tree/e92847b8ed08f638f2769ab6bb83cf5c51dc0e64/workitems/9-e2b-create-idempotency)和源码基线 `ee698860865b8ffb9cf0b439d5efe9fd78886c47`。与 [v10](https://github.com/AiRanthem/agents/blob/896a06711f51a6871aaa09a941633036a13fc00f/workitems/9-e2b-create-idempotency/spec.md) 相比，用户明确排除节点间时钟差，删除回收余量及对应验收。v10 的提前回收反例依赖该偏差，超出本版范围，历史评审结论保留。v8、v9 未经独立评审。
+**评审通过，用户已[批准整案](decision.md#当前决定)。v11 可实施，尚未开始。** Codex 本会话独立主审完整核对了 [v11 需求与设计](https://github.com/AiRanthem/agents/tree/e92847b8ed08f638f2769ab6bb83cf5c51dc0e64/workitems/9-e2b-create-idempotency)和源码基线 `ee698860865b8ffb9cf0b439d5efe9fd78886c47`。与 [v10](https://github.com/AiRanthem/agents/blob/896a06711f51a6871aaa09a941633036a13fc00f/workitems/9-e2b-create-idempotency/spec.md) 相比，用户明确排除节点间时钟差，删除回收余量及对应验收。v10 的提前回收反例依赖该偏差，超出本版范围，历史评审结论保留。v8、v9 未经独立评审。
 
 四条[创建路由](https://github.com/openkruise/agents/blob/ee698860865b8ffb9cf0b439d5efe9fd78886c47/pkg/servers/e2b/routes.go#L49-L53)共用鉴权和处理函数。匹配须使用调用方提交的参数及扩展，在解析卷、模板和检查点依赖前处理重试。现有 [Claim 和 Clone](https://github.com/openkruise/agents/blob/ee698860865b8ffb9cf0b439d5efe9fd78886c47/pkg/sandbox-manager/api.go#L128-L226) 均可在必要后处理成功后再登记短 ID。独立专项审查员 `identity`（GPT-6.2 Sol，xhigh）核查了短 ID、归属和凭据，主审复核采用。满足不复用前提时，可按原调用方和短 ID [查询](https://github.com/openkruise/agents/blob/ee698860865b8ffb9cf0b439d5efe9fd78886c47/pkg/sandbox-manager/api.go#L252-L294)，仅在实例启用流量认证时[重签 JWT](https://github.com/openkruise/agents/blob/ee698860865b8ffb9cf0b439d5efe9fd78886c47/pkg/sandbox-manager/traffic_token.go#L273-L288)。已核对 [E2B 创建协议](https://github.com/e2b-dev/E2B/blob/main/spec/openapi.yml#L5362-L5381)及用户接受的兼容差异。
 
