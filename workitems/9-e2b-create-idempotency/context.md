@@ -1,8 +1,17 @@
 # 工作项 9 上下文
 
-## 2026-12-17 v7 修订
+## 2026-12-17 v8 修订
 
-用户针对 v6 独立评审回复“改”。[v7](spec.md)补齐短 ID 分配和恢复条件、代理及 Lease 客户端日志保护、24 小时时钟边界与原生对象数配额；保留单 Lease、当前状态响应、75 秒分流和原有分层。v7 待独立复审，未实施，尚未核验线上部署能否满足启用前提。旧 v5 源码原地保留，基线和内容指纹不变。
+用户要求只解决 v7 复审剩下的短 ID 恢复和 24 小时回收。[v8](spec.md)在分配或占用失信时暂停整个受影响部署的带 key 路径；回收沿用固定余量并计入打戳到真正提交的延迟。单 Lease、现有分层、日志、容量及正常响应不变。v8 待独立复审，未实施或核验线上启用条件。旧 v5 源码在原工作树。
+
+## 2026-12-17 v7 独立设计复审
+
+Qoder 独立子代理 `item9-v7-design-rereview` 按用户要求复审[项目候选 v7](https://github.com/AiRanthem/agents/blob/47fbd345416bf0678bc9b37efa9607aec71e5dad/workitems/9-e2b-create-idempotency/spec.md)，源码基线 `ee698860865b8ffb9cf0b439d5efe9fd78886c47`，结论 `changes-required`。入口与 Lease 日志、对象数配额已在设计层面关闭，仍待实现或部署验证；两个剩余阻塞是：
+
+- 换新前缀不能证明旧 Lease 中的短 ID 在失信期间未被复用。恢复须验证旧结果仍可信，不能确认时既不返回实例也不再建箱（`pkg/sandbox-manager/worker_id_allocator.go:134–159`）。
+- API Server 在校验和存储 Create 前设置 `creationTimestamp`。回收余量还须覆盖这段延迟，失信后的保护不能因重启或换主提前结束（锁定的 [apiserver store.go:545–594](https://github.com/kubernetes/apiserver/blob/v0.37.3/pkg/registry/generic/registry/store.go#L545-L594)）。
+
+本轮独立复审未改文档、源码或 Git，未核验线上环境；结论不及于 v8。
 
 ## 2026-12-17 v6 独立设计评审
 
