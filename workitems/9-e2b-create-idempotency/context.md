@@ -1,10 +1,19 @@
 # 工作项 9 上下文
 
-## 2026-12-16 v6 设计回写
+## 2026-12-17 v7 修订
 
-用户确认并授权回写[简化设计 v6](spec.md)：单 Lease、短 ID 准入、成功重试查原实例当前状态；未记录成功时按 75 秒分流，保留期内不重建。原始响应不重放，不对 Manager、Sandbox Infra、无 key 创建及读接口施加新的交付规则。[决定](decision.md)记录同一会话的授权和兼容性取舍。
+用户针对 v6 独立评审回复“改”。[v7](spec.md)补齐短 ID 分配和恢复条件、代理及 Lease 客户端日志保护、24 小时时钟边界与原生对象数配额；保留单 Lease、当前状态响应、75 秒分流和原有分层。v7 待独立复审，未实施，尚未核验线上部署能否满足启用前提。旧 v5 源码原地保留，基线和内容指纹不变。
 
-v6 源码未开始，独立设计评审未开展。旧 v5 工作树原地保留，基线和指纹均已核对不变；下文实现、评审及验证仅对应 v5，不构成 v6 的证据。后续按授权开展独立设计评审；获准重做源码时按项目规则核验新的上游基线，保留旧快照。
+## 2026-12-17 v6 独立设计评审
+
+Qoder 独立子代理 `item9-v6-design-review` 对[已获用户批准的 v6](https://github.com/AiRanthem/agents/blob/3b6bcd9357bef9c4f536f2221598a9160a188c99/workitems/9-e2b-create-idempotency/spec.md)及固定源码基线 `ee698860865b8ffb9cf0b439d5efe9fd78886c47` 做只读评审，结论为 `changes-required`，没有修改文件或运行集群验证。
+
+- 高：短 ID 分配域、回绕或恢复前提未闭合，单凭短 ID 可能查询到同一调用方的新交付（`pkg/sandbox-manager/worker_id_allocator.go:42–55,94–115`）。
+- 高：现有代理分流前记录全量请求头，Lease 客户端详细日志可能记录对象体（`pkg/proxy/ext_proc.go:98–110`，固定依赖的 `rest/request.go:1132–1135,1289–1301`）。
+- 中：选主和删除前提不能提供时钟边界，需验证不会提前删除（`pkg/sandbox-manager/leader.go:136–164`）。
+- 中：Lease 占用在现有建箱配额前，失败会保留 24 小时，缺独立容量上限（`pkg/sandbox-manager/api.go:64–88,128–153`）。
+
+评审核对了创建入口、调用方和参数、条件提交、过期、短 ID 取箱及现有令牌能力；已接受的三项上游差异不阻断。未核验线上 RBAC、路由、时钟及非 Kubernetes 后端。
 
 2026-12-07，用户批准[正式设计 v3](https://github.com/AiRanthem/agents/blob/b425d57f2bce71c10c04f5a5af99dbad6376191d/workitems/9-e2b-create-idempotency/spec.md)。Manager 继续以 Lease 裁决创建占用，所有新交付增加一次 Sandbox 完成写入，默认 30 分钟回收待交付实例。[决定](decision.md)记录批准来源。Qoder 在同日独立只读会话中完成 v3 评审，结论为 pass，见 [v3 审查报告](records/design-review-v3.md)；用户随后授权登记为可实现状态。
 

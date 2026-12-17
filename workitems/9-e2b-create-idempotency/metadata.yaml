@@ -16,23 +16,24 @@ documents:
   decision: decision.md
 design:
   file: spec.md
-  version: 6
+  version: 7
   state: review-pending
   authors: [用户, Qoder]
-  spec_sha256: f9b3d66caa4cfa543f29c6c186ded481b6162e6b409e248fe3d6df229b25c06d
+  spec_sha256: ad2f33c80dc051b0112ff2320bce4a4a00272006a917058579358d38b6d450e8
   requirement_sha256: 7acd1c577356c975a4abc671ff7594057916bff81951cdcaa8778841ddc3127e
   source_baseline: ee698860865b8ffb9cf0b439d5efe9fd78886c47
-  user_approval: {status: approved, source: decision.md, approved_at: '2026-12-16'}
-  review: {status: pending, version: 6}
+  user_approval: {status: pending}
+  review: {status: pending, version: 7}
   previous_review:
-    status: passed
-    version: 3
-    reviewer: Qoder
+    status: changes-required
+    version: 6
+    reviewer: item9-v6-design-review
     independent: true
-    reviewed_at: '2026-12-07'
-    project_candidate: 4a949da56ecbb1338688fb775f18417215baeded
-    spec_sha256: 37035f2c7b0350060bda552ddffe3d9ab4820220236da3b3cf9b6e258cf97ff1
-    requirement_sha256: fb16c9a811132d84cf54d9a50b73a156bd9f4e6cf536ae5ae80641b562ae4ef5
-    source_baseline: e607a483c021fbb2ae4249743f13c07065a0a10f
-    report: records/design-review-v3.md
+    reviewed_at: '2026-12-17'
+    project_candidate: 3b6bcd9357bef9c4f536f2221598a9160a188c99
+    spec_sha256: f9b3d66caa4cfa543f29c6c186ded481b6162e6b409e248fe3d6df229b25c06d
+    requirement_sha256: 7acd1c577356c975a4abc671ff7594057916bff81951cdcaa8778841ddc3127e
+    source_baseline: ee698860865b8ffb9cf0b439d5efe9fd78886c47
+    findings: {high: 2, medium: 2}
+    report: context.md#2026-12-17-v6-独立设计评审
   next_action: await-independent-review
