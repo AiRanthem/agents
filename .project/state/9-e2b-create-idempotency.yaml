@@ -1,13 +1,13 @@
 id: 9-e2b-create-idempotency
 status: designing
 design:
-  version: 8
+  version: 9
   state: review-pending
   user_approved: false
   source_baseline: ee698860865b8ffb9cf0b439d5efe9fd78886c47
-  spec_sha256: 001b5d372c618d38bda8136c234942112b7285338f33b0514c2be2c8344cb812
-  requirement_sha256: 7acd1c577356c975a4abc671ff7594057916bff81951cdcaa8778841ddc3127e
-  independent_review: {status: pending, version: 8}
+  spec_sha256: f49c5713f3656719397bf57a087ce5bdb1369142b9a75fddb3450f2bdab380b5
+  requirement_sha256: 03d0f3b9d58d901ad141941569ef0a45b5735cd08eb8537ab943010fcbdfb477
+  independent_review: {status: pending, version: 9}
   previous_independent_review:
     status: changes-required
     version: 7
@@ -22,7 +22,7 @@ design:
   next_action: await-independent-review
 development:
   status: not-started
-  design_version: 8
+  design_version: 9
 previous_development:
   status: implemented
   design_version: 5

@@ -16,14 +16,14 @@ documents:
   decision: decision.md
 design:
   file: spec.md
-  version: 8
+  version: 9
   state: review-pending
   authors: [用户, Qoder]
-  spec_sha256: 001b5d372c618d38bda8136c234942112b7285338f33b0514c2be2c8344cb812
-  requirement_sha256: 7acd1c577356c975a4abc671ff7594057916bff81951cdcaa8778841ddc3127e
+  spec_sha256: f49c5713f3656719397bf57a087ce5bdb1369142b9a75fddb3450f2bdab380b5
+  requirement_sha256: 03d0f3b9d58d901ad141941569ef0a45b5735cd08eb8537ab943010fcbdfb477
   source_baseline: ee698860865b8ffb9cf0b439d5efe9fd78886c47
   user_approval: {status: pending}
-  review: {status: pending, version: 8}
+  review: {status: pending, version: 9}
   previous_review:
     status: changes-required
     version: 7
