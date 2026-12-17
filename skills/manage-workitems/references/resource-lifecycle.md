@@ -1,6 +1,6 @@
 # Project source and resource lifecycle
 
-Record actual source repositories, branches, worktrees and preserved implementations in current state/context. A change in execution mode does not move or discard source. Continue useful work and retain original contributor attribution.
+Keep active source locations in item metadata and recovery details for preserved implementations in item context. A change in execution mode does not move or discard source. Continue useful work and retain original contributor attribution.
 
 When an authorized task replaces an implementation or baseline, identify current work and preserve source needed for continued work or recovery. Record the new location and the disposition of the previous source. Keep historical review evidence associated with the work it assessed.
 

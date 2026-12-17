@@ -1,10 +1,10 @@
 # Project work
 
-Read current requirements, design, decisions, context and metadata. Perform the user's requested work. Update only necessary project facts at the recording boundaries in [AGENTS.md](../AGENTS.md), then publish one coherent authorized batch to the configured branch. Routine internal adjustments and checks remain in source and conversation. Use installed `manage-workitems` for the layout and substantive skills for design, implementation, review and delivery.
+Read current item metadata, requirements and relevant supporting documents. Perform the user's requested work. Update only necessary project facts at the recording boundaries in [AGENTS.md](../AGENTS.md), then publish one coherent authorized batch to the configured branch. Routine internal adjustments and checks remain in source and conversation. Use installed `manage-workitems` for the layout and substantive skills for design, implementation, review and delivery.
 
 {{DELIVERY_CONVENTIONS}}
 
-Creation ends at supplied requirements and known obligations. Designs contain the complete current contract and actual user decisions. Reports retain real author/reviewer identity, assessed scope and findings. Keep prerequisites and unresolved questions visible.
+Creation ends at supplied requirements and known obligations. Keep the full contract in the design. A simple approval updates only item metadata. Use optional decision and context documents for effective user tradeoffs and necessary handoff details respectively. Retain original evidence with authors, reviewers, assessed scope and findings.
 
 Human acceptance records the user's actual conclusion. Preserve final code/design and update descriptive text within the requested scope. Reviews, tests, source pushes, merges, releases and runtime outcomes are distinct evidence. Record delivery and cleanup only for what occurred.
 

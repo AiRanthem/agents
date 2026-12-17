@@ -1,25 +1,23 @@
 # Project record layout
 
-The agent maintains documents and metadata directly. Preserve established locations and business fields; the paths below describe the normal YAML layout. Existing JSON records may be maintained in their current form or converted during an authorized update without losing facts or references. A format version describes the stored representation.
+Keep one current home for each fact. Use these paths by default. Respect custom locations and existing JSON equivalents. Read legacy state when present and use [project upgrade](../../manage-project/references/upgrade.md) for structural changes.
 
 | Path | Content |
 | --- | --- |
-| `.project/project.yaml` | Project ID/name, configured Git remote/branch, optional external backend, repositories and main-workspace association. |
-| `.project/main-workspace.json`, `.project/repositories.yaml` | Actual workspace and repository locations when separate location files are used. |
-| Root and item `AGENTS.md` | Applicable instructions and routes to original business instructions. |
-| `.project/context.md` | Project-wide goals, domain context and current constraints. |
-| `.project/business-instructions.md`, `.project/main-workspace.md` | Applicable business constraints and original workspace locations when present. |
-| `workitems/<id>/metadata.yaml` | Stable identity, title, kind, dependency/decomposition/fix links, document routes and design progress. |
-| `.project/state/<id>.yaml` | Current status, source branch/worktree, implementation, review, acceptance and delivery facts. |
-| `.project/sync/<id>.yaml` | Optional external item ID/URL, actual synchronization result and unresolved outcomes. |
+| `.project/project.yaml` | Project identity, Git destination, repositories, workspace association and optional backend. |
+| `.project/main-workspace.json`, `.project/repositories.yaml` | Separate local bindings when used. |
+| Root and item `AGENTS.md`, `.project/business-instructions.md`, `.project/main-workspace.md` | Applicable instructions, constraints and routes to originals. |
+| `.project/context.md` | Durable background and cross-item constraints, including reserved IDs. Derive progress from items on demand. |
+| `workitems/<id>/metadata.yaml` | The item's single current status record. |
 | `workitems/<id>/requirement.md` | Goal, scope, acceptance criteria and delivery obligations. |
-| `workitems/<id>/spec.md` | Complete current design, decisions and tradeoffs. |
-| `workitems/<id>/decision.md` | Current user decisions and their real sources. |
-| `workitems/<id>/context.md`, `logs.md` | Current findings, verification, unresolved facts and handoff. |
-| `workitems/<id>/records/` | Useful review, acceptance, delivery and cleanup reports; accompanying metadata when needed. |
-| `evidence/<id>.md` and optional `.yaml` | Reusable knowledge, scope, sources and limitations. |
+| `workitems/<id>/spec.md` | Current design, rationale and tradeoffs when designed. |
+| `workitems/<id>/decision.md` | Only consequential user choices still in force, their reasons when known and their sources. Replace superseded choices. |
+| `workitems/<id>/context.md` | Only open questions, blockers, handoff and recovery details needed to resume. |
+| `workitems/<id>/records/` | Original review, acceptance, delivery and cleanup evidence with actual authors, targets and outcomes. |
+| `.project/sync/<id>.yaml` | External identity, actual synchronization outcome and uncertainty when applicable. |
+| `evidence/<id>.md` and optional matching YAML | Reusable knowledge and sources. |
 
-Write complete current content and remove superseded statements during an update. Git preserves previous versions. Keep useful original reports associated with their actual targets and distinguish them from current conclusions. Temporary tool output can remain outside formal documents.
+Create optional documents only when they carry useful information. Remove stale entries as decisions change or blockers clear. Keep summaries short and link to details once. Git keeps previous versions. Avoid activity diaries, duplicate status tables and empty placeholders.
 
 ## Identity and relationships
 
@@ -33,12 +31,21 @@ known-limit: this convention permits 35 siblings per level. A project needing mo
 
 ## Progress and evidence fields
 
-Keep `status`, `design`, `development`, `delivery`, `cleanup` and `archived` aligned with actual work. Existing labels such as `developing`, `awaiting_delivery` and `done` describe facts, not permissions. Record unresolved facts in context.
+Start with `id`, `title` and `status`. Add relationships, repository, archive state, nonstandard paths or other business fields only when informative. Omit defaults, empty collections, routine bookkeeping and inferred next steps. Status grants no authority.
 
-`design` may contain its file, version, current state, decision sources, any actual user approval and review. Keep agent choices in the spec and user decisions in the decision record. Update its version when revising the design and explain consequential changes. `design.next_action` can identify implementation or decomposition. Child items inherit relevant complete parent design and preserve that relationship.
+Keep design version, actual approval and independent review outcome distinct. A simple approval updates only metadata, with its source tied to the approved version. A skipped review is never a pass. Example:
 
-`development` records the actual repository, branch, worktree, baseline and implementation/review results. `delivery` records required outcomes and evidence for achieved outcomes. Source push, merge, release, deployment and end-to-end behavior are separate facts. `cleanup` records actual removals and retained resources.
+```yaml
+id: 123-quota-lock
+title: Quota lock
+status: ready
+design:
+  version: 3
+  approved: true
+  approval_source: 'User approved v3 on 2026-12-07'
+  review: pass
+```
 
-Record actual author/reviewer identities, assessed scope/version, outcome, findings and provenance. `recorded_by` identifies the registrar; it does not establish authorship, independence or user approval. Human acceptance records the user's actual conclusion and accepted target separately from independent review.
+Record substantive authorship once, in the design, item metadata or its supporting evidence. Keep the exact reviewed target and findings with their [evidence](evidence.md). On revision, reassess applicability before carrying any decision or result forward. Keep prior results with their reports. Preserve inherited contracts for child items.
 
-Preserve useful source-recovery locations and unresolved external outcomes as explicit facts.
+Add `development` when work exists, with the actual repository when needed, branch, worktree, baseline and applicable design version. Track relevant review, acceptance, delivery and cleanup outcomes separately as they occur. Preserve distinct source push, merge, release, deployment and end-to-end results. Keep exact recovery locations for unpublished work. Verify changing external status when needed instead of copying it into multiple summaries. Use a Git revision for committed inputs and retain necessary fingerprints for uncommitted or otherwise unidentifiable snapshots.

@@ -6,7 +6,7 @@ Update project records only for an explicit recording request, a material change
 
 Maintain necessary Markdown, YAML and configuration at existing paths. Publish related authorized record changes as one coherent batch at the recording boundary, using a normal push to the configured branch. Preserve unrelated changes and keep local work intact when publication fails. Optional external synchronization is a separate actual outcome.
 
-Use installed `manage-workitems` and its record layout for IDs, relationships, progress and evidence. Keep requirements, design, decisions and context complete and current. Record actual authors, reviewers, user decisions, acceptance and delivery; never infer them from a status label or Git push.
+Use installed `manage-project` for structural upgrades and `manage-workitems` for the record layout. Each item has one current status record in its metadata. Summarize progress on demand. Keep project context for durable background and shared constraints. Preserve actual authors, reviewers, user decisions, acceptance and delivery evidence.
 
 Creation records supplied goals, scope and acceptance/delivery obligations and ends there. Design, review, implementation, delivery and cleanup follow the user's requested scope and existing authorization. Preserve user-finalized code and design. Human acceptance records the user's actual conclusion separately from independent review and source delivery.
 
