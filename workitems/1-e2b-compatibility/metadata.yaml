@@ -1,21 +1,36 @@
 id: 1-e2b-compatibility
 title: E2B 兼容性
-kind: development
 status: developing
+design:
+  version: 7
+  approved: true
+  approval_source: '2026-11-11，用户审查未提交变更后选择「保留现在的做法」，省略 order 时沿用 nextToken 方向。其余沿用 2026-11-10 批准的 v6 和历史范围。会话 01a1c4bb-498d-7843-8186-cebf503116cf，批准目标为项目提交 80c8ce65f02188da3c4bfceb757bf1681b94241e。'
+  review: pending
+  author_sessions:
+    - bfa1920e-2676-4e3a-a8d9-70c449134a7b
+    - e933eec0-f2b0-46e5-8b79-c2eef79d1b20
+    - 3387366e-d695-4926-9dea-fc31e52a5491
+    - 01a1c4bb-498d-7843-8186-cebf503116cf
+development:
+  repository: agents
+  branch: fix/e2b-1083-1085-261020
+  base_commit: fd2bea7193d98c1d456fa6c43a2ae3e7e4f4fd48
+  design_version: 7
+  review: pending
+  human_acceptance: pending
 delivery:
   required:
-  - merged
+    - merged
+  pull_request: https://github.com/openkruise/agents/pull/1103
+  published_head: d5dbf6b200d9960de9ba8f7966e22b568b0a3f74
+  observed_at: '2026-11-20'
   status: pending
-documents:
-  requirement: requirement.md
-  context: context.md
-  decision: decision.md
-  logs: logs.md
-  spec: spec.md
-design:
-  file: spec.md
-  version: 7
-  state: review-pending
-  author_session: 01a1c4bb-498d-7843-8186-cebf503116cf
-repository: agents
-cleanup: removed
+cleanup:
+  status: removed
+  recorded_at: '2026-11-20'
+  worktree: worktrees/1-e2b-compatibility
+  retained_local_ref: refs/heads/fix/e2b-1083-1085-261020
+  retained_safety_ref: refs/heads/backup/e2b-1083-1085-261020-pre-rebase
+  recovery_url: git@github.com:AiRanthem/agents.git
+  recovery_ref: refs/heads/fix/e2b-1083-1085-261020
+  recovery_commit: d5dbf6b200d9960de9ba8f7966e22b568b0a3f74

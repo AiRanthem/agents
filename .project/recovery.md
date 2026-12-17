@@ -1,9 +1,9 @@
-# 项目位置与保留资产
+# 项目恢复
 
-项目记录仓库为 `git@github.com:AiRanthem/agents.git`，分支 `projects/e2b-compatibility`。读取项目根 `AGENTS.md`、当前配置和受影响工作项文件，直接维护记录并提交、普通推送该分支。
+项目记录位于 `git@github.com:AiRanthem/agents.git` 的 `projects/e2b-compatibility` 分支。共享技能缺失时，按同仓库 `devkits/master` 的安装说明恢复。
 
-主工作区位置记录在 `.project/main-workspace.json`，源码主检出映射记录在 `.project/repositories.yaml`。开发分支、基线及工作树以 `.project/state/<id>.yaml` 和实际 Git 工作树为准；本次说明升级保持源码位置不变。
+读取[项目指令](../AGENTS.md)、项目配置、受影响工作项的 `metadata.yaml` 和已有的交接与证据，结合实际 Git 状态核对开发分支、基线、工作树和恢复引用。主工作区及源码主检出通过[主工作区关联](main-workspace.md)定位。仅恢复会话不触发记录或发布。
 
-现有 `.project-local/` 内的旧草稿、发布记录和本地数据继续留在 Git 外，仅作为保留资料，不作为编辑或发布项目文件的前置条件。未经逐项确认用途和保存位置，不删除这些资料；秘密文件和凭据继续留在 Git 外。
+Git 推送失败时保留本地修改及提交。按[项目配置](project.yaml)核对目标分支及其实际状态，再处理同步。核对外部操作的实际结果后再重试。
 
-Git 推送失败时保留本地修改与提交，依据实际错误处理普通 Git 同步；未确认的外部操作结果单独记录。克隆项目记录不能替代未推送源码或本地数据的保存。
+Git 忽略的 `.project-local/` 中保有旧草稿、发布记录及本地数据。删除前逐项确认用途和保存位置。凭据继续留在 Git 外。克隆项目记录时，另行保存尚未推送的源码和本机独有资料。
