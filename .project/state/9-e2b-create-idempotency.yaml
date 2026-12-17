@@ -1,13 +1,14 @@
 id: 9-e2b-create-idempotency
 status: designing
 design:
-  version: 10
-  state: changes-required
+  version: 11
+  state: review-pending
   user_approved: false
   source_baseline: ee698860865b8ffb9cf0b439d5efe9fd78886c47
-  spec_sha256: c309a2d916ca30eafc52c3e8186c2433737bf2ff7e6b8aa425a9fa93f3a9574c
-  requirement_sha256: c58bfdd15a869d31bf214e7fff66202a7345e36425df412909d1863c86025c84
-  independent_review:
+  spec_sha256: a8cfae715fc6fe179d64735df47fa741998d6e15e06f00ccc32b981fcf3c8c9e
+  requirement_sha256: d666da435245638b2a8a32a9d73c9a5f6719107b449f785b138b1eb008fa4910
+  independent_review: {status: pending, version: 11}
+  previous_independent_review:
     status: changes-required
     version: 10
     reviewer: item9-v10-design-rereview
@@ -19,21 +20,10 @@ design:
     source_baseline: ee698860865b8ffb9cf0b439d5efe9fd78886c47
     findings: {high: 1}
     report: workitems/9-e2b-create-idempotency/context.md#2026-12-17-v10-独立设计复审
-  previous_independent_review:
-    status: changes-required
-    version: 7
-    reviewer: item9-v7-design-rereview
-    independent: true
-    reviewed_at: '2026-12-17'
-    project_candidate: 47fbd345416bf0678bc9b37efa9607aec71e5dad
-    spec_sha256: ad2f33c80dc051b0112ff2320bce4a4a00272006a917058579358d38b6d450e8
-    requirement_sha256: 7acd1c577356c975a4abc671ff7594057916bff81951cdcaa8778841ddc3127e
-    source_baseline: ee698860865b8ffb9cf0b439d5efe9fd78886c47
-    report: workitems/9-e2b-create-idempotency/context.md#2026-12-17-v7-独立设计复审
-  next_action: await-design-revision
+  next_action: await-independent-review
 development:
   status: not-started
-  design_version: 10
+  design_version: 11
 previous_development:
   status: implemented
   design_version: 5

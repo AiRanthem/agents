@@ -1,14 +1,14 @@
 # 工作项 9 上下文
 
-## 2026-12-17 v10 优化
+## 2026-12-17 v11 范围调整
 
-用户要求按自查结果优化后申请独立复审。[v10](spec.md)以保存的创建时间计算 24 小时，删除跨层提交延迟上界；原子占用不要求预查，配额先拒绝且缓存不能确认时返回 503。首版仍以当前存储为准，不覆盖记录回滚或丢失；单 Lease、现有分层与短 ID 约束不变。v10 未实施；下方复审结论为需要修改，尚未验证线上部署。上一个设计 [v9](https://github.com/AiRanthem/agents/blob/caaf4e8229d1b26ffae4f0bd23417865623350d4/workitems/9-e2b-create-idempotency/spec.md) 和 v8 都未独立评审；旧 v5 源码原地保留。
+用户明确“不考虑时钟差”。[v11](spec.md)删除时钟余量及对应验收，保留 Lease 创建时间起算 24 小时、条件删除和 75 秒分流。v11 未评审或实施，旧 v5 源码原地保留。下方是[已复审的 v10](https://github.com/AiRanthem/agents/blob/896a06711f51a6871aaa09a941633036a13fc00f/workitems/9-e2b-create-idempotency/spec.md)的实际结论，不延伸至 v11；v8、v9 未经独立评审。
 
 ## 2026-12-17 v10 独立设计复审
 
 Qoder 独立子代理 `item9-v10-design-rereview` 只读复审 v10，结论为 `changes-required`。项目比较基线 `caaf4e8229d1b26ffae4f0bd23417865623350d4`，源码基线 `ee698860865b8ffb9cf0b439d5efe9fd78886c47`；目标以 metadata 和 state 中的 v10 需求、设计指纹绑定，评审后未改正文。
 
-- 高：[回收条件](spec.md#保留与运行)仅约束读副本与回收副本相互之间的钟差，不约束相对写入 `creationTimestamp` 的 API Server 的偏差。两者一起快 75 秒、而写时间戳的 API Server 不偏时，实际仅过 23 小时 59 分 45 秒就可触发 24 小时加 1 分钟的删除门槛；下个同名 Create 能过早开启新轮次。UID、版本前提不能防提前删除；同一偏差也会使 75 秒分流提前。见 [API Server 的创建时间赋值](https://github.com/kubernetes/apiserver/blob/v0.37.3/pkg/registry/rest/meta.go#L38-L42)和固定基线的 `pkg/sandbox-manager/leader.go:136–164`。最小修正方向是把写时间戳的 API Server 纳入同一时间边界，不恢复提交延迟上界或灾备流程。
+- 高：[v10 的回收条件](https://github.com/AiRanthem/agents/blob/896a06711f51a6871aaa09a941633036a13fc00f/workitems/9-e2b-create-idempotency/spec.md#保留与运行)仅约束读副本与回收副本相互之间的钟差，不约束相对写入 `creationTimestamp` 的 API Server 的偏差。两者一起快 75 秒、而写时间戳的 API Server 不偏时，实际仅过 23 小时 59 分 45 秒就可触发 24 小时加 1 分钟的删除门槛；下个同名 Create 能过早开启新轮次。UID、版本前提不能防提前删除；同一偏差也会使 75 秒分流提前。见 [API Server 的创建时间赋值](https://github.com/kubernetes/apiserver/blob/v0.37.3/pkg/registry/rest/meta.go#L38-L42)和固定基线的 `pkg/sandbox-manager/leader.go:136–164`。最小修正方向是把写时间戳的 API Server 纳入同一时间边界，不恢复提交延迟上界或灾备流程。
 
 原子占用、不预查、旧缓存与配额拒绝按 503 处理、迟到写入、四条入口、短 ID、响应构建及日志分层均已核对，未发现其他阻塞。未运行部署验证，整案用户批准仍待确认。
 
