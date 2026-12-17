@@ -1,33 +1,19 @@
 id: 6-e2b-metadata-filter
 title: E2B Sandbox metadata 过滤内部注解
-kind: enhancement
 status: awaiting_delivery
-repository: agents
-created_at: '2026-11-27'
-recorded_by: Codex
-depends_on: []
-split_from: null
-fixes: []
-archived: false
-documents:
-  requirement: requirement.md
-  spec: spec.md
-  context: context.md
-  decision: decision.md
 design:
-  file: spec.md
   version: 3
-  state: awaiting-review
-  authors: [Codex]
-  user_approval: {status: approved, source: decision.md}
-  review: {status: not-performed}
+  approved: true
+  approval_source: 2026-11-27 用户确认按暂存版本提交并同步设计
+  review: not-performed
 development:
-  status: implemented
-  repository: agents
+  design_version: 3
   branch: fix/e2b-metadata-filter-261127
   worktree: worktrees/6-e2b-metadata-filter
-  baseline_commit: 986ae83e1f3737e745255db6d6ae8d558167560a
-  implementation_commit: 6f8a548b0c294381f69c93ab624b14e1ef0fea02
-  verification: passed-affected-package-tests
-  independent_review: not-performed
-  evidence: context.md
+  baseline: 986ae83e1f3737e745255db6d6ae8d558167560a
+  review: not-performed
+delivery:
+  pull_request: https://github.com/openkruise/agents/pull/1291
+  source_commit: 3141a6afdcb03b08fd88c025fa1c8d9a3f42c83a
+  status: pr-open
+  checked_at: '2026-12-01'

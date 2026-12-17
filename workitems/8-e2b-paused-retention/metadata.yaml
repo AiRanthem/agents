@@ -1,69 +1,28 @@
 id: 8-e2b-paused-retention
 title: 将暂停沙箱保留期迁移到 E2B 标准协议
-kind: enhancement
 status: developing
-repository: agents
-created_at: '2026-11-30'
-recorded_by: Codex
-depends_on: []
-split_from: null
-fixes: []
-archived: false
-documents:
-  requirement: requirement.md
-  context: context.md
-  spec: spec.md
-  decision: decision.md
-  design_review: records/design-review.md
-  implementation_review: records/implementation-review.md
 design:
-  file: spec.md
   version: 27
-  state: implementable
-  spec_sha256: 536575195ce72abcabd8725d12dc68f31e186785e4a1b078b427084f89c34760
-  requirement_sha256: 14b844fb43616dd630c46c683de1899419632557f249a15bdb45a478f84b208a
-  authors:
-  - Codex（v1 至 v4 设计会话）
-  - Codex（v4 独立评审主审，随后编写 v5）
-  - Codex（v5 独立评审主审，随后编写 v6）
-  - Codex（v6 独立评审主审，随后按用户决定编写 v7 至 v11）
-  - Codex（v12 设计会话）
-  - Codex（v13 至 v16 设计会话）
-  - Codex（v16 独立评审主审，随后编写 v17 至 v18）
-  - Codex（2026-12-03 修订首次交付的运行起点）
-  - Codex（2026-12-03 存量迁移设计及既有能力兼容范围修订）
-  - Codex（v21 独立评审主审，随后按用户决定编写 v22）
-  - Codex（v23 至 v25 流量续期补充设计）
-  - Codex（v26 暂停保留期边界修订）
-  - Codex（v27 简化创建和自动唤醒的运行起算）
-  user_approval: {status: approved, version: 27, date: '2026-12-08', source: decision.md, basis: 用户对保留两项需求及简化运行起算的完整修订答复「批准」, spec_sha256: 536575195ce72abcabd8725d12dc68f31e186785e4a1b078b427084f89c34760}
-  previous_user_approval: {status: approved, version: 26, date: '2026-12-08', source: decision.md, basis: 用户对三项完整设计修订答复「批准」, spec_sha256: 9a74d855d6a9a924f9d4b5d388de7e4ab327f261a585cbd86b8b3185aedb4f51}
-  review:
-    status: pass
-    version: 27
-    reviewer: Qoder（Ultimate 独立评审会话）
-    independent: true
-    input_project_commit: 0523e14e4abb8d1ac0a0596cdc3b19db50e11fdc
-    spec_sha256: 536575195ce72abcabd8725d12dc68f31e186785e4a1b078b427084f89c34760
-    requirement_sha256: 14b844fb43616dd630c46c683de1899419632557f249a15bdb45a478f84b208a
-    source_baseline: c75ce7dfc2a50ac56198213d93bf5acdcfff34de
-    reviewed_at: '2026-12-08'
-    report: records/design-review.md
-  previous_review:
-    status: pass
-    version: 26
-    reviewer: OpenCode 旗舰（Ultra）
-    independent: true
-    input_project_commit: 573889bd3bd4f69026cc9de38d62094e7f38db3b
-    spec_sha256: 9a74d855d6a9a924f9d4b5d388de7e4ab327f261a585cbd86b8b3185aedb4f51
-    requirement_sha256: 14b844fb43616dd630c46c683de1899419632557f249a15bdb45a478f84b208a
-    source_baseline: c75ce7dfc2a50ac56198213d93bf5acdcfff34de
-    reviewed_at: '2026-12-08'
-    report: records/design-review.md
+  approved: true
+  approval_source: '2026-12-08 用户对 Codex 的完整 v27 设计回复「批准」，见 decision.md#运行期限从何时起算'
+  review: pass
+  report: records/design-review.md
 development:
-  status: implemented
   design_version: 27
-  author: Codex
-  implementation_commit: null
-  independent_review: not-verified
-  evidence: context.md
+  branch: feat/e2b-paused-retention-261202
+  worktree: worktrees/issue-1299-paused-retention-v18
+  baseline: c75ce7dfc2a50ac56198213d93bf5acdcfff34de
+  worktree_content_sha256: 522534ad86abd3d1c7d769cfb63bd108d21f4cd02a17c07318dca30df50a726f
+  status: implemented
+  review: not-verified
+delivery:
+  issue: https://github.com/openkruise/agents/issues/1299
+  first_slice:
+    pull_request: https://github.com/openkruise/agents/pull/1341
+    source_commit: 351e7b7b7f0c114909f4ed267ee4c783a1b96727
+    source_pushed: true
+    independent_review: pass
+    status: open
+    checked_at: '2026-12-09'
+  second_slice:
+    status: waiting-for-prerequisite

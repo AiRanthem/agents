@@ -1,31 +1,5 @@
 # 设计决定
 
-2026-11-25，用户要求优化 sandbox-manager 的取消日志，区分内部取消和 HTTP 请求取消，并在设计完成后登记新工作项。
+2026-11-25，用户选择对已确认发生的取消显式记录 `unknown`，让排障人员可将来源不明的取消和普通失败分开检索。
 
-设计讨论给出三种来源值和字段省略的条件，以及请求取消与内部取消并发、错误映射到 API 日志时的行为。对最后一个待定选择“来源无法判定时，显式记 unknown，还是省略字段？”，用户回复：
-
-> 记 unknown
-
-据此定稿[设计 v1](spec.md)。`unknown` 只用于已经确认的取消。独立设计评审于 2026-11-25 通过，详见[评审记录](context.md#2026-11-25-独立设计评审)。
-
-## 2026-11-25 评审与登记授权
-
-用户要求：
-
-> 审查  5-sandbox-manager-cancel-source 的设计
-
-Qoder 在未参与该设计编写或实质修订的本会话完成独立设计评审，结论为通过，无阻塞项。随后用户要求：
-
-> 登记评审结果，将 5-sandbox-manager-cancel-source 的设计状态更新为评审通过。
-
-据此登记 `pass` 并将设计状态更新为 `implementable`。本次只更新评审记录及状态，设计正文和版本保持不变；未授权或启动源码实现。
-
-## 2026-11-25 实现授权与 API 响应补充
-
-用户要求“实现 5-sandbox-manager-cancel-source”，随后补充：
-
-> 需求要求补充：如果 context canceled 会通过 API response 返回，也需要在 response 中体现原因
-
-据此实施设计 v2，在取消导致的 JSON 错误响应上使用与日志一致的可选字段 `cancelSource`。沿用 v1 已决定的三个来源值，保留各接口原有状态码和消息。
-
-用户随后明确：“这是来自用户的直接需求修改，设计不需要再次审查”。v2 据此生效，设计状态为 `implementable`，本次设计复审登记为 `skipped_by_user`。v1 的独立评审保留其原版本和范围。
+用户授权实现，并要求在取消导致 API 返回错误时，响应也体现原因。[设计 v2](spec.md) 因此在取消导致的 JSON 错误响应中使用与日志一致的可选字段 `cancelSource`，沿用原有状态码和消息。用户明确指出“这是来自用户的直接需求修改，设计不需要再次审查”。[用户决定原文](https://github.com/AiRanthem/agents/blob/da28bc8c1774daa198488a3f736926f425ce670c/workitems/5-sandbox-manager-cancel-source/decision.md)

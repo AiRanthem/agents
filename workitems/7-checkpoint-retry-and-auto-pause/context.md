@@ -1,25 +1,10 @@
-# Checkpoint 失败排查记录
+# 热修交接
 
-## 当前实现 · 设计 v9
+Codex 将 v9 收敛到 ACS 创建拒绝与 common control 终态处理。2026-12-01 用户确认“需求7审查通过，创建PR”。已签署提交并推送至内部远端，合并目标为 `develop`。当时 CI 待完成，工作树保留。独立实现评审人、范围与报告待核实，人工验收、合并、镜像发布与线上验证均待确认。[原始审查和提交记录](https://github.com/AiRanthem/agents/blob/da28bc8c1774daa198488a3f736926f425ce670c/workitems/7-checkpoint-retry-and-auto-pause/decision.md)
 
-内部工作树 `worktrees/7-internal-checkpoint-retry`，分支 `fix/inner_checkpoint_retry_261130`，基线为 `94394e289da103b61aeffcd3c947e412f1d2e572`。本版修复 ACS 创建拒绝的识别与报告，以及 common control 处理终态的结果。完整差异共 5 个文件，仓库隔离检查将它们全部归类为内部代码。已将用户审查通过的版本签署提交到内部远端，并创建目标为 `develop` 的合并请求。
+原送审内容按提交日期、基线和 5 个变更文件定位到 `4aa73f6dabfab9a53cb9bde17694d1207801073f`。提交前 `go test -timeout=120s ./pkg/controller/checkpoint/... ./pkg/utils/provider -count=1` 通过。[验证记录](https://github.com/AiRanthem/agents/blob/da28bc8c1774daa198488a3f736926f425ce670c/workitems/7-checkpoint-retry-and-auto-pause/context.md#本地验证)包含模拟 ACS 拒绝、终态重复通知、TTL 和删除回归。v8 本地归档已按用户要求删除，旧版[设计评审](records/design-review.md)不覆盖本次热修。
 
-确认线上原始答复为 HTTP 403，消息中包含 `The specified resource is not in the correct state`。v9 将这条信息作为资源状态拒绝报告；仅有状态码时只报告已确认的操作和 HTTP 状态。等待方沿用既有的 `NewCheckpointTask` 和 manager 错误返回。
-
-### 本地验证
-
-创建合并请求前，对最终提交的内容复跑 `go test -timeout=120s ./pkg/controller/checkpoint/... ./pkg/utils/provider -count=1`，通过。最终版本也覆盖 HTTP 400 携带已知限流原因时沿用原流程。以下为此前 v9 的验证记录。
-
-- 用项目锁定的 ACS SDK 访问本地 HTTP 服务，覆盖状态拒绝、权限拒绝、缺少原因的 403、400、429、502、SDK 无法解析的 HTML 响应和成功取得 ID。两个拒绝分支检查调用方可见的消息与事件；429、502 和解码错误沿用基线处理。针对现场拒绝的用例换回基线源码会失败，恢复 v9 后通过。
-- common control 的回归用例覆盖成功的 pod-info、成功和失败的 filesystem。两个 filesystem 用例在基线上均能检出原结果被改写，v9 通过。
-- `go test -timeout=120s ./pkg/controller/checkpoint/... ./pkg/utils/provider -count=1`、上述关键路径及缓存等待方的定向 race 测试、`go vet ./pkg/controller/checkpoint/... ./pkg/utils/provider` 通过。
-- 使用临时 Go test overlay 从真实 Reconcile 入口配合模拟 Kubernetes 客户端验证：源 Pod 消失后，两次通知仍保留 ACS 的 403 失败和 common control 下的原成功结果；带 ACS 模式的对象按照原完成时间安排剩余 TTL 或在已到期时发起删除。overlay 未加入源码。
-
-用户已确认审查通过。独立评审的范围、评审人和报告待核实。人工验收、源码合入、镜像发布和线上验证待完成。
-
-### v8 归档清理
-
-2026-12-01，按用户要求删除了 v8 未提交源码的本地恢复归档及其空目录。v8 的设计、验证和早期工作树处置记录可在项目提交 `0debb2a` 中查阅。
+2026-12-17 本地工作树已增加两笔提交，HEAD 为 `1115d264ebccb8f4346ec70f98058fe148e854f6`。12 月 1 日的用户审查和测试仅覆盖原送审内容。后续差异的验证和内部合并请求现状待核实。
 
 ## 用户核验的现场时序
 
@@ -34,13 +19,6 @@
 | +26 分 45 秒 | 这是两次 403 后该对象首次再次进入调谐。此时 Pod 已删除，控制器写入 Failed、完成时间和 `Pod Not Found`。只查询完成时间附近会错过早先的创建和删除审计。 |
 
 同期 4.6 秒的日志样本有 100 次调谐，横跨至少三个命名空间，多数报告终态处理返回 `not implemented`。另一个终态对象两次同样报错也相隔 26 分 45 秒。这些数据支持队列受到持续重试的影响。缺少入队、延迟到期、实际出队及 worker 占用的逐项证据，无法量化它对这次等待的贡献。后端在首次请求时报告状态不符，现场材料也未确定其内部状态。
-
-## 源码核验
-
-- **终态重试。** 在控制器 `v0.6.0-release.1` 发布分支，`pkg/controller/checkpoint/core/common_control.go` 的 `EnsureCheckpointPhaseCompleted` 无条件返回普通错误。控制器在 `checkpoint_controller.go` 的 Succeeded / Failed 分支向上返回该错误，controller-runtime 据此将同一对象限速重排队。缺陷限于选中 common control 的对象。控制模式注解优先；若没有指定模式且 Pod 已消失，控制器会选择 common control。
-- **快照失败。** ACS Pending 创建调用失败后返回错误，此时尚未进入 Creating。后续调谐若取不到源 Pod，Pending 分支直接写入 Failed、完成时间及缺失 Pod 的消息。状态写成功后不会再次尝试创建这个快照。休眠控制器在释放后的 DeletePod 阶段可以删除源 Pod。终态重试的对象和受影响的 Pending 快照可以是不同对象。
-- **候选修复。** 在应用标签 `agent-sandbox-controller-v0.6.7-release.4` 的最终源码中，终态 pod-info-only 对象走 common control 时直接成功返回。其他内容类型进入该处理分支时写入 Failed、完成时间和不支持的原因，也以成功返回。该版本的单测包含已成功 filesystem 对象转 Failed 的用例。评估升级须复核真实组件到镜像的映射及存量对象所走的控制模式。
-- **等待时间。** 核验的发布分支只为 Checkpoint 显式配置 worker 并发数，未指定专用限速器。client-go 默认限速器对单对象指数退避（初值 5 毫秒，上限 1000 秒）和共享令牌桶（10 QPS，突发 100）给出的延迟取最大值。单凭两次创建失败和 26 分 45 秒的调谐间隔，无法反推出该对象已达到指数退避上限，也无法拆分实际等待时间。[client-go 默认限速器](https://github.com/kubernetes/client-go/blob/v0.35.0/util/workqueue/default_rate_limiters.go)
 
 ## 版本对应关系
 
