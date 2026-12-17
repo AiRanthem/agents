@@ -22,6 +22,14 @@ class BootstrapTest(unittest.TestCase):
         environment.start()
         self.addCleanup(environment.stop)
 
+    def test_routing_is_reachable_without_session_start(self):
+        install.install(self.home)
+        entry = (self.home / '.codex/AGENTS.md').resolve()
+        instructions = entry.read_text()
+        for link in ('prompts/delegation-routing.md', 'prompts/delegation-task.md#context-selection'):
+            self.assertIn(f']({link})', instructions)
+            self.assertTrue((entry.parent / link.split('#')[0]).read_text().strip())
+
     def test_fresh_install_loads_all_sources(self):
         result = install.install(self.home)
         self.assertEqual(result['status'], 'disk_ready')

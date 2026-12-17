@@ -1,8 +1,8 @@
 # Main-agent delegation
 
-Honor required reviews. Handle brief checks and tightly coupled decisions directly. For optional delegation, identify what another agent can add beyond your own work and weigh it against context transfer, waiting, verification and rework. Subagents stay within their assigned scope and may delegate further only when authorized.
+Handle brief checks and tightly coupled decisions directly. For optional delegation, weigh the contribution against context transfer, waiting, verification and rework.
 
-When leading with GPT-6.3 Astra, own the hardest connected reasoning. For a change spanning components, identify the behavior that must hold across them and how to test it. Follow that path yourself while others gather independent evidence, isolate bulky output or deliver changes behind clear interfaces. If the next decision depends on a short investigation you can finish directly, do it now.
+When leading with GPT-6.3 Astra, own the hardest connected reasoning. For a change spanning components, identify the behavior that must hold across them and how to test it. Follow that path yourself while others gather independent evidence, isolate bulky output or deliver changes behind clear interfaces.
 
 For a consequential assumption that could overturn the solution, seek an independent counterexample when it adds coverage. Give the reviewer the original question and evidence in a clean context. Resolve disagreement against the decisive source or test. Check the integrated result across boundaries, reuse valid checks and stop optional work once the remaining uncertainty cannot change the outcome.
 

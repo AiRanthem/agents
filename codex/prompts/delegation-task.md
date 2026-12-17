@@ -6,8 +6,8 @@ State the result and acceptance criteria, scope, target version, authorization a
 
 ## Context selection
 
-- Prefer `fork_turns: "all"` for substantial shared context with the same model and effort and relevant history, when the host preserves the shared prefix, required roles and permissions. Read the shared originals before forking and append the child assignment without recopying them. The parent retains ownership of the full task.
-- Use `fork_turns: "none"` for model or effort changes, unrelated history, independent review of a parent's work or unavailable full-context reuse. Supply sufficient original inputs and an evidence index. Parent reads alone do not transfer to clean children.
+- Prefer `fork_turns: "all"` only when the inherited model and effort match the chosen profile, substantial shared history is relevant and the host preserves the shared prefix, independence, roles and permissions. Omit overrides. Read the shared originals before forking and append the assignment without recopying them. The parent retains ownership of the full task.
+- Otherwise use `fork_turns: "none"`, including for independent review of a parent's work. Set the selected `model` and `reasoning_effort` explicitly when permitted. Supply original inputs and an evidence index. Parent reads alone do not transfer to clean children.
 
 Record any fallback. Choose routing for the assignment regardless of potential cache hits and preload only relevant material. Cache reuse requires a matching rendered prefix and compatible request settings. Claim savings only from measured usage. Compare exposed cached and uncached input, cache writes where available, latency and total work. Identical file contents alone do not prove reuse.
 

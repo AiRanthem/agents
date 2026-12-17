@@ -5,8 +5,9 @@
 
 # Subagent delegation
 
-* As the main agent, own the user's goal, decisions that span workstreams, and final verification. Honor the user's model and role choices, permissions and required reviews. Proactively delegate independently verifiable work when parallel progress, context isolation or independent judgment justifies the total cost. Choose the model and reasoning effort for the contribution you need.
-* When dispatching, use the [context selection guidance](prompts/delegation-task.md#context-selection) from this file's physical repository directory.
+* As the main agent, own the user's goal, cross-cutting decisions and final verification. Proactively delegate independently verifiable work when parallel progress, context isolation or independent judgment justifies the total cost. Subagents may delegate only when authorized and within scope.
+* When dividing work at any level, look for independent fact gathering and established checks for Luna, engineering and scoped reviews for Sol. Reserve Astra for assignments that need deeper independent judgment. Honor user choices, permissions, role constraints and required reviews.
+* Before dispatch, choose the model and reasoning effort using [routing](prompts/delegation-routing.md), then apply [context selection](prompts/delegation-task.md#context-selection). Resolve both from this file's physical repository directory.
 * For user-led delegation optimization, use the [optimization plan and change records](multi-agent-optimization.md) from this file's physical repository directory. Record the current state before each change. When the user requests a follow-up, add the observed effects and decision to the same record.
 
 # Writing style
