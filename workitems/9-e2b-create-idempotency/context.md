@@ -1,8 +1,16 @@
 # 工作项 9 上下文
 
-## 2026-12-17 v9 需求收敛
+## 2026-12-17 v10 优化
 
-用户确认以存储为准，记录回滚丢失不在首版范围。[v9](spec.md)移除相应的停流、历史核验和恢复等待；仍用单 Lease、原子占用、按条件到期回收与既有短 ID 约束。即使超过缓存可直接采用的年龄，只要存储确认 key 仍在就处理已有轮次；正常回收后才可占用新轮次。v9 待独立评审，未实施或验证线上部署。v8 未评审，原案保存在 [`d9fed77`](https://github.com/AiRanthem/agents/blob/d9fed77f9c5d065cccf3eaea23751cd8f56c7395/workitems/9-e2b-create-idempotency/spec.md)；旧 v5 源码原地保留。
+用户要求按自查结果优化后申请独立复审。[v10](spec.md)以保存的创建时间计算 24 小时，删除跨层提交延迟上界；原子占用不要求预查，配额先拒绝且缓存不能确认时返回 503。首版仍以当前存储为准，不覆盖记录回滚或丢失；单 Lease、现有分层与短 ID 约束不变。v10 未实施；下方复审结论为需要修改，尚未验证线上部署。上一个设计 [v9](https://github.com/AiRanthem/agents/blob/caaf4e8229d1b26ffae4f0bd23417865623350d4/workitems/9-e2b-create-idempotency/spec.md) 和 v8 都未独立评审；旧 v5 源码原地保留。
+
+## 2026-12-17 v10 独立设计复审
+
+Qoder 独立子代理 `item9-v10-design-rereview` 只读复审 v10，结论为 `changes-required`。项目比较基线 `caaf4e8229d1b26ffae4f0bd23417865623350d4`，源码基线 `ee698860865b8ffb9cf0b439d5efe9fd78886c47`；目标以 metadata 和 state 中的 v10 需求、设计指纹绑定，评审后未改正文。
+
+- 高：[回收条件](spec.md#保留与运行)仅约束读副本与回收副本相互之间的钟差，不约束相对写入 `creationTimestamp` 的 API Server 的偏差。两者一起快 75 秒、而写时间戳的 API Server 不偏时，实际仅过 23 小时 59 分 45 秒就可触发 24 小时加 1 分钟的删除门槛；下个同名 Create 能过早开启新轮次。UID、版本前提不能防提前删除；同一偏差也会使 75 秒分流提前。见 [API Server 的创建时间赋值](https://github.com/kubernetes/apiserver/blob/v0.37.3/pkg/registry/rest/meta.go#L38-L42)和固定基线的 `pkg/sandbox-manager/leader.go:136–164`。最小修正方向是把写时间戳的 API Server 纳入同一时间边界，不恢复提交延迟上界或灾备流程。
+
+原子占用、不预查、旧缓存与配额拒绝按 503 处理、迟到写入、四条入口、短 ID、响应构建及日志分层均已核对，未发现其他阻塞。未运行部署验证，整案用户批准仍待确认。
 
 ## 2026-12-17 v7 独立设计复审
 
@@ -88,7 +96,7 @@ go test -race -p 1 -count=1 ./pkg/sandbox-manager ./pkg/sandbox-manager/infra/sa
 bin/golangci-lint run ./cmd/sandbox-manager ./pkg/cache ./pkg/lifecycle/claim ./pkg/sandbox-manager ./pkg/sandbox-manager/config ./pkg/sandbox-manager/errors ./pkg/sandbox-manager/infra ./pkg/sandbox-manager/infra/sandboxcr ./pkg/proxy ./pkg/servers/web ./pkg/servers/e2b
 ```
 
-## 设计依据
+## 历史设计依据（v1–v5，不作为现行设计要求）
 
 - OpenKruise Agents 核查基线为 `e607a483c021fbb2ae4249743f13c07065a0a10f`。原生及 Kruise 路由先检查就绪和鉴权，再由同一创建入口选择模板领取或检查点克隆。SystemKubernetes 已为独立于 Sandbox 后端的系统能力提供 Kubernetes 客户端和缓存。[路由](https://github.com/openkruise/agents/blob/e607a483c021fbb2ae4249743f13c07065a0a10f/pkg/servers/e2b/routes.go#L45-L57) · [创建分流](https://github.com/openkruise/agents/blob/e607a483c021fbb2ae4249743f13c07065a0a10f/pkg/servers/e2b/create.go#L101-L135) · [系统侧 Kubernetes](https://github.com/openkruise/agents/blob/e607a483c021fbb2ae4249743f13c07065a0a10f/pkg/sandbox-manager/system_kubernetes.go#L34-L54)
 - SDK 把 key 作为请求头提交，快照也走同一个创建入口。上游在创建函数外进行幂等裁决。其官方实现采用 24 小时默认保留期、70 秒请求期限和 5 秒结果保存预算。本项目的 75 秒仅用于解释 Infra 报告的未知结果。[SDK](https://github.com/e2b-dev/E2B/blob/ee355b765ac0e884fbeaa69e4b44f4c7c58ed6b1/packages/python-sdk/e2b/sandbox_sync/sandbox_api.py#L224-L258) · [官方快照文档](https://docs.e2b.dev/sandbox/snapshots) · [上游幂等执行](https://github.com/e2b-dev/infra/blob/6820fbe2cb7a22bc1f44b0cc1743d71828431191/packages/api/internal/middleware/idempotency/executor.go#L66-L124) · [保留期](https://github.com/e2b-dev/infra/blob/6820fbe2cb7a22bc1f44b0cc1743d71828431191/packages/shared/pkg/featureflags/flags.go#L753)

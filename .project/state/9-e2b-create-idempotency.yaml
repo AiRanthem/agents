@@ -1,13 +1,24 @@
 id: 9-e2b-create-idempotency
 status: designing
 design:
-  version: 9
-  state: review-pending
+  version: 10
+  state: changes-required
   user_approved: false
   source_baseline: ee698860865b8ffb9cf0b439d5efe9fd78886c47
-  spec_sha256: f49c5713f3656719397bf57a087ce5bdb1369142b9a75fddb3450f2bdab380b5
-  requirement_sha256: 03d0f3b9d58d901ad141941569ef0a45b5735cd08eb8537ab943010fcbdfb477
-  independent_review: {status: pending, version: 9}
+  spec_sha256: c309a2d916ca30eafc52c3e8186c2433737bf2ff7e6b8aa425a9fa93f3a9574c
+  requirement_sha256: c58bfdd15a869d31bf214e7fff66202a7345e36425df412909d1863c86025c84
+  independent_review:
+    status: changes-required
+    version: 10
+    reviewer: item9-v10-design-rereview
+    independent: true
+    reviewed_at: '2026-12-17'
+    project_base: caaf4e8229d1b26ffae4f0bd23417865623350d4
+    spec_sha256: c309a2d916ca30eafc52c3e8186c2433737bf2ff7e6b8aa425a9fa93f3a9574c
+    requirement_sha256: c58bfdd15a869d31bf214e7fff66202a7345e36425df412909d1863c86025c84
+    source_baseline: ee698860865b8ffb9cf0b439d5efe9fd78886c47
+    findings: {high: 1}
+    report: workitems/9-e2b-create-idempotency/context.md#2026-12-17-v10-独立设计复审
   previous_independent_review:
     status: changes-required
     version: 7
@@ -19,10 +30,10 @@ design:
     requirement_sha256: 7acd1c577356c975a4abc671ff7594057916bff81951cdcaa8778841ddc3127e
     source_baseline: ee698860865b8ffb9cf0b439d5efe9fd78886c47
     report: workitems/9-e2b-create-idempotency/context.md#2026-12-17-v7-独立设计复审
-  next_action: await-independent-review
+  next_action: await-design-revision
 development:
   status: not-started
-  design_version: 9
+  design_version: 10
 previous_development:
   status: implemented
   design_version: 5
