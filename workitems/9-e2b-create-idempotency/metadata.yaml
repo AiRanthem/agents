@@ -17,13 +17,24 @@ documents:
 design:
   file: spec.md
   version: 11
-  state: review-pending
+  state: awaiting-approval
   authors: [用户, Qoder]
   spec_sha256: a8cfae715fc6fe179d64735df47fa741998d6e15e06f00ccc32b981fcf3c8c9e
   requirement_sha256: d666da435245638b2a8a32a9d73c9a5f6719107b449f785b138b1eb008fa4910
   source_baseline: ee698860865b8ffb9cf0b439d5efe9fd78886c47
   user_approval: {status: pending}
-  review: {status: pending, version: 11}
+  review:
+    status: pass
+    version: 11
+    reviewer: Codex（本会话独立主审）
+    independent: true
+    reviewed_at: '2026-12-17'
+    input_project_commit: e92847b8ed08f638f2769ab6bb83cf5c51dc0e64
+    spec_sha256: a8cfae715fc6fe179d64735df47fa741998d6e15e06f00ccc32b981fcf3c8c9e
+    requirement_sha256: d666da435245638b2a8a32a9d73c9a5f6719107b449f785b138b1eb008fa4910
+    source_baseline: ee698860865b8ffb9cf0b439d5efe9fd78886c47
+    findings: {low: 2}
+    report: context.md#2026-12-17-v11-独立设计评审
   previous_review:
     status: changes-required
     version: 10
@@ -36,4 +47,4 @@ design:
     source_baseline: ee698860865b8ffb9cf0b439d5efe9fd78886c47
     findings: {high: 1}
     report: context.md#2026-12-17-v10-独立设计复审
-  next_action: await-independent-review
+  next_action: await-user-approval
