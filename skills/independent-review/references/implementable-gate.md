@@ -2,7 +2,7 @@
 
 Use these criteria for design self-checks and independent review. Apply [attribution, severity and verdict rules](assessment.md). A self-check cannot establish an independent pass.
 
-If implemented exactly as proposed, would this solve the user's problem? Trace representative use and consequential failures through real callers and dependencies to observable results. Look for a counterexample where following the written requirements defeats the goal or breaks a guarantee. Check feasibility against the task's integration baseline. A potential coding mistake alone is no design defect when a correct implementation is feasible.
+If implemented as proposed under the applicable contracts, would this solve the user's problem? Trace representative use and consequential failures through real callers and dependencies. Check feasibility against the task's integration baseline. Preserve established guarantees unless the change explicitly supersedes them. A contradictory instruction can break compatibility even when silence would have preserved it.
 
 ## Minimum sufficient design
 
@@ -23,17 +23,23 @@ Anyone who made a substantive design decision or revision in any version cannot 
 
 ## Reuse independent coverage
 
-First review the complete design against original requirements and repository evidence. For revisions, prefer the original reviewer while independent. Reuse only coverage supported by an actual pass that still applies. Review unresolved findings, changes and affected interactions. Expand to full review when prior coverage is missing, broadly invalidated or the impact cannot be bounded.
+In every round, independently judge the current design as a whole within the requested scope. Start from the original goal and current evidence. Actively look for counterexamples across the end-to-end flow, including unchanged and previously cleared parts. Prior coverage can save repeated checks without limiting what the reviewer may challenge.
 
-When requirements, interfaces, guarantees, acceptance criteria, source or dependencies change, compare the original assumptions with the current evidence, including actual prerequisite delivery. Independently review invalidated coverage. Equivalent wording and contract-preserving implementation fixes alone need no new design review. Resolve user-owned changes with the user before dependent work.
+Finish independent checks even after finding a blocker. Consolidate issues with the same cause and identify independently cleared portions and remaining gaps, even when the overall design fails. Silence about an area establishes no coverage.
+
+On reassessment, prefer the original reviewer while independent. Compare the candidates and check whether requirements, interfaces, guarantees, acceptance criteria, source or prerequisite behavior changed. Reuse detailed checks only for portions an independent reviewer explicitly cleared and only while the evidence and assumptions still hold. The overall review need not have passed. Verify each outstanding blocker against its failure scenario. Focus fresh verification on changes, affected interactions, new risks and missing or invalidated coverage. Repeat all checks when requested or when the impact cannot be bounded.
+
+To reopen a settled point, identify what invalidates the earlier conclusion. A changed premise or a concrete missed counterexample qualifies. A new reviewer, different wording or a preference for more detail alone does not. Equivalent wording and contract-preserving implementation fixes alone need no new design review.
 
 Identify the prior review and target, current candidate, evidence for retained coverage and remaining gaps. Preserve superseding failures. An applicability check cannot establish a new independent pass. For managed work the authorized project operator records this in existing review or context records.
 
 ## Severity and acceptance impact
 
-Use [shared severity rules](assessment.md#severity-and-verdict). Settle essential behavior, public and stored contracts and safety guarantees. Honor established requirements and limitations without demanding repeated text, private implementation details or production validation. Seek focused evidence for uncertain capabilities that could change the verdict.
+Before assigning [severity](assessment.md#severity-and-verdict), establish whether a design decision must change. For each proposed blocker, show the affected requirement or goal, the decision, contradiction or essential omission, and the material consequence. State what outcome would resolve it. If the concern is an omission, check whether the inherited contract already determines the answer.
 
-Consolidate blockers across the available scope. Distinguish demonstrated defects from missing evidence or decisions. Low improvements, baseline warnings and implementation reminders can remain on a pass without another edit or review round.
+- **Design changes required** when a demonstrated blocker requires a different requirement, scope or design decision, including a missing guarantee that must be settled before implementation. Identify which level owns the correction. Resolve user-owned changes with the user before dependent work.
+- **Unable to conclude** when no blocker is established but essential evidence, coverage or a user decision is unavailable. Seek the smallest decisive check first. Report what is missing and which conclusion depends on it. Missing evidence alone does not call for rewriting the design.
+- **Independent review passed** when coverage is sufficient, applicable gates are met and no blocker remains. Implementation risks already constrained by the contract, baseline warnings and optional improvements may accompany a pass. Do not require an edit or another review to clear them.
 
 ## Verdict and official status
 

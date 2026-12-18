@@ -1,24 +1,22 @@
 # Completeness and handoff
 
-## Define observable Why and What
+## What belongs in the design
 
-Make the target state sufficient for an independent implementer and reviewer to determine compliance. Define the following where applicable.
+Completeness is relative to the requested outcome. Cover the whole agreed change, including earlier decisions still in force. For a new system or an explicitly requested full specification, cover the requested system.
 
-- The problem, affected users, expected benefit and why the change is needed.
-- Scope, non-goals, ownership, boundaries, relationships, state transitions and data flow.
-- Visible behavior, public or stored interfaces, compatibility, operations and data protection.
-- Invariants, failure outcomes, and behavior when information is absent or uncertain.
-- Observable examples distinguishing correct behavior from a plausible wrong result.
+Explain the problem, who benefits, what changes and why. For a refactor, identify which responsibilities, dependencies or boundaries move even when external behavior stays the same. State intentional behavior changes explicitly. Specify interfaces, data shapes, runtime sequences and release constraints when they are part of the agreed change.
 
-Use observable outcomes instead of commands. For retries, cover ownership, idempotency and ambiguous prior outcomes where relevant. Avoid unsupported precision.
+Preserve existing guarantees by default. Omit unrelated behavior. When an existing contract governs a decision, reference it once where it applies, naming the baseline if version matters. The reference replaces a catalogue of inherited rules. Spell out only the guarantee at risk or the choice this design makes. If the source is missing or ambiguous, resolve the consequential gap from evidence or surface the decision. Avoid turning incidental implementation details into requirements.
 
-Specify interfaces and data shapes when contractual. Define the usable outcomes, shared contracts, dependencies and combined acceptance coverage of separately managed child items in the parent. Include required runtime sequences, compatibility guarantees and release constraints. Leave private helpers, file changes, pseudocode, migration procedures, rollout steps and test plans to the implementation owner.
-
-State the complete design in ordinary language with rationale, non-goals and accepted limitations, including when to revisit them. Remove repetition and superseded statements. Distinguish existing approvals from new decisions.
+Keep shared guarantees, dependencies, usable child outcomes and combined acceptance in the parent. Children reference shared rules and describe their own obligations. Leave private helpers, file changes, pseudocode, migration procedures, rollout steps and test plans to the implementation owner.
 
 ## Self-check
 
-Use the shared [implementable criteria](../../independent-review/references/implementable-gate.md) to challenge the complete proposal. Simplify safeguards and abstractions made redundant by later decisions. For revisions, recheck changed behavior and affected guarantees, retaining valid evidence. Finalize only when the intended outcome is clear enough to implement and no blocker or essential gap remains.
+Trace representative success and failure paths through affected owners, data, state transitions and interfaces. Check compatibility, security, data protection, operational and release constraints. For retries, check ownership, idempotency and uncertain prior outcomes. Use these checks to find missing decisions.
+
+Could an implementer following the proposal and its referenced contracts still choose a materially wrong outcome? If so, add the smallest distinguishing rule or observable example. Remove repetition, including recaps of rules already covered by a reference. Preserve explicit requirements, rationale, non-goals and accepted limitations, including when to revisit them.
+
+Apply the [implementable criteria](../../independent-review/references/implementable-gate.md). Simplify redundant mechanisms, remove superseded statements and distinguish existing approvals from new decisions. Finalize when an independent implementer and reviewer can judge compliance and no essential gap remains.
 
 ## Handoff
 

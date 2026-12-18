@@ -18,9 +18,9 @@ Use these top-level sections, with headings in the document’s language.
 
 1. **摘要** — open with a concise summary of the intended outcome.
 2. **背景** — the problem, benefits, and significance of the change.
-3. **设计终态** — the intended system after the change.
+3. **设计终态** — the intended outcome and responsibilities within the agreed scope.
 
-Add Alternatives or Risks only for material content. A completed document records settled decisions, with observable behavior, ownership, boundaries, invariants, failure outcomes, rationale, and accepted limitations as applicable.
+Apply the [scope and completeness check](finalize.md) to the document. Add Alternatives or Risks only for material content.
 
 Stable facts about the existing system may explain the background. Keep transient snapshots, superseded designs, implementation history, and migration narratives out of the contract. Examples describe runtime outcomes, not test commands.
 

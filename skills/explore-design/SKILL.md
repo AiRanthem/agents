@@ -9,9 +9,9 @@ Read [discussion and authorization](../../references/discussion-and-authorizatio
 
 ## Design decisions
 
-- Follow [evidence and discussion](references/discussion.md). Make and explain the choices that best serve the goal.
+- Follow [evidence and discussion](references/discussion.md) across the affected system. Use [scope and completeness](references/finalize.md) to decide which findings belong in the design.
 - When addressing review findings, apply [revision and reassessment](references/revision.md).
-- Before presenting or recording a design or handing it to an implementer, check [completeness](references/finalize.md). A self-check cannot establish independent review.
+- Check the proposal against that scope before presenting, recording or handing it off. A self-check cannot establish independent review.
 
 ## Handoff
 
