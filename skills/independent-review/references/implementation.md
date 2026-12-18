@@ -20,7 +20,7 @@ Run permitted non-destructive checks. Keep caches outside the repository. No edi
 
 Read applicable instructions, original requirements, the current design, any governing plan and [code quality](../../implement-design/references/code-quality.md). Check revisions against the user's goal, binding decisions and any existing design document. A clear contract in conversation suffices. Flag material contradictions and unresolved decisions. Missing Why/What blocks the affected conclusions only.
 
-Establish repository, worktree, comparison base, HEAD where available, design version and final diff including relevant staged, unstaged and untracked contents. Use reproducible snapshots or fingerprints including relevant dependencies and configuration. A commit alone cannot identify a dirty target.
+Establish repository, worktree, comparison base, HEAD where available, design version and final diff including relevant staged, unstaged and untracked contents. Identify the exact snapshot under review, including relevant dependencies and configuration. Verify that checks apply to that snapshot. A commit alone cannot identify a dirty target.
 
 Inspect central code, changed tests, callers and surrounding behavior. Privately map rules and non-goals to code and evidence. Prepare a neutral plan of questions, primary inputs and checks across all dimensions below, without a new document or approval step. Summaries can locate evidence but never limit scope or establish a verdict.
 

@@ -19,6 +19,8 @@ Keep one current home for each fact. Use these paths by default. Respect custom 
 
 Create optional documents only when they carry useful information. Remove stale entries as decisions change or blockers clear. Keep summaries short and link to details once. Git keeps previous versions. Avoid activity diaries, duplicate status tables and empty placeholders.
 
+Use design versions, Git revisions and links to original evidence to identify work. Do not compute or refresh content hashes for project records, even when older metadata contains them.
+
 ## Identity and relationships
 
 New IDs use `<code>-<phrase>`, such as `123-quota-lock`. Each code character identifies a hierarchy level. Siblings use `1`–`9`, then `A`–`Z`. Phrases use lowercase ASCII words separated by hyphens.
@@ -48,4 +50,4 @@ design:
 
 Record substantive authorship once, in the design, item metadata or its supporting evidence. Keep the exact reviewed target and findings with their [evidence](evidence.md). On revision, reassess applicability before carrying any decision or result forward. Keep prior results with their reports. Preserve inherited contracts for child items.
 
-Add `development` when work exists, with the actual repository when needed, branch, worktree, baseline and applicable design version. Track relevant review, acceptance, delivery and cleanup outcomes separately as they occur. Preserve distinct source push, merge, release, deployment and end-to-end results. Keep exact recovery locations for unpublished work. Verify changing external status when needed instead of copying it into multiple summaries. Use a Git revision for committed inputs and retain necessary fingerprints for uncommitted or otherwise unidentifiable snapshots.
+Add `development` when work exists, with the actual repository when needed, branch, worktree, baseline and applicable design version. Track relevant review, acceptance, delivery and cleanup outcomes separately as they occur. Preserve distinct source push, merge, release, deployment and end-to-end results. Keep exact recovery locations for unpublished work. Verify changing external status when needed instead of copying it into multiple summaries.
