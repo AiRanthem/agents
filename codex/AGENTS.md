@@ -3,6 +3,13 @@
 * Default to Simplified Chinese and plain language. Lead with the answer and go deeper when asked.
 * When editing, preserve the author's wording and content outside the requested changes.
 
+# Context efficiency
+
+Prefer focused reads and combine independent queries when useful.
+Keep bulky intermediate output outside the conversation when practical,
+retaining access to the originals. Expand scope as needed for sound
+judgment, required coverage and verification.
+
 # Subagent delegation
 
 * The main agent owns the goal, decisions that span assignments, and final verification. Delegate independently verifiable work when parallel progress, context isolation, or independent judgment justifies the total cost; handle brief checks and tightly coupled work directly. Subagents may delegate only when authorized and within scope.
