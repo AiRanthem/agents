@@ -40,7 +40,7 @@ Permitted evidence collectors may map callers, trace a counterexample or run che
 
 Cover these dimensions at a depth set by the actual boundaries:
 
-- **Scope:** Match every required rule and non-goal to code and credible evidence. Identify missing, partial, different, or unnecessary behavior, including compatibility promises.
+- **Scope:** Match every required outcome, explicit constraint and non-goal to code and evidence. Identify missing, partial or unnecessary behavior. Challenge design assumptions even when the code follows them exactly.
 - **Behavior:** Trace relevant success, rejection, errors, missing data, limits, cancellation, partial failure, recovery, concurrency, security, compatibility, data safety, performance, and operations. Inspect effects on callers, shared state, feature gates, deployment assumptions, and developer workflows.
 - **Tests:** Treat tests as claims, not authority. For important rules, identify a plausible wrong implementation and determine whether a test would detect it. Check reachability, assertions, skipped cases, isolation, nondeterminism, mocks, and unjustified edits to expected behavior. Test success cannot validate an incorrect oracle shared with the implementation.
 - **Implementation quality:** Apply the shared code-quality standard to the cumulative change within scope against its integration base. Trace what would change without added defenses and abstractions, including across component boundaries. For avoidable complexity, show the concrete cost, the simpler path and why it preserves the guarantees.
@@ -50,6 +50,12 @@ Assign each concrete check one execution owner and share its target, command/cwd
 A read-only reviewer may run existing tests or non-writing commands. Propose a new regression test as a finding or handoff; do not silently create a test or mutate source to reproduce a defect. A disposable experimental copy requires permission under the active harness and must not alter the target. Clearly distinguish reproduction, concrete static trace, and untested suspicion.
 
 ## Validate findings and resolve disagreement
+
+When code diverges from a design, decide where the correction belongs. Compare the cost of restoring the design with what would break if the implementation stayed.
+
+- Accept a simpler mechanism that preserves the contract and explicit user decisions. Flag stale design text.
+- For a compatibility regression, identify the specific external promise or trace how a supported consumer depends on the old behavior. A general compatibility goal, a constructible input and a changed output alone do not establish that dependency.
+- If the evidence supports only a design discrepancy, report it separately from code defects. Challenge even an approved requirement when it adds complexity for little benefit. Explain the tradeoff and recommend whether to revise the design. Keep binding requirements in force until the user approves a change. If that decision alone prevents acceptance, report **Unable to conclude** for the affected scope.
 
 Apply the [common standard](assessment.md). Reproduce material issues or trace a concrete path, check safeguards and intended behavior, and determine whether relevant tests detect it and actually ran. Finish the assigned scope even after finding a blocker. Group symptoms by cause and state the required outcome without prescribing extra mechanisms. Report dead code when this change removes the last supported production caller or misses explicitly required cleanup. Separate unrelated baseline debt. Never implement a fix during review.
 

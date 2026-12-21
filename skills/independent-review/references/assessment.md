@@ -12,12 +12,14 @@ Try to disprove each finding against surrounding safeguards and the actual contr
 
 ## Severity and verdict
 
+Judge severity by the consequences of the change. For each blocker, explain what materially fails beyond a mismatch with the design. The need for approval to change a constraint does not determine severity.
+
 - **Critical** — likely security compromise, data loss or broad outage. Blocks acceptance.
-- **High** — missing or incorrect required behavior, scope expansion, serious regression or materially misleading tests. Blocks acceptance.
-- **Medium** — realistic defect or substantial implementation, maintenance or operational burden. Normally fix before acceptance. Exceptions require explicit user acceptance and cannot waive a governing requirement.
+- **High** — material loss of required behavior, scope expansion, serious regression or materially misleading tests. Blocks acceptance.
+- **Medium** — a defect with a concrete adverse effect on a supported use, or substantial implementation, maintenance or operational burden. Normally fix before acceptance. Exceptions require explicit user acceptance and cannot waive a governing requirement.
 - **Low** — supported optional improvement. Keep these few.
 
-For each blocker, show the required outcome at risk or a concrete, material consequence on a supported path. Respect agreed limitations. Broader coverage outside the contract is optional. To block on complexity alone, show which real task becomes substantially harder or more error-prone and why. Local redundancy with minor impact is Low.
+A credible threat to safety, security or a specific public guarantee can justify blocking without an observed incident. Respect agreed limitations. Broader coverage outside the contract is optional. To block on complexity alone, show which real task becomes substantially harder or more error-prone and why. Local redundancy with minor impact is Low.
 
 Resolve disagreement by testing the exact claim against distinguishing evidence. Do not vote, defer to reputation or repeat debate without new evidence. State unresolved uncertainty and its impact.
 
