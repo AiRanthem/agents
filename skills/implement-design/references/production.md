@@ -10,7 +10,7 @@ Address design blockers under [contract correction](contract-correction.md). Syn
 
 ## Implement and self-review
 
-Start from the direct path through existing code. Apply [code quality](code-quality.md) before adding defenses or abstractions and again to the integrated diff. Organize work around dependencies, ownership and verification. Keep delegated edits disjoint and verify them against primary evidence. Changing repository instructions such as `AGENTS.md` requires explicit authorization.
+Start with the simplest use of existing capabilities that meets the contract. Apply [code quality](code-quality.md) to each proposed mechanism and the integrated diff. If removing a mechanism preserves required behavior, safeguards and clear ownership, leave it out. Organize work around dependencies, ownership and verification. Keep delegated edits disjoint and verify them against primary evidence. Changing repository instructions such as `AGENTS.md` requires explicit authorization.
 
 Check consequential failure paths, including partial effects, cleanup and concurrency where relevant. Trace the finished paths and simplify redundant defenses and abstractions. Remove superseded task changes and confirmed dead code, including pre-existing dead code. Remove tests covering only deleted behavior while retaining coverage for supported behavior. Limit other cleanup to the task.
 
@@ -26,6 +26,10 @@ Start with focused checks. Cover consequential interactions, failure and recover
 
 The task owner obtains [independent review](../../independent-review/SKILL.md) of the integrated production result from a clean reviewer outside implementation and fixes. Respect any designated workflow, explicit deferral and repository gates. Executors return evidence without launching duplicate reviews.
 
-Resolve disputed findings against primary evidence. Fix supported blockers in scope, verify and obtain fresh review of the final result. Stop when only optional improvements remain. Report missing independent coverage honestly.
+Judge each finding against the contract and primary evidence. Fix the underlying cause of supported blockers. A counterexample outside the agreed scope creates no new requirement. Stop when coverage is sufficient and only optional improvements remain.
+
+If two consecutive rounds call for more special cases for the same problem, revisit the premise before adding another. Compare the accumulated solution with removing or replacing the mechanism under [contract correction](contract-correction.md). Resolve remaining blockers regardless of round count.
+
+Verify fixes and obtain [independent reassessment](../../independent-review/references/implementation.md#start-each-review-from-original-evidence). Account for every blocker and gap against the final target. Report retained and newly reviewed coverage separately. A focused pass alone cannot establish acceptance of the whole change.
 
 Keep routine results in conversation. For formal handoff identify the worktree, base, exact target including dirty changes, contract, verification evidence, actual review and remaining risks. Exclude secrets. Write reports only as requested or required by the project.

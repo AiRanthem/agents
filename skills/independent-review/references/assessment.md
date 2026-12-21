@@ -17,7 +17,7 @@ Try to disprove each finding against surrounding safeguards and the actual contr
 - **Medium** — realistic defect or substantial implementation, maintenance or operational burden. Normally fix before acceptance. Exceptions require explicit user acceptance and cannot waive a governing requirement.
 - **Low** — supported optional improvement. Keep these few.
 
-To block on complexity alone, show which real task becomes substantially harder or more error-prone and why. Local redundancy with minor impact is Low.
+For each blocker, show the required outcome at risk or a concrete, material consequence on a supported path. Respect agreed limitations. Broader coverage outside the contract is optional. To block on complexity alone, show which real task becomes substantially harder or more error-prone and why. Local redundancy with minor impact is Low.
 
 Resolve disagreement by testing the exact claim against distinguishing evidence. Do not vote, defer to reputation or repeat debate without new evidence. State unresolved uncertainty and its impact.
 

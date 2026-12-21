@@ -4,7 +4,11 @@ Use this implementation path as the sole workflow for the lead and all delegated
 
 ## Start each review from original evidence
 
-Every round, including after fixes and on an unchanged snapshot, independently cover the entire current change against its base. Derive scope, findings and verdict anew. Exclude historical review comments, findings, reports, verdicts and coverage claims from all reviewer inputs, including conversation, project history and memory. If exposed, use a clean qualified reviewer or report the independence gap. Retain the current contract and binding decisions and independently verifiable raw check results subject to the verification rules below.
+Review the entire change against its base initially, when required by the user or repository, or when the impact of a revision cannot be bounded.
+
+After a local fix, the task owner may retain independent coverage explicitly established for unaffected behavior while its evidence and assumptions hold. Give a clean reviewer the previous and current snapshots, integration base, contract, relevant scenarios and raw evidence. Exclude prior judgments, reports and coverage claims from reviewer inputs, including conversation, project history and memory. If exposed, use a clean qualified reviewer or report the independence gap.
+
+Independently compare the snapshots. Review the delta, affected interactions, unresolved scenarios and gaps across all dimensions below. Expand for invalidated assumptions or concrete new evidence. Judge only the scope actually covered. An unchanged target needs no repeat review absent new evidence, a coverage gap or an explicit requirement.
 
 ## Resolve review mode
 
@@ -39,7 +43,7 @@ Cover these dimensions at a depth set by the actual boundaries:
 - **Scope:** Match every required rule and non-goal to code and credible evidence. Identify missing, partial, different, or unnecessary behavior, including compatibility promises.
 - **Behavior:** Trace relevant success, rejection, errors, missing data, limits, cancellation, partial failure, recovery, concurrency, security, compatibility, data safety, performance, and operations. Inspect effects on callers, shared state, feature gates, deployment assumptions, and developer workflows.
 - **Tests:** Treat tests as claims, not authority. For important rules, identify a plausible wrong implementation and determine whether a test would detect it. Check reachability, assertions, skipped cases, isolation, nondeterminism, mocks, and unjustified edits to expected behavior. Test success cannot validate an incorrect oracle shared with the implementation.
-- **Implementation quality:** Apply the shared code-quality standard to the complete final diff against its base. Trace what would change without added defenses and abstractions, including across component boundaries. For avoidable complexity, show the concrete cost, the simpler path and why it preserves the guarantees.
+- **Implementation quality:** Apply the shared code-quality standard to the cumulative change within scope against its integration base. Trace what would change without added defenses and abstractions, including across component boundaries. For avoidable complexity, show the concrete cost, the simpler path and why it preserves the guarantees.
 
 Assign each concrete check one execution owner and share its target, command/cwd, relevant environment, status and raw-output location. Wait for an existing running owner's result by default. Reuse credible completed results after inspecting scope, relevant code/dependency/configuration/environment inputs, exit status and meaningful output. Run fresh checks for uncovered risk, stale results or inaccessible evidence; independence requires your own code and test-oracle judgment, not repeating the same test command. Start narrow and expand only for a concrete gap. A prose assertion without accessible output or reliable execution provenance is not reusable verification.
 
@@ -47,7 +51,7 @@ A read-only reviewer may run existing tests or non-writing commands. Propose a n
 
 ## Validate findings and resolve disagreement
 
-Validate every material candidate against the [common standard](assessment.md). Reproduce where practical or trace a concrete path, check safeguards and intended behavior, determine whether relevant tests detect it and actually ran, and merge symptoms with the same cause. Report dead code when this change removes the last supported production caller or misses explicitly required cleanup. Separate unrelated baseline debt. Never implement a fix during review.
+Apply the [common standard](assessment.md). Reproduce material issues or trace a concrete path, check safeguards and intended behavior, and determine whether relevant tests detect it and actually ran. Finish the assigned scope even after finding a blocker. Group symptoms by cause and state the required outcome without prescribing extra mechanisms. Report dead code when this change removes the last supported production caller or misses explicitly required cleanup. Separate unrelated baseline debt. Never implement a fix during review.
 
 ## Report acceptance and stop
 
