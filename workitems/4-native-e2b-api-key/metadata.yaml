@@ -1,0 +1,19 @@
+id: 4-native-e2b-api-key
+title: Native E2B API Key 与 Team 资源共享
+repository: agents
+status: blocked
+design:
+  version: 1
+  authors: [用户, Codex 主会话]
+  approved: true
+  approval_source: '2026-12-22 用户对 Native E2B API Key 整份设计摘要回复「批准」，对应 v1'
+  review: not-performed
+development:
+  status: waiting-for-prerequisite
+  prerequisite:
+    project: sandbox-manager-multi-infra
+    item: 11-infra-contract
+    scope: 相关多 Infra PR 合入后再开始源码开发，核对 Group 与实例授权接口
+    related_pr: https://github.com/openkruise/agents/pull/1452
+    checked_at: '2026-12-22'
+    related_pr_state: open
