@@ -38,6 +38,8 @@ codex debug prompt-input
 
 ## 安装
 
+在 Windows 上，创建绝对软链接需要管理员权限或已启用的开发人员模式。压缩后提醒通过 `commandWindows` 使用 PowerShell 输出与其他平台相同的正文。
+
 1. 读取仓库根目录的 `AGENTS.md`，并读取维护当日与 AGENTS.md、skills、hooks 和配置加载相关的官方 OpenAI 文档。
 2. 解析本仓库的绝对路径，并确保 `~/.codex` 存在。按[共享安装的目标归属规则](../skills/INSTALL.md#安装)处理现有链接及失效链接。
 3. 检查 `~/.codex/AGENTS.override.md`。当该文件存在且非空时，说明它会优先于 `AGENTS.md`，展示两者差异并让用户选择保留、合并或移除。

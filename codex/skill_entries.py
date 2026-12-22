@@ -16,9 +16,21 @@ def _skills(root):
     return {path.parent.name: path.parent for path in sorted(root.glob('*/SKILL.md'))}
 
 
+def _link_target(path):
+    target = path.readlink()
+    # Windows readlink uses extended-length paths for absolute symlink targets.
+    if target.anchor.startswith('\\\\?\\'):
+        normal = str(target)[4:]
+        if normal.startswith('UNC\\'):
+            return Path('\\\\' + normal[4:])
+        if normal[1:3] == ':\\':
+            return Path(normal)
+    return target
+
+
 def _installed_entry(target, source):
     try:
-        if target.readlink() != source:
+        if _link_target(target) != source:
             return False
         with (target / 'SKILL.md').open('rb') as entry:
             return bool(entry.read(1))
@@ -102,7 +114,7 @@ def _retired_links(destination, source_root, active_names):
         if path.name in active_names:
             continue
         try:
-            target = path.parent / path.readlink()
+            target = path.parent / _link_target(path)
             # Resolve only the parent, which must exist. Resolving a dangling
             # path lexically can erase a missing directory followed by '..'.
             if target.name == path.name and target.parent.resolve(strict=True) == source_root:
