@@ -68,7 +68,7 @@ def source_gaps():
     for source in (*shared.values(), *native.values()):
         path = source / 'SKILL.md'
         try:
-            prefix, frontmatter, _ = path.read_text().split('---\n', 2)
+            prefix, frontmatter, _ = path.read_text(encoding='utf-8').split('---\n', 2)
             if (prefix or f'name: {source.name}' not in frontmatter.splitlines()
                     or not re.search(r'^description:[ \t]+\S', frontmatter, re.MULTILINE)):
                 raise ValueError('expected matching name and description')
@@ -80,7 +80,7 @@ def source_gaps():
         try:
             # known-limit: check the fields used by these simple templates. A YAML parser
             # or the host must validate richer metadata.
-            body = path.read_text()
+            body = path.read_text(encoding='utf-8')
             interface = re.search(r'^interface:\n((?:^[ ]{2}[^\n]+\n?)+)', body, re.MULTILINE)
             fields = re.findall(r'^  display_name: (.+)$', interface[1], re.MULTILINE) if interface else []
             if len(fields) != 1 or not isinstance(label := json.loads(fields[0]), str) or not label.strip():
@@ -98,7 +98,7 @@ def source_gaps():
 
 
 def _configured_paths(home):
-    config = tomllib.loads((home / '.codex/config.toml').read_text())
+    config = tomllib.loads((home / '.codex/config.toml').read_text(encoding='utf-8'))
     skills = config.get('skills', {})
     if not isinstance(skills, dict) or not isinstance(configured := skills.get('config', []), list):
         raise ValueError('skills.config must be an array')

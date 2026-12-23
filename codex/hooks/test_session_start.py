@@ -19,8 +19,8 @@ CARD = "delegation-routing.md"
 
 def invoke(event, hook=SESSION_START):
     return subprocess.run(
-        [sys.executable, str(hook)], input=json.dumps(event),
-        text=True, capture_output=True, check=False,
+        [sys.executable, str(hook)], input=json.dumps(event, ensure_ascii=False),
+        encoding="utf-8", capture_output=True, check=False,
     )
 
 
@@ -37,7 +37,7 @@ class DelegationHookTests(unittest.TestCase):
             ("gpt-7-astra-sol", None), (None, None), (7, None),
         ]:
             with self.subTest(model=model):
-                event = {"hook_event_name": "SessionStart"}
+                event = {"hook_event_name": "SessionStart", "cwd": "C:/工作区/玩具"}
                 if model is not None:
                     event["model"] = model
                 result = invoke(event)
@@ -51,15 +51,15 @@ class DelegationHookTests(unittest.TestCase):
                 if family in {"astra", "sol"}:
                     paths.append(PROMPTS.resolve() / CARD)
                 for path in paths:
-                    self.assertTrue(path.read_text().strip())
+                    self.assertTrue(path.read_text(encoding="utf-8").strip())
                 index = "\n".join(f"- {path}" for path in paths)
-                expected = (PROMPTS / "delegation.md").read_text().strip() + "\n\n" + index + "\n"
+                expected = (PROMPTS / "delegation.md").read_text(encoding="utf-8").strip() + "\n\n" + index + "\n"
                 self.assertEqual(output["additionalContext"], expected)
                 for mark in ("直接采用", "补正", "修正后采用", "未采用", "任务失效", "新任务"):
                     self.assertIn(mark, output["additionalContext"])
 
     def test_routing_profiles(self):
-        profiles = set(re.findall(r"\b(gpt-[\w.-]+ / \w+)\b", (PROMPTS / CARD).read_text()))
+        profiles = set(re.findall(r"\b(gpt-[\w.-]+ / \w+)\b", (PROMPTS / CARD).read_text(encoding="utf-8")))
         self.assertEqual(profiles, {
             "gpt-6-luna / high",
             "gpt-6.2-sol / medium", "gpt-6.2-sol / xhigh", "gpt-6.1-sol / max",
@@ -84,7 +84,7 @@ class DelegationHookTests(unittest.TestCase):
                 for content in [None, " \n\t"]:
                     with self.subTest(model=model, content=content):
                         if content is not None:
-                            entry.write_text(content)
+                            entry.write_text(content, encoding="utf-8")
                         result = invoke(event, hook)
                         self.assertNotEqual(result.returncode, 0)
                         self.assertEqual(result.stdout, "")
@@ -105,7 +105,7 @@ class DelegationHookTests(unittest.TestCase):
         for payload in ["{", "{}", "[]", "null"]:
             with self.subTest(payload=payload):
                 result = subprocess.run([sys.executable, str(SESSION_START)], input=payload,
-                                        text=True, capture_output=True, check=False)
+                                        encoding="utf-8", capture_output=True, check=False)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertEqual(result.stdout, "")
                 self.assertIn("Unable to load", result.stderr)

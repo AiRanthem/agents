@@ -8,7 +8,7 @@ import sys
 
 def main():
     try:
-        event = json.load(sys.stdin)
+        event = json.load(sys.stdin.buffer)
         if event["hook_event_name"] != "SessionStart":
             return 0
 
@@ -32,7 +32,7 @@ def main():
         index = "\n".join(f"- {prompt_dir / name}" for name in references)
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "SessionStart", "additionalContext": f"{content}\n\n{index}\n",
-        }}, ensure_ascii=False))
+        }}))
         return 0
     except (OSError, ValueError, KeyError, TypeError) as error:
         print(f"Unable to load the Codex delegation policy: {error}", file=sys.stderr)
