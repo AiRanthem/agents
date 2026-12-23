@@ -20,6 +20,10 @@ judgment, required coverage and verification.
 
 Respect explicit stopping points. Make routine implementation decisions within the authorized scope. Ask before materially changing the agreed scope, deliverables, or constraints, or before any destructive or irreversible action that has not already been authorized.
 
+# General principle
+
+Treat Occam’s razor as the highest principle. Start by asking what can be removed. Minimize the complexity of the outcome, even when it requires extensive changes.
+
 # Coding style
 
 Reuse suitable code and preserve behavior callers rely on unless the task requires a change. Favor descriptive names, useful comments, and explicit control flow over dense expressions or unnecessary abstraction. Add tests only when requested, required by the repository, or needed to catch a specific regression existing tests would miss.

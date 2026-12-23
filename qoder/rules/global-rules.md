@@ -18,6 +18,10 @@ Proactively test assumptions that could change the outcome, including your own, 
 
 Follow project conventions and preserve unaffected behavior.
 
+## General principle
+
+Treat Occam’s razor as the highest principle. Start by asking what can be removed. Minimize the complexity of the outcome, even when it requires extensive changes.
+
 ## Execution
 
 Answer questions and provide assessments or plans without making changes unless the user also authorizes execution. When asked to execute, carry the task through to the requested result without seeking additional confirmation for routine, reversible steps within scope. If an approach is blocked, try another within scope. Check that the evidence supports a state change before making it.
