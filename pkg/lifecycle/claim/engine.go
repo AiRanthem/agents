@@ -245,39 +245,51 @@ func TryClaimSandbox(ctx context.Context, opts Options, pickCache *sync.Map, cac
 				key = "" // no sandbox locked
 			}
 			metrics.RecordPickSandboxFailure(key, err)
+			metrics.LastError = err
 		}
-		metrics.LastError = err
 		log.Info("try claim sandbox result", "metrics", metrics.String())
 	}()
-	// Step 1: Pick an available sandbox
+	// Pick and lock a sandbox under the same claim worker.
+	pickStart := time.Now()
+	pickCtx := logs.Extend(ctx, "action", "pickAnAvailableSandbox")
+	if err = ctx.Err(); err != nil {
+		log.Error(err, "failed to select available sandbox")
+		return
+	}
 	var sbx *Sandbox
 	var lockType LockType
-	pickStart := time.Now()
-	sbx, lockType, err = pickAnAvailableSandbox(ctx, opts, pickCache, cache)
+	var objects []*v1alpha1.Sandbox
+	var updateRevision string
+	if opts.PrepareNewSandbox != nil {
+		sbx, err = opts.PrepareNewSandbox(pickCtx)
+		lockType = LockTypeCreate
+	} else {
+		objects, updateRevision, err = listClaimPool(pickCtx, opts, cache)
+		if err == nil {
+			sbx, lockType, err = pickAnAvailableSandbox(pickCtx, opts, objects, updateRevision, pickCache, cache)
+		}
+	}
 	if err != nil {
 		log.Error(err, "failed to select available sandbox")
 		return
 	}
-	if sbx != nil && sbx.Sandbox != nil {
-		pickedSandboxKey = DefaultGetPickFailureKey(sbx.Sandbox)
-	}
-	// Clean up pickCache based on lockType:
-	// - LockTypeUpdate/LockTypeSpeculate: delete from pickCache (picked from pool)
-	// - LockTypeCreate: no deletion needed (newly created, not in pickCache)
 	defer func() {
-		if sbx != nil && sbx.Sandbox != nil && (lockType == LockTypeUpdate || lockType == LockTypeSpeculate) {
+		if sbx != nil && (lockType == LockTypeUpdate || lockType == LockTypeSpeculate) {
 			pickCache.Delete(getPickKey(sbx.Sandbox))
 		}
 	}()
-	log.Info("sandbox picked", "sandbox", klog.KObj(sbx.Sandbox), "lockType", lockType)
+	var claimMethod string
+	var updated, old []*v1alpha1.Sandbox
+	for firstPick := true; ; firstPick = false {
+		picked := sbx.Sandbox
+		log.Info("sandbox picked", "sandbox", klog.KObj(picked), "lockType", lockType)
 
-	// External webhook feasibility: an armed sandbox needs a registered
-	// approver and valid parameters. Gate enforcement follows the candidate's
-	// own metadata (plus claim overrides), matching the SandboxSet revision
-	// rollout semantics; check before modifying or locking so a permanent
-	// configuration error never burns pool instances.
-	if sbx != nil && sbx.Sandbox != nil {
-		annotations, labels := mergedExternalWebhookMetadata(sbx.Sandbox, opts.Claim)
+		// External webhook feasibility: an armed sandbox needs a registered
+		// approver and valid parameters. Gate enforcement follows the candidate's
+		// own metadata (plus claim overrides), matching the SandboxSet revision
+		// rollout semantics; check before modifying or locking so a permanent
+		// configuration error never burns pool instances.
+		annotations, labels := mergedExternalWebhookMetadata(picked, opts.Claim)
 		if externalhook.Enabled(annotations, labels) {
 			if !externalhook.HasApprover() {
 				err = fmt.Errorf("%w: sandbox %s/%s arms the external webhook", externalhook.ErrMisconfigured, sbx.Namespace, sbx.Name)
@@ -290,26 +302,53 @@ func TryClaimSandbox(ctx context.Context, opts Options, pickCache *sync.Map, cac
 				return
 			}
 		}
-	}
 
-	if lockType == LockTypeCreate && createLimiter != nil {
-		if !createLimiter.Allow() {
+		if lockType == LockTypeCreate && createLimiter != nil && !createLimiter.Allow() {
 			err = NoAvailableError(opts.Template, "sandbox creation is not allowed by rate limiter")
 			return
 		}
-	}
 
-	// Step 2: Modify and lock sandbox. All modifications to be applied to the Sandbox should be performed here.
-	if err = modifyPickedSandbox(sbx, lockType, opts); err != nil {
-		log.Error(err, "failed to modify picked sandbox")
-		err = fmt.Errorf("failed to modify picked sandbox: %w", err)
-		return
-	}
+		if err = modifyPickedSandbox(sbx, lockType, opts); err != nil {
+			log.Error(err, "failed to modify picked sandbox")
+			err = fmt.Errorf("failed to modify picked sandbox: %w", err)
+			return
+		}
 
-	claimMethod := sbx.Labels[v1alpha1.LabelSandboxClaimMethod]
-	lockString = utils.NewLockString()
-	if err = lockPickedSandbox(ctx, sbx, lockType, opts, lockString, cache); err != nil {
-		return
+		claimMethod = sbx.Labels[v1alpha1.LabelSandboxClaimMethod]
+		lockString = utils.NewLockString()
+		var retryWarm bool
+		retryWarm, err = lockPickedSandbox(ctx, sbx, lockType, opts, lockString, cache)
+		if err == nil {
+			break
+		}
+		if !retryWarm {
+			return
+		}
+		pickCache.Delete(getPickKey(sbx.Sandbox))
+		sbx = nil // The deferred cleanup must not release another request's pick.
+		var next *v1alpha1.Sandbox
+		var pickErr error
+		if firstPick {
+			updated, old, pickErr = collectWarmAlternatives(pickCtx, opts, objects, picked, updateRevision, cache)
+		}
+		if pickErr == nil {
+			next, pickErr = pickFromRevisions(pickCtx, &updated, &old, pickCache)
+		}
+		if pickErr != nil {
+			if ctxErr := ctx.Err(); ctxErr != nil {
+				pickErr = ctxErr
+			}
+			if errors.Is(pickErr, context.Canceled) || errors.Is(pickErr, context.DeadlineExceeded) {
+				metrics.RecordPickSandboxFailure("", err)
+				err = pickErr
+			}
+			return
+		}
+		log.Info("retrying claim on another available sandbox after lock conflict", "sandbox", klog.KObj(next))
+		metrics.Retries++
+		metrics.RecordPickSandboxFailure("", err)
+		metrics.LastError = err
+		sbx = NewSandbox(next, cache)
 	}
 	// The picked sandbox key may be changed after lock, for example, when lockType is LockTypeCreate
 	if sbx != nil && sbx.Sandbox != nil {
@@ -338,7 +377,7 @@ func TryClaimSandbox(ctx context.Context, opts Options, pickCache *sync.Map, cac
 	}()
 	freeWorkerOnce() // free worker early
 
-	// Step 3: Built-in post processes. The locked sandbox must be always returned to be cleared properly.
+	// Built-in post processes. The locked sandbox must be always returned to be cleared properly.
 	err = RunClaimPostProcesses(ctx, sbx, lockType, opts, cache, &metrics)
 	return
 }
@@ -362,23 +401,24 @@ func acquireClaimWorker(ctx context.Context, claimLockChannel chan struct{}) (fu
 	}
 }
 
+// lockPickedSandbox allows trying another warm candidate only after a definite lock write conflict.
 func lockPickedSandbox(ctx context.Context, sbx *Sandbox, lockType LockType, opts Options, lockString string,
-	cache infracache.Provider) error {
+	cache infracache.Provider) (retryWarm bool, err error) {
 	log := klog.FromContext(ctx)
 	if admission := opts.Admission; admission != nil && admission.Acquire != nil {
 		if err := admission.Acquire(ctx, lockString, sbx.GetResource()); err != nil {
 			log.Error(err, "failed to acquire sandbox admission", "lockString", lockString)
-			return err
+			return false, err
 		}
 	}
 	if err := ctx.Err(); err != nil {
 		ReleaseAdmission(ctx, opts.Admission, lockString)
-		return err
+		return false, err
 	}
 
-	err := performLockSandbox(ctx, sbx, lockType, opts, lockString, cache)
+	err = performLockSandbox(ctx, sbx, lockType, opts, lockString, cache)
 	if err == nil {
-		return nil
+		return false, nil
 	}
 	log.Error(err, "failed to lock sandbox")
 	if IsSandboxWriteRejected(err) {
@@ -392,13 +432,13 @@ func lockPickedSandbox(ctx context.Context, sbx *Sandbox, lockType LockType, opt
 		})
 	}
 	if lockType == LockTypeCreate {
-		return ClassifyCreateError(err, "failed to lock sandbox via create")
+		return false, ClassifyCreateError(err, "failed to lock sandbox via create")
 	}
 	if conflict {
-		return RetriableError{Message: fmt.Sprintf("failed to lock sandbox: %s", err), cause: err}
+		return lockType == LockTypeUpdate, RetriableError{Message: fmt.Sprintf("failed to lock sandbox: %s", err), cause: err}
 	}
 	// Non-conflict update errors: keep raw (already stops retry loop)
-	return err
+	return false, err
 }
 
 // mergedExternalWebhookMetadata returns the metadata that modifyPickedSandbox
@@ -638,36 +678,32 @@ func getPickFailureKey(sbx *v1alpha1.Sandbox) string {
 	return getPickKey(sbx)
 }
 
-func pickAnAvailableSandbox(ctx context.Context, opts Options, pickCache *sync.Map, cache infracache.Provider) (*Sandbox, LockType, error) {
+// listClaimPool returns the round's pool snapshot and a best-effort revision hint.
+func listClaimPool(ctx context.Context, opts Options, cache infracache.Provider) ([]*v1alpha1.Sandbox, string, error) {
+	objects, err := cache.ListSandboxesInPool(ctx, infracache.ListSandboxesInPoolOptions{Namespace: opts.Namespace, Pool: opts.Template})
+	if err != nil || len(objects) == 0 {
+		return objects, "", err
+	}
+	// Revision only affects ordering, so don't wait for it.
+	var updateRevision string
+	if sbs, err := cache.PickSandboxSet(ctx, infracache.PickSandboxSetOptions{
+		Namespace: opts.Namespace, Name: opts.Template, NoWait: true,
+	}); err == nil && sbs != nil {
+		updateRevision = sbs.Status.UpdateRevision
+	}
+	return objects, updateRevision, nil
+}
+
+func pickAnAvailableSandbox(ctx context.Context, opts Options, objects []*v1alpha1.Sandbox, updateRevision string,
+	pickCache *sync.Map, cache infracache.Provider) (*Sandbox, LockType, error) {
 	template := opts.Template
-	ctx = logs.Extend(ctx, "action", "pickAnAvailableSandbox")
 	log := klog.FromContext(ctx).WithValues("template", template).V(logs.DebugLogLevel)
-	if err := ctx.Err(); err != nil {
-		return nil, "", err
-	}
-	if opts.PrepareNewSandbox != nil {
-		sbx, err := opts.PrepareNewSandbox(ctx)
-		if err != nil {
-			return nil, "", err
-		}
-		return sbx, LockTypeCreate, nil
-	}
-	objects, err := cache.ListSandboxesInPool(ctx, infracache.ListSandboxesInPoolOptions{Namespace: opts.Namespace, Pool: template})
-	if err != nil {
-		return nil, "", err
-	}
 	if len(objects) == 0 {
 		if opts.CreateOnNoStock {
 			log.Info("will create a new sandbox", "reason", "NoStock")
 			return newSandboxFromSandboxSet(ctx, opts, cache)
 		}
 		return nil, "", NoAvailableError(template, "no stock")
-	}
-
-	// Get the SandboxSet's current update revision to prefer matching sandboxes.
-	var updateRevision string
-	if sbs, sErr := cache.PickSandboxSet(ctx, infracache.PickSandboxSetOptions{Namespace: opts.Namespace, Name: template}); sErr == nil && sbs != nil {
-		updateRevision = sbs.Status.UpdateRevision
 	}
 
 	// The claim-required probes derive from the claim's auto-pause policy minus
@@ -680,39 +716,52 @@ func pickAnAvailableSandbox(ctx context.Context, opts Options, pickCache *sync.M
 	}
 	log.Info("candidates collected", "available", len(sel.available), "speculating", len(sel.speculating))
 
-	// Try updated candidates first to reduce conflicts with SandboxSet rolling
-	// update which targets old-version sandboxes.
-	updatedCandidates, oldCandidates := splitCandidatesByRevision(sel.available, updateRevision)
-
-	// Step 1: try to pick from updated (newest version) candidates first
-	log.Info("picking from available candidates", "updated", len(updatedCandidates), "old", len(oldCandidates))
-	sbx, pickErr := pickFromCandidates(ctx, updatedCandidates, pickCache)
-	if pickErr != nil && len(oldCandidates) > 0 {
-		// fall back to old candidates
-		log.Info("falling back to old available candidates")
-		sbx, pickErr = pickFromCandidates(ctx, oldCandidates, pickCache)
-	}
+	updated, old := splitCandidatesByRevision(sel.available, updateRevision)
+	sbx, pickErr := pickFromRevisions(ctx, &updated, &old, pickCache)
 	if pickErr == nil {
 		return NewSandbox(sbx, cache), LockTypeUpdate, nil
 	}
 	log.Error(pickErr, "failed to pick from available candidates")
 
-	// Step 2: select from speculated candidates
 	if opts.SpeculateCreatingDuration > 0 {
 		log.Info("picking from speculated candidates")
-		sbx, pickErr = pickFromCandidates(ctx, sel.speculating, pickCache)
+		sbx, pickErr = pickFromCandidates(ctx, &sel.speculating, pickCache)
 		if pickErr == nil {
 			log.Info("will speculate creating sandbox", "sandbox", klog.KObj(sbx))
 			return NewSandbox(sbx, cache), LockTypeSpeculate, nil
 		}
 	}
 
-	// Step 3: create new sandbox
 	if opts.CreateOnNoStock {
 		log.Info("will create a new sandbox")
 		return newSandboxFromSandboxSet(ctx, opts, cache)
 	}
 	return nil, "", sel.pickFailureError(log, template, requiredProbeNames, pickErr)
+}
+
+// collectWarmAlternatives expands the initial sample once, without listing the pool again.
+func collectWarmAlternatives(ctx context.Context, opts Options, objects []*v1alpha1.Sandbox, picked *v1alpha1.Sandbox,
+	updateRevision string, cache infracache.Provider) (updated, old []*v1alpha1.Sandbox, err error) {
+	var alternatives []*v1alpha1.Sandbox
+	poolLabel := picked.Labels[v1alpha1.LabelSandboxPool]
+	for _, obj := range objects {
+		if err := ctx.Err(); err != nil {
+			return nil, nil, err
+		}
+		if obj.Namespace == picked.Namespace && obj.Name != picked.Name && obj.Labels[v1alpha1.LabelSandboxPool] == poolLabel {
+			alternatives = append(alternatives, obj)
+		}
+	}
+	opts.CandidateCounts = len(alternatives)
+	opts.SpeculateCreatingDuration = 0
+	log := klog.FromContext(ctx).WithValues("template", opts.Template).V(logs.DebugLogLevel)
+	requiredProbes := autopause.RequiredProbeNames(opts.AutoPausePolicy, opts.Probes)
+	sel, err := collectCandidates(ctx, opts, alternatives, requiredProbes, cache, log)
+	if err != nil {
+		return nil, nil, err
+	}
+	updated, old = splitCandidatesByRevision(sel.available, updateRevision)
+	return updated, old, nil
 }
 
 // candidateSelection holds the classified pool candidates plus the skip
@@ -733,7 +782,6 @@ func collectCandidates(ctx context.Context, opts Options, objects []*v1alpha1.Sa
 	cnt := opts.CandidateCounts
 	sel := candidateSelection{
 		available:         make([]*v1alpha1.Sandbox, 0, cnt),
-		speculating:       make([]*v1alpha1.Sandbox, 0, cnt),
 		missingProbeNames: make(map[string]struct{}),
 	}
 	for _, obj := range objects {
@@ -972,44 +1020,47 @@ func missingRequiredProbeNames(probes []v1alpha1.Probe, required []string) []str
 	return missing
 }
 
-func pickFromCandidates(ctx context.Context, candidates []*v1alpha1.Sandbox, pickCache *sync.Map) (*v1alpha1.Sandbox, error) {
+func pickFromRevisions(ctx context.Context, updated, old *[]*v1alpha1.Sandbox, pickCache *sync.Map) (*v1alpha1.Sandbox, error) {
+	sbx, err := pickFromCandidates(ctx, updated, pickCache)
+	if err != nil && len(*old) > 0 {
+		return pickFromCandidates(ctx, old, pickCache)
+	}
+	return sbx, err
+}
+
+// pickFromCandidates consumes the selected candidate from the supplied slice.
+func pickFromCandidates(ctx context.Context, remaining *[]*v1alpha1.Sandbox, pickCache *sync.Map) (*v1alpha1.Sandbox, error) {
 	log := klog.FromContext(ctx).V(logs.DebugLogLevel)
-	// Step 1: select from candidate
+	candidates := *remaining
 	if len(candidates) == 0 {
 		return nil, errors.New("no candidate")
 	}
 	start := rand.IntN(len(candidates)) // #nosec G404 -- non-security random for load distribution
-	i := start
-	for {
-		// Check if context is canceled
-		select {
-		case <-ctx.Done():
-			return nil, fmt.Errorf("context canceled while picking sandbox: %w", ctx.Err())
-		default:
+	for n := range candidates {
+		if err := ctx.Err(); err != nil {
+			return nil, fmt.Errorf("context canceled while picking sandbox: %w", err)
 		}
-
+		i := (start + n) % len(candidates)
 		obj := candidates[i]
 		key := getPickKey(obj)
-		if _, loaded := pickCache.LoadOrStore(key, struct{}{}); !loaded {
-			// The flow of the first-level lock introduced by pickCache is:
-			// Acquire pickCache -> Attempt second-level optimistic lock via k8s update api -> Release pickCache
-			// This ensures that for the same object, acquiring pickCache must happen after another request completes
-			// the expectation, and this check guarantees that the same object will not be selected
-			if !expectations.ResourceVersionExpectationSatisfied(obj) {
-				log.Info("expectation of picked candidate is out-of-date", "key", key)
-				pickCache.Delete(key)
-			} else {
-				log.Info("candidate picked", "sandbox", klog.KObj(obj))
-				return obj, nil
-			}
-		} else {
+		if _, loaded := pickCache.LoadOrStore(key, struct{}{}); loaded {
 			log.Info("candidate picked by another request", "key", key)
+			continue
 		}
-		i = (i + 1) % len(candidates)
-		if i == start {
-			break
+		// Recheck after acquiring the local pick: the previous holder can record
+		// a newer resourceVersion expectation before releasing its pick.
+		if !expectations.ResourceVersionExpectationSatisfied(obj) {
+			log.Info("expectation of picked candidate is out-of-date", "key", key)
+			pickCache.Delete(key)
+			continue
 		}
+		last := len(candidates) - 1
+		candidates[i] = candidates[last]
+		*remaining = candidates[:last]
+		log.Info("candidate picked", "sandbox", klog.KObj(obj))
+		return obj, nil
 	}
+	*remaining = nil
 	return nil, errors.New("all candidates are picked")
 }
 

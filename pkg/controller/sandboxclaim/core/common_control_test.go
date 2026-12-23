@@ -1198,9 +1198,7 @@ func TestCommonControl_EnsureClaimClaiming(t *testing.T) {
 	}
 }
 
-func TestCommonControl_EnsureClaimClaiming_ClaimedGreaterThanZero(t *testing.T) {
-	// This test covers the `if claimed > 0` branch in EnsureClaimClaiming,
-	// ensuring sandboxset.IncSandboxesClaimedTotal is invoked.
+func TestCommonControl_EnsureClaimClaiming_RecoversWarmLockConflict(t *testing.T) {
 	sbsName := "claimable-template"
 	sbsUID := types.UID("sbs-uid-claimable")
 	claimUID := types.UID("claim-uid-claimable")
@@ -1222,6 +1220,7 @@ func TestCommonControl_EnsureClaimClaiming_ClaimedGreaterThanZero(t *testing.T) 
 		ObjectMeta: metav1.ObjectMeta{
 			Name:              "available-sbx-1",
 			Namespace:         "default",
+			UID:               "warm-conflict-1",
 			CreationTimestamp: metav1.Now(),
 			OwnerReferences: []metav1.OwnerReference{
 				{
@@ -1267,16 +1266,35 @@ func TestCommonControl_EnsureClaimClaiming_ClaimedGreaterThanZero(t *testing.T) 
 		},
 	}
 
-	cache, fakeClient, err := cachetest.NewTestCache(t, claim, sandboxSet, availableSandbox)
-	require.NoError(t, err, "Failed to create cache")
+	second := availableSandbox.DeepCopy()
+	second.Name, second.UID = "available-sbx-2", "warm-conflict-2"
+	t.Cleanup(func() {
+		expectations.ResourceVersionExpectationDelete(availableSandbox)
+		expectations.ResourceVersionExpectationDelete(second)
+	})
+	pool, fakeClient, err := cachetest.NewTestCache(t, claim, sandboxSet, availableSandbox, second)
+	require.NoError(t, err)
 
-	ctx := context.Background()
-	fakeRecorder := record.NewFakeRecorder(100)
-	control := NewCommonControl(fakeClient, fakeRecorder, cache, nil)
-
+	start := metav1.Now()
+	claim.Spec.ClaimTimeout = &metav1.Duration{Duration: time.Minute}
+	var attempts []client.ObjectKey
+	poolWithConflict := cachetest.InterceptClient(pool, interceptor.Funcs{
+		Update: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.UpdateOption) error {
+			deadline, ok := ctx.Deadline()
+			assert.True(t, ok)
+			assert.True(t, deadline.Equal(start.Add(time.Minute)))
+			attempts = append(attempts, client.ObjectKeyFromObject(obj))
+			if len(attempts) == 1 {
+				return apierrors.NewConflict(agentsv1alpha1.Resource("sandboxes"), obj.GetName(), fmt.Errorf("simulated write conflict"))
+			}
+			return c.Update(ctx, obj, opts...)
+		},
+	})
+	ctx := t.Context()
+	control := NewCommonControl(fakeClient, record.NewFakeRecorder(100), poolWithConflict, nil)
 	newStatus := &agentsv1alpha1.SandboxClaimStatus{
-		Phase:           agentsv1alpha1.SandboxClaimPhaseClaiming,
-		ClaimedReplicas: 0,
+		Phase:          agentsv1alpha1.SandboxClaimPhaseClaiming,
+		ClaimStartTime: &start,
 	}
 
 	args := ClaimArgs{
@@ -1292,8 +1310,10 @@ func TestCommonControl_EnsureClaimClaiming_ClaimedGreaterThanZero(t *testing.T) 
 	assert.True(t, strategy.Immediate, "Expected RequeueImmediately when claimed > 0")
 	assert.Equal(t, int32(1), newStatus.ClaimedReplicas, "ClaimedReplicas should be 1")
 
+	require.Len(t, attempts, 2)
+	assert.NotEqual(t, attempts[0], attempts[1])
 	claimed := &agentsv1alpha1.Sandbox{}
-	require.NoError(t, fakeClient.Get(ctx, client.ObjectKeyFromObject(availableSandbox), claimed))
+	require.NoError(t, fakeClient.Get(ctx, attempts[1], claimed))
 	assert.Equal(t, agentsv1alpha1.ClaimMethodHotStart, claimed.Labels[agentsv1alpha1.LabelSandboxClaimMethod], "controller claim must overwrite user-supplied claim method")
 
 	var updated agentsv1alpha1.UpdatedMetadataInClaim

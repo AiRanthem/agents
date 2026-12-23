@@ -187,6 +187,7 @@ func (i *Infra) ClaimSandbox(ctx context.Context, request infra.ClaimSandboxOpti
 		metrics.Retries++
 		log.Info("try to claim sandbox", "retries", metrics.Retries)
 		claimed, tryMetrics, claimErr := claim.TryClaimSandbox(claimCtx, opts, &i.pickCache, i.Cache, i.claimLockChannel, i.createLimiter)
+		metrics.Retries += tryMetrics.Retries
 		metrics.Total += tryMetrics.Total
 		metrics.Wait += tryMetrics.Wait
 		metrics.PickAndLock += tryMetrics.PickAndLock

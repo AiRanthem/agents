@@ -1513,45 +1513,14 @@ func TestTryClaimSandbox_LockConflict(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// Build scheme
-			scheme := k8sruntime.NewScheme()
-			utilruntime.Must(clientgoscheme.AddToScheme(scheme))
-			utilruntime.Must(v1alpha1.AddToScheme(scheme))
-
-			// Build fake client with custom Update interceptor that returns the specified error for Sandbox updates.
-			// This simulates a conflict (or other error) during the lock step without affecting Create or Status updates.
-			updateErr := tt.updateError
-			builder := fake.NewClientBuilder().WithScheme(scheme)
-			for _, idx := range infracache.GetIndexFuncs() {
-				builder = builder.WithIndex(idx.Obj, idx.FieldName, idx.Extract)
-			}
-			builder = builder.WithStatusSubresource(
-				&v1alpha1.Sandbox{},
-				&v1alpha1.SandboxSet{},
-			)
-			builder = builder.WithInterceptorFuncs(interceptor.Funcs{
-				Update: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.UpdateOption) error {
-					if _, ok := obj.(*v1alpha1.Sandbox); ok {
-						return updateErr
-					}
-					return c.Update(ctx, obj, opts...)
+			testCache, fc, err := cachetest.NewTestCache(t)
+			require.NoError(t, err)
+			pool := cachetest.InterceptClient(testCache, interceptor.Funcs{
+				Update: func(context.Context, client.WithWatch, client.Object, ...client.UpdateOption) error {
+					return tt.updateError
 				},
 			})
-			fc := builder.Build()
-
-			// Build cache using MockManager
-			mgrBuilder, err := controllers.NewMockManagerBuilder(t)
-			require.NoError(t, err)
-			mgr := mgrBuilder.
-				WithScheme(scheme).
-				WithClient(fc).
-				WithWaitSimulation().
-				Build()
-			testCache, err := infracache.NewCache(mgr, false)
-			require.NoError(t, err)
-			mgr.SetWaitHooks(testCache.GetWaitHooks())
-
-			infraInst := newInfraWithCache(t, &cachetest.Cache{Cache: testCache}, fc)
+			infraInst := newInfraWithCache(t, pool, fc)
 
 			// Create a sandbox in available state
 			sbx := &v1alpha1.Sandbox{
@@ -1600,8 +1569,7 @@ func TestTryClaimSandbox_LockConflict(t *testing.T) {
 				return fc.Get(t.Context(), types.NamespacedName{Namespace: sbx.Namespace, Name: sbx.Name}, &got) == nil
 			}, 100*time.Millisecond, 5*time.Millisecond)
 
-			// Clean up expectation state for this sandbox before the test
-			expectations.ResourceVersionExpectationDelete(sbx)
+			t.Cleanup(func() { expectations.ResourceVersionExpectationDelete(sbx) })
 
 			// Prepare claim options
 			claimOpts, err := claim.ValidateAndInitClaimOptions(claim.Options{
@@ -1615,32 +1583,140 @@ func TestTryClaimSandbox_LockConflict(t *testing.T) {
 			_, claimMetrics, claimErr := claim.TryClaimSandbox(t.Context(), claimOpts, &infraInst.pickCache, infraInst.Cache, infraInst.claimLockChannel, infraInst.createLimiter)
 			assert.Empty(t, claimMetrics.ClaimResults, "a lock failure means no real bound claim")
 
-			// Verify error is returned
-			require.Error(t, claimErr)
-			assert.Contains(t, claimErr.Error(), tt.updateError.Error())
-			assert.ErrorIs(t, claimErr, tt.updateError)
-
-			// Verify error type (retriable or not)
+			require.ErrorIs(t, claimErr, tt.updateError)
+			assert.ErrorContains(t, claimErr, tt.updateError.Error())
 			var retryErr claim.RetriableError
-			if tt.expectRetriable {
-				assert.True(t, errors.As(claimErr, &retryErr), "error should be a claim.RetriableError")
-			} else {
-				assert.False(t, errors.As(claimErr, &retryErr), "error should not be a claim.RetriableError")
-			}
+			assert.Equal(t, tt.expectRetriable, errors.As(claimErr, &retryErr))
+			assert.Equal(t, !tt.verifyExpectation, expectations.ResourceVersionExpectationSatisfied(sbx))
+		})
+	}
+}
 
-			// Verify expectation state
-			if tt.verifyExpectation {
-				// After conflict error, expectation should be set (unsatisfied) for the sandbox's UID
-				assert.False(t, expectations.ResourceVersionExpectationSatisfied(sbx),
-					"expectation should be unsatisfied after conflict error")
-			} else {
-				// For non-conflict errors, no expectation should be set
-				assert.True(t, expectations.ResourceVersionExpectationSatisfied(sbx),
-					"expectation should not be set for non-conflict error")
-			}
+func TestInfraClaimSandboxRetriesAvailableSandboxImmediately(t *testing.T) {
+	const template = "warm-pool"
+	for _, tt := range []struct {
+		name              string
+		poolSize          int
+		conflicts         int
+		wantUpdates       int
+		otherNamespace    string
+		otherPool         string
+		cancelOnConflict  bool
+		missingSandboxSet bool
+		writeTimeout      bool
+	}{
+		{name: "claims another available sandbox", poolSize: 2, conflicts: 1, wantUpdates: 2},
+		{name: "picks and retries without waiting for the SandboxSet", poolSize: 2, conflicts: 1, wantUpdates: 2, missingSandboxSet: true},
+		{name: "keeps trying pickable sandboxes without backoff after repeated conflicts", poolSize: 6, conflicts: 5, wantUpdates: 6},
+		{name: "backs off after exhausting all available candidates", poolSize: 3, conflicts: 3, wantUpdates: 3},
+		{name: "backs off when there is no alternative", poolSize: 1, conflicts: 1, wantUpdates: 1},
+		{name: "does not retry an ambiguous lock write", poolSize: 2, wantUpdates: 1, writeTimeout: true},
+		{name: "backs off when only another namespace has an alternative", poolSize: 2, conflicts: 1, wantUpdates: 1, otherNamespace: "other"},
+		{name: "backs off when only another pool for the same template has an alternative", poolSize: 2, conflicts: 1, wantUpdates: 1, otherPool: "other-pool"},
+		{name: "retains the conflict when the request is canceled before selecting again", poolSize: 2, conflicts: 1, wantUpdates: 1, cancelOnConflict: true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				type sandboxUpdate struct {
+					name string
+					at   time.Time
+				}
+				var updates []sandboxUpdate
+				sandboxSet := sandboxSetForTest(template, "default")
+				claimCtx, cancel := context.WithCancel(t.Context())
+				defer cancel()
+				testCache, fc, err := cachetest.NewTestCache(t)
+				require.NoError(t, err)
+				// Use the embedded cache to exercise the actual SandboxSet wait path.
+				pool := cachetest.InterceptClient(testCache.Cache, interceptor.Funcs{
+					Update: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.UpdateOption) error {
+						updates = append(updates, sandboxUpdate{name: obj.GetName(), at: time.Now()})
+						if tt.writeTimeout {
+							return apierrors.NewTimeoutError("lock write outcome unknown", 0)
+						}
+						if len(updates) <= tt.conflicts {
+							if tt.cancelOnConflict {
+								cancel()
+							}
+							return apierrors.NewConflict(v1alpha1.Resource("sandboxes"), obj.GetName(), errors.New("modified"))
+						}
+						return c.Update(ctx, obj, opts...)
+					},
+				})
+				for n := range tt.poolSize {
+					createAvailableSandboxForFailureRecord(t, fc, template, func(sbx *v1alpha1.Sandbox) {
+						sbx.Name = fmt.Sprintf("warm-%d", n)
+						sbx.Labels[v1alpha1.LabelSandboxPool] = template
+						if n == 1 {
+							if tt.otherNamespace != "" {
+								sbx.Namespace = tt.otherNamespace
+							}
+							if tt.otherPool != "" {
+								sbx.Labels[v1alpha1.LabelSandboxPool] = tt.otherPool
+							}
+						}
+					})
+				}
+				// Keep cold creation possible so early fallback would be observable.
+				if !tt.missingSandboxSet {
+					require.NoError(t, fc.Create(t.Context(), sandboxSet))
+				}
+				if tt.otherNamespace != "" {
+					require.NoError(t, fc.Create(t.Context(), sandboxSetForTest(template, tt.otherNamespace)))
+				}
+				backend := newInfraWithCache(t, pool, fc)
 
-			// Clean up expectation state
-			expectations.ResourceVersionExpectationDelete(sbx)
+				opts := infra.ClaimSandboxOptions{
+					User:         "test-user",
+					Template:     template,
+					ClaimTimeout: 5 * CreateRetryInterval,
+					OpenKruise:   infra.OpenKruiseClaimOptions{CreateOnNoStock: ptr.To(true)},
+				}
+				if tt.wantUpdates == tt.conflicts {
+					opts.ClaimTimeout = CreateRetryInterval / 2
+				}
+				start := time.Now()
+				claimed, metrics, err := backend.ClaimSandbox(claimCtx, opts)
+
+				require.Len(t, updates, tt.wantUpdates)
+				seen := make(map[string]struct{}, len(updates))
+				for _, update := range updates {
+					assert.Equal(t, start, update.at, "a pickable candidate should be tried without waiting")
+					assert.NotContains(t, seen, update.name, "a candidate should only be tried once in the round")
+					seen[update.name] = struct{}{}
+				}
+				assert.Zero(t, len(backend.claimLockChannel))
+				if tt.writeTimeout {
+					require.ErrorContains(t, err, "lock write outcome unknown")
+					assert.Nil(t, claimed)
+					assert.Zero(t, metrics.Retries)
+					return
+				}
+				assert.Equal(t, len(updates)-1, metrics.Retries)
+				failureCount := 0
+				for _, failure := range metrics.PickSandboxFailures {
+					if strings.Contains(failure.Reason, "failed to lock sandbox") {
+						failureCount += failure.Count
+					}
+				}
+				assert.Equal(t, tt.conflicts, failureCount)
+				if tt.wantUpdates == tt.conflicts {
+					require.ErrorContains(t, err, "failed to lock sandbox")
+					if tt.cancelOnConflict {
+						assert.ErrorIs(t, err, context.Canceled)
+					} else {
+						assert.ErrorIs(t, err, context.DeadlineExceeded)
+						assert.Equal(t, opts.ClaimTimeout, time.Since(start), "the outer backoff should wait only after the candidate round is exhausted")
+					}
+					assert.Nil(t, claimed)
+					var sandboxes v1alpha1.SandboxList
+					require.NoError(t, fc.List(t.Context(), &sandboxes))
+					assert.Len(t, sandboxes.Items, tt.poolSize, "the immediate attempts must not fall back to creating a sandbox")
+					return
+				}
+				require.NoError(t, err)
+				assert.Equal(t, updates[len(updates)-1].name, claimed.GetName())
+			})
 		})
 	}
 }

@@ -74,6 +74,12 @@ type apiReaderOverrideCache struct {
 	infracache.Provider
 	apiReader client.Reader
 	client    client.Client
+	poolLists atomic.Int32
+}
+
+func (c *apiReaderOverrideCache) ListSandboxesInPool(ctx context.Context, opts infracache.ListSandboxesInPoolOptions) ([]*v1alpha1.Sandbox, error) {
+	c.poolLists.Add(1)
+	return c.Provider.ListSandboxesInPool(ctx, opts)
 }
 
 func (c *apiReaderOverrideCache) GetAPIReader() client.Reader {
@@ -103,6 +109,14 @@ func (i *claimTestInfra) Stop(ctx context.Context) {
 	if i.stop != nil {
 		i.stop(ctx)
 	}
+}
+
+func (i *claimTestInfra) pickFromPool(ctx context.Context, opts Options) (*Sandbox, LockType, error) {
+	objects, revision, err := listClaimPool(ctx, opts, i.Cache)
+	if err != nil {
+		return nil, "", err
+	}
+	return pickAnAvailableSandbox(ctx, opts, objects, revision, &i.pickCache, i.Cache)
 }
 
 func newClaimTestInfra(t *testing.T) (*claimTestInfra, client.Client) {
@@ -1284,7 +1298,7 @@ func TestPickAnAvailableSandbox_CandidateCompatibilityUsesCandidateSpec(t *testi
 		})
 		require.NoError(t, err)
 
-		sbx, lockType, err := pickAnAvailableSandbox(t.Context(), opts, &testInfra.pickCache, testInfra.Cache)
+		sbx, lockType, err := testInfra.pickFromPool(t.Context(), opts)
 		require.NoError(t, err)
 		require.Equal(t, LockTypeUpdate, lockType)
 		assert.Equal(t, "old-512mi", sbx.GetName())
@@ -1307,7 +1321,7 @@ func TestPickAnAvailableSandbox_CandidateCompatibilityUsesCandidateSpec(t *testi
 		})
 		require.NoError(t, err)
 
-		_, _, err = pickAnAvailableSandbox(t.Context(), opts, &testInfra.pickCache, testInfra.Cache)
+		_, _, err = testInfra.pickFromPool(t.Context(), opts)
 		require.Error(t, err)
 		assert.Contains(t, err.Error(), "downscale")
 		assert.Contains(t, err.Error(), "inplace resize")
@@ -1357,7 +1371,7 @@ func TestPickAnAvailableSandbox_CandidateCompatibilityUsesCandidateSpec(t *testi
 			},
 		})
 		require.NoError(t, err)
-		_, _, err = pickAnAvailableSandbox(t.Context(), opts, &testInfra.pickCache, testInfra.Cache)
+		_, _, err = testInfra.pickFromPool(t.Context(), opts)
 		require.ErrorContains(t, err, "required probes [Active Cron]")
 		var retriable RetriableError
 		require.ErrorAs(t, err, &retriable)
@@ -1380,7 +1394,7 @@ func TestPickAnAvailableSandbox_CandidateCompatibilityUsesCandidateSpec(t *testi
 		})
 		require.NoError(t, err)
 
-		sbx, lockType, err := pickAnAvailableSandbox(t.Context(), opts, &testInfra.pickCache, testInfra.Cache)
+		sbx, lockType, err := testInfra.pickFromPool(t.Context(), opts)
 		require.NoError(t, err)
 		assert.Equal(t, LockTypeUpdate, lockType)
 		assert.Equal(t, "old-with-probe", sbx.GetName())
@@ -1403,7 +1417,7 @@ func TestPickAnAvailableSandbox_CandidateCompatibilityUsesCandidateSpec(t *testi
 		})
 		require.NoError(t, err)
 
-		sbx, lockType, err := pickAnAvailableSandbox(t.Context(), opts, &testInfra.pickCache, testInfra.Cache)
+		sbx, lockType, err := testInfra.pickFromPool(t.Context(), opts)
 		require.NoError(t, err)
 		assert.Equal(t, LockTypeUpdate, lockType)
 		assert.Equal(t, "carried-probe-candidate", sbx.GetName())
@@ -1426,7 +1440,7 @@ func TestPickAnAvailableSandbox_CandidateCompatibilityUsesCandidateSpec(t *testi
 		})
 		require.NoError(t, err)
 
-		sbx, lockType, err := pickAnAvailableSandbox(t.Context(), opts, &testInfra.pickCache, testInfra.Cache)
+		sbx, lockType, err := testInfra.pickFromPool(t.Context(), opts)
 		require.NoError(t, err)
 		assert.Equal(t, LockTypeCreate, lockType)
 		assert.NotEqual(t, candidate.Name, sbx.GetName())
@@ -1450,7 +1464,7 @@ func TestPickAnAvailableSandbox_CandidateCompatibilityUsesCandidateSpec(t *testi
 		})
 		require.NoError(t, err)
 
-		sbx, lockType, err := pickAnAvailableSandbox(t.Context(), opts, &testInfra.pickCache, testInfra.Cache)
+		sbx, lockType, err := testInfra.pickFromPool(t.Context(), opts)
 		require.NoError(t, err)
 		assert.Equal(t, LockTypeUpdate, lockType)
 		assert.Equal(t, candidate.Name, sbx.GetName())
@@ -1478,7 +1492,7 @@ func TestPickAnAvailableSandbox_CandidateCompatibilityUsesCandidateSpec(t *testi
 		})
 		require.NoError(t, err)
 
-		_, _, err = pickAnAvailableSandbox(t.Context(), opts, &testInfra.pickCache, testInfra.Cache)
+		_, _, err = testInfra.pickFromPool(t.Context(), opts)
 		require.Error(t, err)
 		assert.NotContains(t, err.Error(), "inplace resize")
 		var retriable RetriableError
@@ -1522,6 +1536,7 @@ func TestPickAnAvailableSandbox_ProbeUpdates(t *testing.T) {
 		wantNoAvailable       bool
 		wantCanceled          bool
 		wantNodeGets          int
+		wantRetryCandidate    string
 		wantProbeUpdateReason string
 	}{
 		{name: "available virtual kubelet candidate is skipped", candidates: []v1alpha1.Sandbox{candidate("vk-available", "vk-node", "current", running)}, probeUpdatesEnabled: true, claimHasProbes: true, wantNoAvailable: true, wantNodeGets: 1},
@@ -1541,6 +1556,7 @@ func TestPickAnAvailableSandbox_ProbeUpdates(t *testing.T) {
 		{name: "virtual kubelet before real node does not consume candidate count", candidates: []v1alpha1.Sandbox{candidate("a-vk", "vk-node", "current", running), candidate("b-real", "real-node", "current", running)}, probeUpdatesEnabled: true, claimHasProbes: true, candidateCounts: 1, wantCandidate: "b-real", wantLock: LockTypeUpdate, wantNodeGets: 2},
 		{name: "available candidate precedes creating candidate", candidates: []v1alpha1.Sandbox{candidate("a-creating", "real-node", "current", pending), candidate("b-available", "real-node", "old", running)}, probeUpdatesEnabled: true, claimHasProbes: true, candidateCounts: 1, speculate: true, wantCandidate: "b-available", wantLock: LockTypeUpdate, wantNodeGets: 2},
 		{name: "current revision candidate keeps priority", candidates: []v1alpha1.Sandbox{candidate("a-old", "real-node", "old", running), candidate("b-current", "real-node", "current", running)}, probeUpdatesEnabled: true, claimHasProbes: true, candidateCounts: 2, wantCandidate: "b-current", wantLock: LockTypeUpdate, wantNodeGets: 2},
+		{name: "warm alternatives are screened only once after a conflict", candidates: []v1alpha1.Sandbox{candidate("a-first", "real-node", "current", running), candidate("b-alternative", "real-node", "current", running), candidate("c-alternative", "real-node", "old", running)}, probeUpdatesEnabled: true, claimHasProbes: true, candidateCounts: 1, wantCandidate: "a-first", wantLock: LockTypeUpdate, wantNodeGets: 1, wantRetryCandidate: "c-alternative"},
 	}
 
 	for _, tt := range tests {
@@ -1551,9 +1567,11 @@ func TestPickAnAvailableSandbox_ProbeUpdates(t *testing.T) {
 			apiReader, ok := fc.(client.WithWatch)
 			require.True(t, ok)
 			var nodeGetCount, apiReaderNodeGetCount atomic.Int32
+			var updatedNames []string
+			var nodeGetsAtUpdate []int32
 			ctx, cancel := context.WithCancel(t.Context())
 			t.Cleanup(cancel)
-			testInfra.Cache = &apiReaderOverrideCache{
+			poolCache := &apiReaderOverrideCache{
 				Provider: testInfra.Cache,
 				apiReader: interceptor.NewClient(apiReader, interceptor.Funcs{
 					Get: func(ctx context.Context, c client.WithWatch, key client.ObjectKey, obj client.Object, opts ...client.GetOption) error {
@@ -1581,8 +1599,19 @@ func TestPickAnAvailableSandbox_ProbeUpdates(t *testing.T) {
 						}
 						return c.Get(getCtx, key, obj, opts...)
 					},
+					Update: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.UpdateOption) error {
+						if tt.wantRetryCandidate != "" {
+							updatedNames = append(updatedNames, obj.GetName())
+							nodeGetsAtUpdate = append(nodeGetsAtUpdate, nodeGetCount.Load())
+							if obj.GetName() != tt.wantRetryCandidate {
+								return apierrors.NewConflict(v1alpha1.Resource("sandboxes"), obj.GetName(), errors.New("modified"))
+							}
+						}
+						return c.Update(ctx, obj, opts...)
+					},
 				}),
 			}
+			testInfra.Cache = poolCache
 
 			sbs := &v1alpha1.SandboxSet{
 				ObjectMeta: metav1.ObjectMeta{Name: template, Namespace: "default"},
@@ -1608,6 +1637,10 @@ func TestPickAnAvailableSandbox_ProbeUpdates(t *testing.T) {
 				}
 				if tt.poolHasProbe {
 					candidate.Spec.Probes = []v1alpha1.Probe{probe}
+				}
+				if tt.wantRetryCandidate != "" {
+					candidate.UID = types.UID(uuid.NewString())
+					t.Cleanup(func() { expectations.ResourceVersionExpectationDelete(candidate) })
 				}
 				CreateSandboxWithStatus(t, fc, candidate)
 			}
@@ -1647,7 +1680,19 @@ func TestPickAnAvailableSandbox_ProbeUpdates(t *testing.T) {
 			if tt.cancelOnNodeGet {
 				pickCtx = ctx
 			}
-			sbx, lockType, pickErr := pickAnAvailableSandbox(pickCtx, opts, &testInfra.pickCache, testInfra.Cache)
+			if tt.wantRetryCandidate != "" {
+				poolCache.poolLists.Store(0)
+				sbx, metrics, err := TryClaimSandbox(pickCtx, opts, &testInfra.pickCache, testInfra.Cache, make(chan struct{}, 1), nil)
+				require.NoError(t, err)
+				assert.Equal(t, tt.wantRetryCandidate, sbx.GetName())
+				assert.Equal(t, []string{tt.wantCandidate, "b-alternative", tt.wantRetryCandidate}, updatedNames)
+				assert.Equal(t, 2, metrics.Retries)
+				assert.Equal(t, int32(1), poolCache.poolLists.Load(), "warm retries must reuse the initial pool list")
+				assert.Equal(t, []int32{1, 3, 3}, nodeGetsAtUpdate, "screen alternatives only once, after the first conflict")
+				assert.Zero(t, apiReaderNodeGetCount.Load())
+				return
+			}
+			sbx, lockType, pickErr := testInfra.pickFromPool(pickCtx, opts)
 			assert.Equal(t, int32(tt.wantNodeGets), nodeGetCount.Load())
 			assert.Zero(t, apiReaderNodeGetCount.Load(), "node capability must be read through the cache client")
 			if tt.wantCanceled {
