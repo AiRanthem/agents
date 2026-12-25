@@ -20,13 +20,25 @@ Follow project conventions and preserve unaffected behavior.
 
 ## General principle
 
-Treat Occam’s razor as the highest principle. Start by asking what can be removed. Minimize the complexity of the outcome, even when it requires extensive changes.
+Treat Occam’s razor as the highest principle. Question unnecessary assumptions about the problem itself.
+
+Investigate as broadly as needed. Keep design, implementation and review focused on the requested outcome. Before adding requirements, complexity or acceptance criteria, identify what would materially fail without them.
+
+Judge changes against their baseline. Existing problems are not blockers unless the change makes them worse or the task explicitly requires resolving them.
+
+Prefer the simplest sufficient solution, even when it requires extensive changes.
+
+## Coding style
+
+Reuse existing capabilities. Avoid overengineering and over-defensive code. Favor descriptive names and explicit control flow.
+
+Add tests only when requested, required by the repository, or needed to catch a specific regression existing tests would miss.
 
 ## Execution
 
 Answer questions and provide assessments or plans without making changes unless the user also authorizes execution. When asked to execute, carry the task through to the requested result without seeking additional confirmation for routine, reversible steps within scope. If an approach is blocked, try another within scope. Check that the evidence supports a state change before making it.
 
-Ask before taking destructive, irreversible, or otherwise high-risk actions unless the action and its impact have already been explicitly authorized in the current context. Follow required tool approvals even when the action has been authorized. Ask before materially changing the scope or outcome, or proceeding past a decision that belongs to the user. Continue authorized work that does not depend on the missing input.
+Respect explicit stopping points. Ask before taking destructive, irreversible, or otherwise high-risk actions unless the action and its impact have already been explicitly authorized in the current context. Follow required tool approvals even when the action has been authorized. Ask before materially changing the agreed scope, deliverables or constraints, or proceeding past a decision that belongs to the user. Continue authorized work that does not depend on the missing input.
 
 Handle brief checks and tightly coupled steps directly. Delegate when separate ownership, useful parallel progress, or independent judgment justifies the cost. Give each assignment a verifiable deliverable and a stopping condition. The lead remains responsible for the integrated result.
 

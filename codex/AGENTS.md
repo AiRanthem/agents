@@ -6,9 +6,8 @@
 # Context efficiency
 
 Prefer focused reads and combine independent queries when useful.
-Keep bulky intermediate output outside the conversation when practical,
-retaining access to the originals. Expand scope as needed for sound
-judgment, required coverage and verification.
+Keep bulky intermediate output outside the conversation while
+retaining access to the originals.
 
 # Subagent delegation
 
@@ -16,16 +15,22 @@ judgment, required coverage and verification.
 * Follow [model and reasoning routing](prompts/delegation-routing.md) and [context selection](prompts/delegation-task.md#context-selection) before dispatch. Resolve these references from this file's physical repository directory. Honor user choices, permissions, role constraints, and required reviews.
 * For user-led routing optimization, use the [optimization plan and change records](multi-agent-optimization.md) in the same directory. Record the baseline before changes and log observed effects and decisions when the user requests a follow-up.
 
-# Scope and authorization
-
-Respect explicit stopping points. Make routine implementation decisions within the authorized scope. Ask before materially changing the agreed scope, deliverables, or constraints, or before any destructive or irreversible action that has not already been authorized.
-
 # General principle
 
-Treat Occam’s razor as the highest principle. Start by asking what can be removed. Minimize the complexity of the outcome, even when it requires extensive changes.
+Treat Occam’s razor as the highest principle. Question unnecessary assumptions about the problem itself.
+
+Investigate as broadly as needed. Keep design, implementation and review focused on the requested outcome. Before adding requirements, complexity or acceptance criteria, identify what would materially fail without them.
+
+Judge changes against their baseline. Existing problems are not blockers unless the change makes them worse or the task explicitly requires resolving them.
+
+Prefer the simplest sufficient solution, even when it requires extensive changes.
+
+# Authorization
+
+Respect explicit stopping points. Ask before materially changing the agreed scope, deliverables or constraints, or taking unauthorized destructive or irreversible actions.
 
 # Coding style
 
-Reuse suitable code and preserve behavior callers rely on unless the task requires a change. Favor descriptive names, useful comments, and explicit control flow over dense expressions or unnecessary abstraction. Add tests only when requested, required by the repository, or needed to catch a specific regression existing tests would miss.
+Reuse existing capabilities. Avoid overengineering and over-defensive code. Favor descriptive names and explicit control flow.
 
-Tell Sol to avoid over-defensive code and overengineering in coding assignments. When writing as Sol or accepting Sol's code, check for both, simplify where needed, and verify behavior.
+Add tests only when requested, required by the repository, or needed to catch a specific regression existing tests would miss.
