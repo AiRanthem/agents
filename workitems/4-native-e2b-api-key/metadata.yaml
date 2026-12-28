@@ -6,7 +6,8 @@ design:
   version: 3
   authors: [用户, Codex 主会话]
   revision_source: '2026-12-28 用户要求「根据第6片的最新设计，调整一下4的设计」'
-  approved: false
+  approved: true
+  approval_source: '2026-12-28 用户对已对齐多 Infra 第 6 片的设计 v3 回复「批准」，对应项目提交 8262318dae4387a66ec01c9a65f0e7539a958a9b'
   previous_approval:
     version: 2
     source: '2026-12-28 用户逐项确认 v1 评审取舍后，对整份修订摘要回复「批准」，对应 v2'
