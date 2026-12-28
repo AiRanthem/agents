@@ -7,13 +7,20 @@ design:
   authors: [用户, Codex 主会话]
   approved: true
   approval_source: '2026-12-22 用户对 Native E2B API Key 整份设计摘要回复「批准」，对应 v1'
-  review: not-performed
+  review:
+    version: 1
+    result: changes_required
+    reviewer: /root/design_v1
+    target: 8667bfac10f9930d632f5e634a9a5fdfce1da5cb
+    report: records/design-review-v1.md
 development:
   status: waiting-for-prerequisite
   prerequisite:
     project: sandbox-manager-multi-infra
     item: 11-infra-contract
-    scope: 相关多 Infra PR 合入后再开始源码开发，核对 Group 与实例授权接口
-    related_pr: https://github.com/openkruise/agents/pull/1452
-    checked_at: '2026-12-22'
-    related_pr_state: open
+    scope: 等待第 6 片认证与资源授权分离、命名空间查询及卷管理合入
+    checked_at: '2026-12-28'
+    upstream_master: 9c8aebf400d74a2ed2ffc126935f62e4450852aa
+    merged_prs:
+      - https://github.com/openkruise/agents/pull/1452
+      - https://github.com/openkruise/agents/pull/1491
