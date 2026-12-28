@@ -3,16 +3,16 @@ title: Native E2B API Key 与 Team 资源共享
 repository: agents
 status: blocked
 design:
-  version: 1
+  version: 2
   authors: [用户, Codex 主会话]
   approved: true
-  approval_source: '2026-12-22 用户对 Native E2B API Key 整份设计摘要回复「批准」，对应 v1'
+  approval_source: '2026-12-28 用户逐项确认 v1 评审取舍后，对整份修订摘要回复「批准」，对应 v2'
   review:
-    version: 1
-    result: changes_required
+    version: 2
+    result: pass
     reviewer: /root/design_v1
-    target: 8667bfac10f9930d632f5e634a9a5fdfce1da5cb
-    report: records/design-review-v1.md
+    target: 与评审报告同一提交的 requirement.md、spec.md v2 和 decision.md
+    report: records/design-review-v2.md
 development:
   status: waiting-for-prerequisite
   prerequisite:
