@@ -3,24 +3,28 @@ title: Native E2B API Key 与 Team 资源共享
 repository: agents
 status: blocked
 design:
-  version: 2
+  version: 3
   authors: [用户, Codex 主会话]
-  approved: true
-  approval_source: '2026-12-28 用户逐项确认 v1 评审取舍后，对整份修订摘要回复「批准」，对应 v2'
-  review:
+  revision_source: '2026-12-28 用户要求「根据第6片的最新设计，调整一下4的设计」'
+  approved: false
+  previous_approval:
     version: 2
+    source: '2026-12-28 用户逐项确认 v1 评审取舍后，对整份修订摘要回复「批准」，对应 v2'
+  review:
+    version: 3
     result: pass
     reviewer: /root/design_v1
-    target: 与评审报告同一提交的 requirement.md、spec.md v2 和 decision.md
-    report: records/design-review-v2.md
+    target: 与评审报告同一提交的 requirement.md、spec.md v3 和 decision.md
+    report: records/design-review-v3.md
 development:
   status: waiting-for-prerequisite
   prerequisite:
     project: sandbox-manager-multi-infra
     item: 11-infra-contract
-    scope: 等待第 6 片认证与资源授权分离、命名空间查询及卷管理合入
+    design_commit: 8255bbfdcf6485257759615fed1cb12360d25ae9
+    scope: 等待第 6 片认证与资源授权分离、Infra 查询归属过滤、命名空间查询及卷管理合入
     checked_at: '2026-12-28'
-    upstream_master: 9c8aebf400d74a2ed2ffc126935f62e4450852aa
+    upstream_master: f52eaad06b7568d1dc421a3d2ac20750081a1588
     merged_prs:
       - https://github.com/openkruise/agents/pull/1452
       - https://github.com/openkruise/agents/pull/1491

@@ -1,5 +1,5 @@
 ---
-design_version: 2
+design_version: 3
 ---
 
 # Native E2B API Key 设计
@@ -54,13 +54,17 @@ Native 模式下，Admin 的 `X-Team-ID` 必须指向当前可信 Infra 中实�
 
 ### 分层与授权
 
-- **API** 负责认证、Team 解析、开关和协议错误映射。传递真实调用者身份和中立的 `OwnerSelector`，两者用途独立。
-- **Manager** 固定可信 Infra 和授权范围，在实际资源上核验归属和状态，向 API 提供已授权的视图。生命周期操作使用同一已授权实例。路由只可提示缓存同步。流量令牌签发前后均在原范围复核原实例，不能跨调用者、范围或 Sandbox 复用签发结果。
-- **Infra** 按传入的范围查询、过滤、选择和操作资源，保留原实例保护。OpenKruise 使用 Kubernetes Namespace、已有 owner 和资源索引。Infra 不读取 API Key 存储、认证头或 Native 开关。
+- **API** 负责认证、Team 解析、开关和协议错误映射。`CheckApiKey` 只认证，不预查 Sandbox 或卷。API 将真实调用者身份和根据上表确定的中立 `OwnerSelector` 分开传递。
+- **Manager** 固定可信 Infra 和授权范围，核验操作所需状态，向 API 提供已授权的视图。生命周期操作使用同一已授权实例。Manager 不重复比对查询结果的 owner，也不用调用者 ID 限制按 Namespace 共享的查询。
+- **Infra** 按传入的范围过滤实际资源，保留原实例保护。OpenKruise 使用 Kubernetes Namespace、已有 owner 和资源索引。Infra 不读取 API Key 存储、认证头或 Native 开关。
 
-`OwnerSelector` 是包含 `namespace` 和 `user` 的值类型。Namespace 在可信 Infra 内按名称匹配。`ByUser(namespace, user)` 要求非空 user 并精确匹配 owner，namespace 非空时还须匹配 Namespace。空 namespace 只用于既有跨 Namespace 查找本人资源的场景。`ByNamespace(namespace)` 要求非空 Namespace 并精确匹配，创建者不限。零值和无效范围不授权，不提供全局共享选择器。
+`OwnerSelector` 将第 6 片用于归属过滤的 `Namespace` 和 `User` 合为一个值。Sandbox 单查 `GetSandbox` 和列表 `SelectSandboxes` 使用同一种选择器。`ByUser(namespace, user)` 要求非空 user 并精确匹配 owner，namespace 非空时还须匹配 Namespace。空 namespace 只用于既有跨 Namespace 查找本人资源的场景。只有显式使用 `ByNamespace(namespace)` 才按非空 Namespace 共享，创建者不限。零值、缺失 user 的 `ByUser` 和其他无效范围均不授权。
+
+单查时，Infra 按 SandboxID 定位实例，保留身份冲突检查，按需刷新后对最终观测应用选择器。范围不符返回 `ErrSandboxNotFound`。OpenKruise 缓存未命中时，只有符合选择器且有 owner 的已交付用户实例路由可提示等待同步。同一 Namespace 内其他 Key 的路由在 Native 下也可提示等待。路由只提供同步和版本线索，不能授予访问权。
 
 列表先限定可见资源，再分页。Native 模式下，按 ID 操作也执行同一授权规则。未授权时沿用对应资源的隐藏语义，例如 Sandbox 查询返回 404，删除返回 204 且不执行删除、撤路由或释放配额。列表不返回访问凭据。
+
+流量令牌首查复用上述单查。签发前后，Infra 在原范围内复核同一实例，调用 Manager 的只读回调 `Validate`。回调用原选择器校验新观测的归属，并复核状态和令牌策略。任一次复核失败都不交付令牌。只有可信 Infra、实际调用者、选择器和 SandboxID 都相同的并发请求才可合并签发。
 
 ### 共享资源与创建者
 
@@ -70,7 +74,9 @@ Native 模式下，Admin 的 `X-Team-ID` 必须指向当前可信 Infra 中实�
 | 用户快照 | 同一 Namespace 内可列出、克隆和删除，源 Sandbox 消失后仍按快照自身归属处理。内部休眠及模板构建 Checkpoint 不进入用户快照范围 |
 | 卷 | 共享同一 Namespace 内已绑定且有 owner 标记的 PVC 对应的卷。可列出、查询、按名挂载和删除。对已存在的同名受管卷沿用幂等语义，返回原卷且不改写 owner。未绑定或无 owner 的 PVC 不纳入共享 |
 
-独立卷 API 仍受原开关控制。E2B 卷 API 和创建、克隆时的 `volumeMounts` 按名解析均以 PVC 所在 Namespace 为范围。卷 ID 沿用 PV 名。两种模式均保留直接指定 CSI 挂载、请求合并和快照继承规则，不对最终挂载的 PV 新增 API Key 或 Team 鉴权。
+独立卷 API 仍受原开关控制。创建卷沿用第 6 片的 `CreateVolume`，容量按 `ByteSize` 传递，StorageClass 由 OpenKruise 在创建时解析。同名卷的幂等判断在该路径内使用授权范围，新卷仍写入实际创建者。
+
+E2B 卷 API 和创建、克隆时的 `volumeMounts` 按名解析均以 PVC 所在 Namespace 为范围。卷 ID 沿用 PV 名。两种模式均保留直接指定 CSI 挂载、请求合并和快照继承规则，不对最终挂载的 PV 新增 API Key 或 Team 鉴权。
 
 因此，即使源 Sandbox 已删除，克隆历史快照仍可能重新挂载其他 Namespace 中 PVC 绑定的 PV。能连接 Sandbox 的成员也能访问该实例已经挂载且运行环境允许访问的数据。
 
