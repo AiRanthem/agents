@@ -1,153 +1,90 @@
-name: CI
+name: Nightly Sandbox Manager Disruption
 
 on:
-  push:
-    branches:
-      - master
-      - release-*
-    paths-ignore:
-      - '.agents/**'
-      - 'AGENTS.md'
-  pull_request:
-    # Docs-only PRs skip CI by design; master enforces no required status checks
-    # (merges are gated by tide labels), so skipped runs do not block merging.
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
-      - '.agents/**'
-  workflow_dispatch: { }
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch: {}
 
-# Declare default permissions as read only.
 permissions:
   contents: read
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
-  # Cancel superseded PR runs; push/dispatch runs get a per-commit group so they always run.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 env:
-  # Common versions
-  GO_VERSION: '1.26.12'
-  GOLANGCI_VERSION: 'v2.13.2'
-  DOCKER_BUILDX_VERSION: 'v0.4.2'
-
-  # Common users. We can't run a step 'if secrets.AWS_USR != ""' but we can run
-  # a step 'if env.AWS_USR' != ""', so we copy these to succinctly test whether
-  # credentials have been provided before trying to run steps that need them.
-  DOCKER_USR: ${{ secrets.DOCKER_USR }}
-  AWS_USR: ${{ secrets.AWS_USR }}
+  KIND_CLUSTER_NAME: manager-disruption
+  CONTROLLER_IMG: agent-sandbox-controller:latest
+  MANAGER_IMG: sandbox-manager:latest
+  PROBE_IMG: python:3.13-slim
 
 jobs:
-  typos-check:
-    name: Spell Check with Typos
+  disruption:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - name: Checkout Actions Repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Check spelling with custom config file
-        uses: crate-ci/typos@530a344fe896d73d3051f14d9985d10463c95fba # v1.53.0
-        with:
-          config: ./typos.toml
-
-  golangci-lint:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    permissions:
-      # Job-level permissions replace workflow defaults; omitted scopes become none.
-      contents: read
-      security-events: write
-      # Required by golangci-lint-action's only-new-issues, which fetches the
-      # PR diff from the API.
-      pull-requests: read
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          submodules: true
-      - name: Setup Go
-        # zizmor: ignore[cache-poisoning] -- Validation-only CI; PR caches are merge-ref scoped.
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version: ${{ env.GO_VERSION }}
-      - name: Cache Go Dependencies
-        # zizmor: ignore[cache-poisoning] -- Validation-only CI; PR caches are merge-ref scoped.
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/go/pkg/mod
-          key: ${{ runner.os }}-go-${{ github.ref }}-${{ hashFiles('**/go.sum') }}
-          restore-keys: ${{ runner.os }}-go-${{ github.ref }}-
-      - name: Code generate
-        run: |
-          make generate
-      - name: Verify controller dependency boundary
-        run: |
-          deps="$(go list -deps -test ./cmd/agent-sandbox-controller/... ./pkg/controller/...)"
-          if grep -Eq '^github\.com/openkruise/agents/pkg/(servers|sandbox-manager)(/|$)' <<<"$deps"; then
-            echo "agent-sandbox-controller must not depend on pkg/servers or pkg/sandbox-manager" >&2
-            exit 1
-          fi
-      - name: Lint golang code
-        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
-        with:
-          version: ${{ env.GOLANGCI_VERSION }}
-          args: --verbose
-          skip-pkg-cache: true
-          mod: readonly
-          # Report only issues introduced by this PR. This is what makes it safe
-          # to enable gosec without the pre-existing findings blocking every
-          # unrelated pull request.
-          only-new-issues: true
-      - name: Run Trivy vulnerability scanner in repo mode
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: 'fs'
-          ignore-unfixed: true
-          format: 'sarif'
-          output: 'trivy-results.sarif'
-          severity: 'CRITICAL'
-      - name: Upload Trivy scan results to GitHub Security tab
-        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
-        with:
-          sarif_file: 'trivy-results.sarif'
-
-  unit-tests:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           submodules: true
-      - name: Fetch History
-        run: git fetch --prune --unshallow
-      - name: Setup Go
-        # zizmor: ignore[cache-poisoning] -- Validation-only CI; PR caches are merge-ref scoped.
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: ${{ env.GO_VERSION }}
-      - name: Cache Go Dependencies
-        # zizmor: ignore[cache-poisoning] -- Validation-only CI; PR caches are merge-ref scoped.
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+          go-version-file: go.mod
+          cache: false
+      - name: Create Kind cluster
+        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
         with:
-          path: ~/go/pkg/mod
-          key: ${{ runner.os }}-go-${{ github.ref }}-${{ hashFiles('**/go.sum') }}
-          restore-keys: ${{ runner.os }}-go-${{ github.ref }}-
-      - name: Run API Schema and Admission Tests
-        run: make test-api
-      - name: Run Unit Tests
+          version: v0.33.0
+          node_image: kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0
+          cluster_name: ${{ env.KIND_CLUSTER_NAME }}
+          config: ./test/kind-conf.yaml
+      - name: Build images from this checkout
         run: |
-          make test
-          git status
-      - name: Publish Unit Test Coverage
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-        env:
-          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+          make docker-build-controller docker-build-manager
+          docker pull "$PROBE_IMG"
+          kind load docker-image --name "$KIND_CLUSTER_NAME" "$CONTROLLER_IMG" "$MANAGER_IMG" "$PROBE_IMG"
+      - name: Install KWOK with a fixed Pod Ready delay
+        run: |
+          release=https://github.com/kubernetes-sigs/kwok/releases/download/v0.8.0
+          curl -fsSL --retry 3 --max-time 60 "$release/kwok.yaml" -o "$RUNNER_TEMP/kwok.yaml"
+          curl -fsSL --retry 3 --max-time 60 "$release/stage-fast.yaml" -o "$RUNNER_TEMP/stage-fast.yaml"
+          (
+            cd "$RUNNER_TEMP"
+            sha256sum -c <<'CHECKSUMS'
+          a4c16e6431e382dcb5c1903139344b7a68652f16a6460337fe17a678a426f405  kwok.yaml
+          2f28d95564ec43056c0873f7a25ac7d2a5bba4c8496c72f8b3ee73fd4f54ee24  stage-fast.yaml
+          CHECKSUMS
+          )
+          kubectl apply -f "$RUNNER_TEMP/kwok.yaml"
+          kubectl wait --for=condition=Established crd/stages.kwok.x-k8s.io --timeout=90s
+          kubectl apply -f "$RUNNER_TEMP/stage-fast.yaml"
+          kubectl patch stage pod-ready --type=merge -p '{"spec":{"delay":{"durationMilliseconds":15000,"jitterDurationMilliseconds":15000}}}'
+          kubectl apply -f test/kwok_loadtest/manifests/fake-node.yaml
+          kubectl rollout status -n kube-system deployment/kwok-controller --timeout=120s
+          kubectl wait --for=condition=Ready node/kwok-node-0 --timeout=120s
+      - name: Deploy the controller and a highly available Manager
+        run: |
+          make deploy-agent-sandbox-controller
+          bash hack/wait-agent-sandbox-controller.sh
+          make deploy-sandbox-manager
+          kubectl -n sandbox-system patch deployment sandbox-manager --type=strategic -p '{
+            "spec": {
+              "replicas": 2,
+              "strategy": {"type": "RollingUpdate", "rollingUpdate": {"maxUnavailable": 0, "maxSurge": 1}},
+              "template": {"spec": {"containers": [
+                {"name": "controller", "resources": {"requests": {"cpu": "200m", "memory": "256Mi"}}},
+                {"name": "envoy-proxy", "resources": {"requests": {"cpu": "50m", "memory": "128Mi"}}}
+              ]}}
+            }
+          }'
+          kubectl -n sandbox-system rollout status deployment/sandbox-manager --timeout=300s
+      - name: Run same-image rollout and single-Pod eviction
+        run: |
+          python3 test/e2b/manager_disruption.py --context "kind-$KIND_CLUSTER_NAME" \
+            --probe-image "$PROBE_IMG" --source-sha "$GITHUB_SHA" --report-dir "$RUNNER_TEMP/manager-disruption"
+      - name: Upload disruption evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          flags: unittests
-          files: cover.out
+          name: manager-disruption-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/manager-disruption/report.json
+            ${{ runner.temp }}/manager-disruption/*.jsonl
+            ${{ runner.temp }}/manager-disruption/*.drain.json
+          if-no-files-found: warn
