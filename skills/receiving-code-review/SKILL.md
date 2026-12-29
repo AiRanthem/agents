@@ -21,4 +21,4 @@ Report full or partial acceptance, rejection or an unresolved decision for each 
 
 If nothing needs fixing, report that and skip implementation. For evaluation alone, finish the assessment before identifying any edit authorization still needed. For authorized fixes, [apply the corrections](references/corrections.md). Return dispositions, current target identity including dirty content, actual changes and checks, remaining uncertainty and evidence for independent re-review. Fixes alone do not establish acceptance.
 
-External replies and resolving threads each require explicit authorization. Follow the [thread rules](../maintain-prs/references/reply.md) for those actions.
+Use the calling task’s authorization for external replies. [PR maintenance](../maintain-prs/SKILL.md) includes replies to human review comments. Assessment alone does not. Resolve threads only on explicit request. Follow the [thread rules](../maintain-prs/references/reply.md) for those actions.
