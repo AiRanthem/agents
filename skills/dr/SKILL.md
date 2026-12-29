@@ -1,5 +1,5 @@
 ---
-name: diff-reading-order
+name: dr
 description: 为指定 diff 生成基于依赖的阅读顺序。用于询问从哪个文件看起或 review order。
 ---
 
