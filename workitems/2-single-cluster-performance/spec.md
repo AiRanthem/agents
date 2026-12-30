@@ -1,6 +1,6 @@
 ---
 design_version: 1
-design_status: review-pending
+design_status: implementable
 ---
 
 # 单集群 200 万对象下的 Controller 和 Manager 性能设计
