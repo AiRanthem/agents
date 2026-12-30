@@ -1,20 +1,22 @@
 # Implementation review
 
-Use this implementation path as the sole workflow for the lead and all delegated aspects. An unsafe design cannot excuse unsafe code. For a managed item also read [project review](implementation-project.md).
+All reviewers use this workflow. An unsafe design cannot excuse unsafe code. For a managed item also read [project review](implementation-project.md).
 
 ## Start each review from original evidence
 
+Before reading project history or memory, select the original requirements, decisions, source and verification evidence. Exclude prior review reports, judgments and coverage claims about this target from every reviewer's inputs, including conversation history.
+
 Review the entire change against its base initially, when required by the user or repository, or when the impact of a revision cannot be bounded.
 
-After a local fix, the task owner may retain independent coverage explicitly established for unaffected behavior while its evidence and assumptions hold. Give a clean reviewer the previous and current snapshots, integration base, contract, relevant scenarios and raw evidence. Exclude prior judgments, reports and coverage claims from reviewer inputs, including conversation, project history and memory. If exposed, use a clean qualified reviewer or report the independence gap.
+After a local fix, the task owner may retain independent coverage explicitly established for unaffected behavior while its evidence and assumptions hold. Use the previous and current snapshots, integration base, contract, relevant scenarios and raw evidence for reassessment.
 
 Independently compare the snapshots. Review the delta, affected interactions, unresolved scenarios and gaps across all dimensions below. Expand for invalidated assumptions or concrete new evidence. Judge only the scope actually covered. An unchanged target needs no repeat review absent new evidence, a coverage gap or an explicit requirement.
 
 ## Resolve review mode
 
-Honor an explicit choice throughout review and re-review. Otherwise choose without asking. Use `single-agent` for focused changes. Choose `multi-agent` when independent specialists can materially improve coverage of distinct risks and the required assignments can run. Pass the resolved mode to delegates. A lead without a supplied mode uses the same judgment. Facet reviewers stay within scope.
+Honor an explicit choice throughout review and re-review. Otherwise choose without asking. Use `single-agent` for focused changes. Choose `multi-agent` when independent specialists can materially improve coverage of distinct risks and the required assignments can run. Pass the resolved mode to delegates. Specialists stay within scope.
 
-In `multi-agent`, read [additional review requirements](multi-agent.md) before planning and dispatch. In `single-agent`, the lead assesses alone. In either mode preserve actual permissions, independence and all lead responsibilities.
+In `single-agent`, one independent reviewer assesses the change alone. In `multi-agent`, read [additional review requirements](multi-agent.md) before planning and dispatch. Preserve permissions and independence in both modes.
 
 ## Keep source review read-only
 
@@ -30,9 +32,11 @@ Inspect central code, changed tests, callers and surrounding behavior. Privately
 
 ## Require independence and mode-specific coverage
 
-A qualified, independent lead must personally assess every dimension, inspect primary code and judge test oracles and omissions. No report or evidence collector replaces that work. All required reviewers must be separate from implementation and fixes. If the current session implemented or fixed this target, obtain an independent reviewer in the resolved mode. A fresh read-only agent or separate session qualifies with original inputs and no author deliberations, even in the same model family. A design author can independently review others' code in a fresh session but cannot second their own architecture. Disclose this when relevant.
+The main agent owns the full assessment and verdict in either mode whenever qualified and independent. Anyone who implemented or fixed the target or saw prior review judgments about it must recuse. Delegate the full assessment only if the main agent is ineligible. In that case, use a clean, qualified reviewer in the resolved mode or report the independence gap.
 
-Honor user choices, qualifications, routing constraints and stricter repository gates. Keep a qualified lead unless a real capability gap requires escalation. For routine work apply ordinary mode gates. Focus verification on named uncertainties. For high-risk public or stored contracts, concurrency, lifecycle, security, compatibility and release boundaries require a qualified lead and explicit boundary and test-oracle assessment. Respect any fixed model and mode.
+The reviewer responsible for the verdict must personally assess every dimension, inspect primary code and judge test oracles and omissions. A fresh read-only agent or separate session qualifies with original inputs and no author deliberations, even in the same model family. A design author can independently review others' code in a fresh session but cannot second their own architecture. Disclose this when relevant.
+
+Honor user choices, required qualifications, routing constraints, fixed models and modes, and stricter repository gates. Focus verification on named uncertainties. Explicitly assess boundaries and test oracles for high-risk public or stored contracts, concurrency, lifecycle, security, compatibility and releases.
 
 Permitted evidence collectors may map callers, trace a counterexample or run checks. Give them bounded inputs, scope, evidence and stopping conditions. Do not duplicate broad reviews, assume pricing or separate quotas, or infer permission to export data.
 
@@ -61,6 +65,6 @@ Apply the [common standard](assessment.md). Reproduce material issues or trace a
 
 ## Report acceptance and stop
 
-Lead with introduced findings and clickable locations when available. State explicitly when none were found. Report **Pass**, **Changes required** or **Unable to conclude** with reasons. Missing resolved mode, essential contract, qualified reviewer, stable target, actual required assignments, coverage (including high-risk, quality, lead and test-oracle coverage) or essential verification prevents Pass.
+Lead with introduced findings and clickable locations when available. State explicitly when none were found. Report **Pass**, **Changes required** or **Unable to conclude** with reasons. Missing resolved mode, essential contract, qualified reviewer, stable target, actual required assignments, coverage (including full assessment, high-risk boundaries, quality and test oracles) or essential verification prevents Pass.
 
 Identify the target and base, mode, independent reviewers and actual coverage. Support the verdict with decisive code paths, test strengths and gaps, checks run or reused and their validity. Explain unresolved risk, disagreements and any departures from the requested review. Separate baseline warnings.
