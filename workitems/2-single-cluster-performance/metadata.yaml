@@ -2,3 +2,9 @@ id: 2-single-cluster-performance
 title: 单集群 200 万对象下的 OKA Controller 和 Manager 性能优化
 status: designing
 repository: agents
+design:
+  version: 1
+  authors: [Codex 主会话]
+  approved: true
+  approval_source: '2026-12-30 用户对工作项 2 的完整设计摘要回复「批准，按这个范围记录设计」'
+  review: not-performed
