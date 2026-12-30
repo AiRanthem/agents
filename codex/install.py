@@ -5,12 +5,38 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import tomllib
 
 import skill_entries
 
 DIRECTORY = Path(__file__).resolve().parent
+
+
+def merge_context_config(content, config):
+    settings = tomllib.loads((DIRECTORY / 'context.toml').read_text(encoding='utf-8'))
+    additions = []
+    for key, value in settings.items():
+        if key not in config:
+            additions.append(f'{key} = {value:_}\n')
+            continue
+        if type(config[key]) is int and config[key] == value:
+            continue
+        assignment = (
+            rf'''(?m)^[ \t]*(?:{key}|'{key}'|"[^"\r\n]*")[ \t]*='''
+            r'[ \t]*(?P<value>[+-]?[0-9][0-9A-Fa-f_xob]*)(?=[ \t]*(?:#|\r?$))'
+        )
+        for match in re.finditer(assignment, content):
+            start, end = match.span('value')
+            candidate = content[:start] + f'{value:_}' + content[end:]
+            # A similar line in a table or multiline string leaves the root value unchanged.
+            if tomllib.loads(candidate).get(key) == value:
+                content = candidate
+                break
+        else:
+            raise ValueError(f'config.toml: expected an integer assignment for {key}')
+    return ''.join(additions) + content
 
 
 def installation(home):
@@ -39,14 +65,13 @@ def installation(home):
     json.loads(hooks)
     files = {codex / 'hooks.json': hooks}
 
-    # A cloud image may seed provider/model settings before the kit is installed.
-    # Preserve those bytes; only append sections absent from that configuration.
     config_path = codex / 'config.toml'
-    content = config_path.read_text() if config_path.exists() else ''
+    original_config = config_path.read_bytes() if config_path.exists() else b''
+    content = original_config.decode('utf-8')
     config = tomllib.loads(content)
     if 'agents' in config or 'config' in config.get('skills', {}):
         raise ValueError(f'{config_path}: agents or skills.config already configured; use an Agent to integrate the kit')
-    lines = [content, '', '[agents]', 'max_concurrent_threads_per_session = 20']
+    lines = [merge_context_config(content, config), '', '[agents]', 'max_concurrent_threads_per_session = 20']
     for entry in skills:
         for setting in entry['config']:
             lines.extend(['', '[[skills.config]]',
@@ -69,7 +94,7 @@ def installation(home):
     for source in links.values():
         if not source.exists():
             raise ValueError(f'missing installation source: {source}')
-    return links, files, content
+    return links, files, original_config
 
 
 def install(home):
@@ -84,10 +109,9 @@ def install(home):
         target.parent.mkdir(parents=True, exist_ok=True)
         if target == config_path and target.exists():
             # Bootstrap runs in one initialization process, before the Agent starts.
-            if target.read_text() != original_config:
+            if target.read_bytes() != original_config:
                 raise ValueError(f'{target} changed during initialization')
-            with target.open('ab') as output:
-                output.write(content[len(original_config.encode('utf-8')):])
+            target.write_bytes(content)
         else:
             with target.open('xb') as output:
                 output.write(content)

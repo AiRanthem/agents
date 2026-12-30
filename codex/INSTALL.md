@@ -10,9 +10,9 @@
 python3 /absolute/path/to/dev-kit/codex/install.py
 ```
 
-脚本以自身真实路径定位仓库，安装全局指令、会话启动 hook、全部共享及原生 skill 链接和 hooks 定义，并生成线程上限与重复技能来源禁用配置。仓库必须在后续 Agent 运行期间保留原路径。
+脚本以自身真实路径定位仓库，安装全局指令、会话启动 hook、全部共享及原生 skill 链接和 hooks 定义，并写入上下文窗口与压缩、线程上限和重复技能来源禁用配置。仓库必须在后续 Agent 运行期间保留原路径。
 
-默认安装到当前用户的 `~/.codex` 与 `~/.agents/skills`；`--home <directory>` 可指定初始化目标用户目录。若设置了 `CODEX_HOME`，必须与目标目录的 `.codex` 一致。基础镜像可以预置其他模型、provider、MCP 等配置：脚本保留已有 `config.toml` 字节与权限，追加本 kit 的配置；已有 `[agents]` 或 `skills.config` 时停止，交由 Agent 整合。保留认证文件、`.system` 和无关 skills。
+默认安装到当前用户的 `~/.codex` 与 `~/.agents/skills`；`--home <directory>` 可指定初始化目标用户目录。若设置了 `CODEX_HOME`，必须与目标目录的 `.codex` 一致。基础镜像可以预置其他模型、provider、MCP 等配置。脚本合并下文的上下文配置，保留 `config.toml` 的无关内容及文件权限。已有 `[agents]` 或 `skills.config` 时停止，交由 Agent 整合。保留认证文件、`.system` 和无关 skills。
 
 脚本先检查全部目标。任何待安装目标已存在、非空 `AGENTS.override.md`、无效配置或安装父目录软链接都会使它以非零状态退出，不覆盖已有内容。此入口只用于首次初始化；已有 kit 的升级继续使用 Agent 和下文契约。文件系统故障可能留下部分安装，初始化任务应失败并重建临时环境。
 
@@ -47,12 +47,18 @@ codex debug prompt-input
 5. 确保 `~/.codex/hooks/` 存在，将 `session-start.py` 安装为本目录对应入口的绝对软链接。普通文件逐字匹配本仓库当前或已知安装版本时可替换。目标包含本地改动或归属不明时先展示差异并取得用户决定。提示词通过入口脚本的真实路径读取。
 6. 读取 `~/.codex/hooks.json` 和本目录的 `hooks.json`，按事件合并 `hooks` 数组。以 `(event, matcher, statusMessage)` 识别仓库 handler：两个 `SessionStart` handler 为 `compact` / `Reloading Agent instructions` 和 `^(startup|resume|clear|fork|compact)$` / `Loading main-agent delegation`。原位更新已存在的 handler；不存在时追加到相同 matcher 的组，无此组则在事件数组末尾追加。保留其他顶层字段、事件、matcher 和同组无关 handler，不重排原有条目，以保留其索引对应的信任状态。验证完整候选 JSON 后再替换目标文件。
 7. 按[共享技能安装](../skills/INSTALL.md)同步用户级共享链接，再按下文“专属技能与发现配置”安装本目录的宿主技能。保留 `.system`、外部同名链接和本地定制。需要替换归属不明的内容时，先展示差异并取得用户决定，继续处理其他条目。
-8. 使用 JSON 解析器验证合并后的 `~/.codex/hooks.json`，验证各个专用 skill 的 frontmatter，以及安装链接、事件匹配和脚本输出。检查 hook 输出是否完整进入已配置的 `additionalContextLimit`；若被截断，报告配置缺口，保留提示词源文件内容。运行 `codex --strict-config doctor --summary --no-color`，区分存量告警与本次新增问题。
+8. 按下文“上下文窗口与压缩”合并并验证 `~/.codex/config.toml`。使用 JSON 解析器验证合并后的 `~/.codex/hooks.json`，验证各个专用 skill 的 frontmatter，以及安装链接、事件匹配和脚本输出。检查 hook 输出是否完整进入已配置的 `additionalContextLimit`；若被截断，报告配置缺口，保留提示词源文件内容。运行 `codex --strict-config doctor --summary --no-color`，区分存量告警与本次新增问题。
 9. 在 Codex 中打开 `/hooks`，审核并信任新增或发生变化的 hook 定义，再开启新会话加载配置。未信任的 hook 会被跳过；JSON 或 doctor 检查成功不代表 hook 已获信任。参见 [官方审核与信任说明](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)。
 
 ## 更新
 
 仓库更新后重新执行安装流程。`AGENTS.md`、hook 脚本和技能链接直接使用仓库版本。普通技能随共享安装更新，专属入口按下文核对。hooks 定义重新合并并在变化后重新审核信任。提示词正文在下一次匹配的会话边界重新读取。
+
+## 上下文窗口与压缩
+
+首次安装及更新时，将 [context.toml](context.toml) 的两个顶层键合并到 `~/.codex/config.toml`。已有的同名顶层键原位更新，缺失的键加在任何 TOML 表之前。保留其他配置和文件权限，写入前验证完整候选 TOML，重启 Codex 后加载。
+
+名义窗口为 500K tokens。回复结束时达到可用窗口的 57% 即触发压缩。回复进行中沿用 Codex 的自动压缩规则。[OpenAI 配置参考](https://learn.chatgpt.com/docs/config-file/config-reference#configtoml)
 
 ## 子代理线程上限
 

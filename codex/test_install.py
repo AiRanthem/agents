@@ -45,6 +45,8 @@ class BootstrapTest(unittest.TestCase):
             for name in names:
                 self.assertEqual((target / name).readlink(), source / name)
         config = tomllib.loads((self.home / '.codex/config.toml').read_text())
+        self.assertEqual(config['model_context_window'], 500_000)
+        self.assertEqual(config['model_post_turn_compact_threshold_percent'], 57)
         expected = {str(source / name / 'SKILL.md') for name in shared_names & native_names
                     for source in (shared, self.home / '.agents/skills')}
         disabled = config['skills']['config']
@@ -68,8 +70,14 @@ class BootstrapTest(unittest.TestCase):
         codex = self.home / '.codex'
         codex.mkdir()
         config = codex / 'config.toml'
-        original = '# image defaults\nmodel = "example"\n\n[mcp_servers.internal]\nurl = "https://example.test"\n\n  \n'
-        config.write_text(original)
+        original = (
+            '# image defaults\n'
+            'model = "example"\n'
+            'developer_instructions = """\nmodel_context_window = 100_000\n"""\n'
+            '"model_context_window" = 272_000 # original window\n'
+            '\n[mcp_servers.internal]\nurl = "https://example.test"\n\n  \n'
+        ).replace('\n', '\r\n').encode('utf-8')
+        config.write_bytes(original)
         config.chmod(0o640)
         auth = codex / 'auth.json'
         auth.write_text('local-auth-fixture')
@@ -80,9 +88,12 @@ class BootstrapTest(unittest.TestCase):
         local_role.parent.mkdir()
         local_role.write_text('name = "personal"\n')
         install.install(self.home)
-        self.assertTrue(config.read_text().startswith(original))
+        expected = original.replace(b'"model_context_window" = 272_000', b'"model_context_window" = 500_000')
+        self.assertTrue(config.read_bytes().startswith(b'model_post_turn_compact_threshold_percent = 57\n' + expected))
         self.assertEqual(config.stat().st_mode & 0o777, 0o640)
         parsed = tomllib.loads(config.read_text())
+        self.assertEqual(parsed['model_context_window'], 500_000)
+        self.assertEqual(parsed['model_post_turn_compact_threshold_percent'], 57)
         self.assertEqual(parsed['mcp_servers']['internal']['url'], 'https://example.test')
         self.assertEqual(parsed['agents']['max_concurrent_threads_per_session'], 20)
         self.assertEqual(auth.read_text(), 'local-auth-fixture')

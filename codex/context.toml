@@ -1,0 +1,2 @@
+model_context_window = 500_000
+model_post_turn_compact_threshold_percent = 57
