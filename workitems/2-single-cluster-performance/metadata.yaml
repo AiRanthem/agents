@@ -18,7 +18,8 @@ development:
   design_version: 1
   authors: [Codex 主会话, 用户]
   branch: perf/single-cluster-261230
-  worktree: worktrees/2-single-cluster-performance
+  cleanup:
+    removed_worktree: worktrees/2-single-cluster-performance
   baseline: 8ab1bd5d7fcd64408698c5cbcfbc8d9cb0b38a18
   source_status: pushed
   review:
