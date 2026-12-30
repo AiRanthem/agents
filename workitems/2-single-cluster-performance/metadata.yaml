@@ -24,6 +24,7 @@ development:
   review:
     result: pass
     reviewer: /root/pr_check
+    target: 96e116fa8f6b209505aa59137a7cf19a7f96aa8a
     report: records/implementation-review-v1.md
   pending: 同规格 200 万对象下的稳态、接任、冷启动和滚动重启验收
 acceptance:
@@ -32,6 +33,6 @@ acceptance:
   target: 96e116fa8f6b209505aa59137a7cf19a7f96aa8a
 delivery:
   pull_request: https://github.com/openkruise/agents/pull/1550
-  source_commit: 96e116fa8f6b209505aa59137a7cf19a7f96aa8a
+  source_commit: 50161a86b75db1441da34519ef04ff28a3e0364c
   status: pr-open
   checked_at: '2026-12-30'
