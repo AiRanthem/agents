@@ -1,6 +1,6 @@
 id: 2-single-cluster-performance
 title: 单集群 200 万对象下的 OKA Controller 和 Manager 性能优化
-status: ready
+status: awaiting_acceptance
 repository: agents
 design:
   version: 1
@@ -13,3 +13,16 @@ design:
     reviewer: /root/design_v1
     target: '项目提交 073fb851343c6846ef92638cced95e481a3315e8 的需求、用户决定和设计 v1'
     report: records/design-review-v1.md
+development:
+  status: implemented
+  design_version: 1
+  authors: [Codex 主会话]
+  branch: perf/single-cluster-261230
+  worktree: worktrees/2-single-cluster-performance
+  baseline: 8ab1bd5d7fcd64408698c5cbcfbc8d9cb0b38a18
+  source_status: local_uncommitted
+  review:
+    result: pass
+    reviewer: /root/review_v1
+    report: records/implementation-review-v1.md
+  pending: 同规格 200 万对象下的稳态、接任、冷启动和滚动重启验收
