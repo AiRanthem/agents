@@ -1,0 +1,4 @@
+id: 2-single-cluster-performance
+title: 单集群 200 万对象下的 OKA Controller 和 Manager 性能优化
+status: designing
+repository: agents
