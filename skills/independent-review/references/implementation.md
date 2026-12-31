@@ -4,17 +4,19 @@ All reviewers use this workflow. An unsafe design cannot excuse unsafe code. For
 
 ## Start each review from original evidence
 
-Before reading project history or memory, select the original requirements, decisions, source and verification evidence. Exclude prior review reports, judgments and coverage claims about this target from every reviewer's inputs, including conversation history.
+Start from the original requirements, decisions, source and verification evidence. Keep prior review reports, judgments and coverage claims about this target out of every reviewer's inputs, including conversation history and memory.
+
+When metadata, project records or PR descriptions may contain earlier verdicts, select the required fields or sections **before** displaying them. Give delegates direct paths to the originals and identify mixed sources. If the facts cannot be separated safely, obtain a neutral extract with source locations or report the evidence gap.
 
 Review the entire change against its base initially, when required by the user or repository, or when the impact of a revision cannot be bounded.
 
-After a local fix, the task owner may retain independent coverage explicitly established for unaffected behavior while its evidence and assumptions hold. Use the previous and current snapshots, integration base, contract, relevant scenarios and raw evidence for reassessment.
+After a local fix, the task owner retains independent coverage explicitly established for unaffected behavior while its evidence and assumptions hold. Give the reviewer the previous and current snapshots, integration base, contract, relevant scenarios and raw evidence. The owner tracks retained coverage separately from the reviewer's inputs.
 
 Independently compare the snapshots. Review the delta, affected interactions, unresolved scenarios and gaps across all dimensions below. Expand for invalidated assumptions or concrete new evidence. Judge only the scope actually covered. An unchanged target needs no repeat review absent new evidence, a coverage gap or an explicit requirement.
 
 ## Resolve review mode
 
-Honor an explicit choice throughout review and re-review. Otherwise choose without asking. Use `single-agent` for focused changes. Choose `multi-agent` when independent specialists can materially improve coverage of distinct risks and the required assignments can run. Pass the resolved mode to delegates. Specialists stay within scope.
+Honor an explicit choice throughout review and re-review. Otherwise choose for the current scope without asking, including after a local fix. Use `single-agent` for focused changes. Choose `multi-agent` when independent specialists can materially improve coverage of distinct risks and the required assignments can run. Pass the resolved mode to delegates. Specialists stay within scope.
 
 In `single-agent`, one independent reviewer assesses the change alone. In `multi-agent`, read [additional review requirements](multi-agent.md) before planning and dispatch. Preserve permissions and independence in both modes.
 

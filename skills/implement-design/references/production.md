@@ -26,10 +26,10 @@ Start with focused checks. Cover consequential interactions, failure and recover
 
 The task owner obtains [independent review](../../independent-review/SKILL.md) of the integrated production result from a clean reviewer outside implementation and fixes. Respect any designated workflow, explicit deferral and repository gates. Executors return evidence without launching duplicate reviews.
 
-Judge each finding against the contract and primary evidence. Fix the underlying cause of supported blockers. A counterexample outside the agreed scope creates no new requirement. Stop when coverage is sufficient and only optional improvements remain.
+Check findings against primary evidence and the baseline. What would materially fail for a supported use or required guarantee? A valid observation alone creates no new requirement. Fix confirmed blockers at their cause. Stop when coverage is sufficient and only optional improvements remain.
 
-If two consecutive rounds call for more special cases for the same problem, revisit the premise before adding another. Compare the accumulated solution with removing or replacing the mechanism under [contract correction](contract-correction.md). Resolve remaining blockers regardless of round count.
+Before adding a special case, compare the cumulative change with removing or replacing the mechanism. If exceptions accumulate or fixes spread to new paths, revisit the shared assumption under [contract correction](contract-correction.md) before extending the patch or requesting another review. Preserve required guarantees and resolve outstanding blockers.
 
-Verify fixes and obtain [independent reassessment](../../independent-review/references/implementation.md#start-each-review-from-original-evidence). Account for every blocker and gap against the final target. Report retained and newly reviewed coverage separately. A focused pass alone cannot establish acceptance of the whole change.
+Verify fixes as you go. Group related fixes for [independent reassessment](../../independent-review/references/implementation.md#start-each-review-from-original-evidence) on a stable revision. Request earlier review for a required gate or a decision that affects the remaining work. Account for every blocker and gap against the final target. Report retained and newly reviewed coverage separately. A focused pass alone cannot establish acceptance of the whole change.
 
 Keep routine results in conversation. For formal handoff identify the worktree, base, exact target including dirty changes, contract, verification evidence, actual review and remaining risks. Exclude secrets. Write reports only as requested or required by the project.
