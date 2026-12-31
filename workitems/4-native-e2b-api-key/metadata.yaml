@@ -1,7 +1,11 @@
 id: 4-native-e2b-api-key
 title: Native E2B API Key 与 Team 资源共享
 repository: agents
-status: awaiting_acceptance
+status: superseded
+superseded_by:
+  project: sandbox-manager-multi-infra
+  item: 14-native-e2b-api-key
+  reason: '2026-12-31 按用户确认的项目调整，承接业务设计并重新实现。原实现未获人工验收，保留未提交工作树和评审证据。'
 design:
   version: 3
   authors: [用户, Codex 主会话]
